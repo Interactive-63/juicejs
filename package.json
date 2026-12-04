@@ -1,0 +1,42 @@
+{
+  "name": "juicejs",
+  "version": "0.0.0",
+  "description": "Easy ways to add movement and motion to frontend design.",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "size": "size-limit",
+    "verify": "npm run check && npm run test && npm run build && npm run size"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "size-limit": "^14.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- The engine proofs page: one section per browser behaviour the library depends on. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Juice JS engine proofs</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 760px; color: #222; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 16px; margin: 0 0 4px; }
+      section { border-top: 1px solid #ccc; padding: 14px 0; }
+      button { font: inherit; padding: 4px 12px; }
+      label { margin-right: 12px; }
+      input { font: inherit; width: 80px; }
+      ul { margin: 8px 0 0; padding-left: 20px; }
+      [data-state="pass"] h2::after { content: " passed"; color: #0a7a2f; }
+      [data-state="fail"] h2::after { content: " failed"; color: #b3261e; }
+      li.fail { color: #b3261e; }
+      #stage { position: relative; height: 260px; overflow: hidden; background: #f3f3f3; }
+      .box { position: absolute; left: 120px; top: 90px; width: 100px; height: 60px; background: #f2a900; }
+      .authored-transform { transform: rotate(10deg); }
+      .authored-translate { translate: 50px 0; }
+      .dot { position: absolute; left: 0; top: 0; width: 4px; height: 4px; background: #222; }
+      .track { height: 40px; margin-top: 8px; }
+      .mover { width: 40px; height: 40px; border-radius: 50%; }
+      .baked { background: #f2a900; }
+      .stepped { background: #1c7c54; }
+    </style>
+  </head>
+  <body>
+    <h1>Juice JS engine proofs</h1>
+    <p>Each proof checks one browser behaviour the library is built on. Proof 2 is a unit test and is not on this page.</p>
+    <p><button id="run-all">Run all</button> <span id="summary"></span></p>
+
+    <div id="stage"></div>
+
+    <section data-proof="writer">
+      <h2>1. The writer composes</h2>
+      <p>Inline translate, rotate and scale sit under two additive transform animations, on an element with its own transform.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section data-proof="stacking">
+      <h2>3. Stacking</h2>
+      <p>Three additive transform animations stack on an authored transform, the third joining while two are held.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section data-proof="baked">
+      <h2>4. Baked spring</h2>
+      <p>A spring baked to a linear() easing is accepted and follows the closed form.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section data-proof="freeze">
+      <h2>5. Freeze</h2>
+      <p>Two hundred animations hold at playback rate 0 and resume together.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section data-proof="reverse">
+      <h2>6. Reverse</h2>
+      <p>A filled animation reversed at 40% carries on from where it was and ends at the authored state.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section data-proof="timer">
+      <h2>7. Timer</h2>
+      <p>An animation with no target finishes on time and obeys rate, pause and cancel.</p>
+      <button>Run</button>
+      <ul></ul>
+    </section>
+
+    <section id="side-by-side">
+      <h2>Baked beside stepped</h2>
+      <p>The top mover is a browser-run animation with the baked easing. The bottom one is stepped each frame from the solver.</p>
+      <label>Response <input id="side-response" type="number" value="376" /></label>
+      <label>Bounce <input id="side-bounce" type="number" step="0.01" value="0.22" /></label>
+      <button id="side-run">Run</button>
+      <div class="track"><div class="mover baked"></div></div>
+      <div class="track"><div class="mover stepped"></div></div>
+    </section>
+
+    <script type="module" src="./proofs.ts"></script>
+  </body>
+</html>
