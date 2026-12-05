@@ -1,0 +1,157 @@
+// The register of juices by name, and the shapes a juice is defined by. use() fills it; playing and
+// attaching look juices up in it.
+import type { clock } from './clock.js'
+import type { Feel, FeelRole } from './feel.js'
+import type { SpringInput } from './spring-input.js'
+
+/** A number, or a [min, max] pair re-rolled on every play and every repeat. */
+export type Num = number | [min: number, max: number]
+
+export type Target =
+  | 'self'
+  | 'children'
+  | `closest:${string}`
+  | `within:${string}`
+  | `channel:${string}`
+  | string
+  | object
+  | object[]
+
+export type Mode = 'pulse' | 'from' | 'to'
+
+/** Settings every fired juice takes. */
+export interface Shared {
+  delay?: Num
+  duration?: Num
+  repeat?: number
+  repeatDelay?: Num
+  intensity?: Num
+  chance?: number
+  cooldown?: number
+  target?: Target
+  stagger?: Num
+  ease?: string
+  mode?: Mode
+}
+
+/** Something that has started and can be controlled until it ends. */
+export interface Handle {
+  readonly finished: Promise<unknown>
+  cancel(): void
+  finish(): void
+  pause(): void
+  play(): void
+  playbackRate: number
+  reverse?(): void
+}
+
+/** What a fired juice is given each time it plays on one target. */
+export interface PlayContext<T extends object = Element> {
+  el: T
+  origin: object
+  index: number
+  count: number
+  hold: boolean
+  reduced: boolean
+  delay: number
+  event?: Event
+  rand(): number
+  animate(keyframes: Keyframe[], options?: KeyframeAnimationOptions): Animation
+  after(fn: () => Handle | void): Handle
+  timer(ms: number): Handle
+}
+
+/** A juice that is fired by a "when" and ends. */
+export interface FiredDef<P = Record<string, unknown>, T extends object = Element> {
+  name: string
+  kind: 'fired'
+  defaults: P & Shared
+  args?: (keyof P | keyof Shared)[]
+  scales?: (keyof P)[]
+  motion: 'safe' | 'reduce' | 'skip'
+  flashes?: boolean
+  paints?: boolean
+  play(ctx: PlayContext<T>, p: P & Required<Shared>): Handle | void
+}
+
+/** Movement on the six channels the element writer sums: px, px, degrees and three factors. */
+export interface Channels {
+  x: number
+  y: number
+  rotate: number
+  scale: number
+  scaleX: number
+  scaleY: number
+}
+
+/** A number driven by a stepped spring. */
+export interface Spring {
+  readonly value: number
+  /** Units per second. */
+  readonly velocity: number
+  readonly target: number
+  to(target: number, opts?: { velocity?: number; spring?: SpringInput }): Spring
+  set(value: number): Spring
+  on(fn: (value: number, velocity: number) => void): () => void
+  readonly settled: Promise<void>
+  stop(): void
+}
+
+/** One contribution to an element's movement, written by the element writer. */
+export interface Mover {
+  to(values: Partial<Channels>, opts?: { velocity?: Partial<Channels>; spring?: SpringInput }): Mover
+  set(values: Partial<Channels>): Mover
+  readonly value: Channels
+  readonly velocity: Channels
+  readonly settled: Promise<void>
+  stop(): void
+}
+
+/** The page's one pointer listener, shared by every attached juice. */
+export interface Pointer {
+  readonly x: number
+  readonly y: number
+  readonly type: string
+  subscribe(fn: () => void): () => void
+}
+
+/** What an attached juice is given to work with. */
+export interface AttachApi {
+  move(el: Element): Mover
+  spring(input?: SpringInput): Spring
+  feel<K extends FeelRole>(role: K): Feel[K]
+  pointer: Pointer
+  clock: typeof clock
+  rect(el: Element): DOMRectReadOnly
+  emit(el: Element, name: string, detail?: unknown): boolean
+  setVar(el: Element, name: string, value: string | number): void
+  setState(el: Element, name: string, value?: string | false): void
+}
+
+/** A juice that stays on its element until detached. */
+export interface AttachedDef<P = Record<string, unknown>> {
+  name: string
+  kind: 'attached'
+  layer: 'motion' | 'intent'
+  defaults: P
+  args?: (keyof P)[]
+  companions?: string[]
+  reduced: 'same' | 'instant' | 'off'
+  when?: 'hold' | 'play'
+  attach(el: Element, p: P, api: AttachApi): () => void
+}
+
+/** Any juice definition, whatever its parameters and target. */
+export type JuiceDef = FiredDef<any, any> | AttachedDef<any>
+
+const defs = new Map<string, JuiceDef>()
+
+// Registers juices by name. A later registration under the same name replaces the earlier one.
+export function use(...list: JuiceDef[]): void {
+  for (const def of list) defs.set(def.name, def)
+}
+
+// The juice registered under a name, if any.
+export function lookup(name: string): JuiceDef | undefined {
+  return defs.get(name)
+}

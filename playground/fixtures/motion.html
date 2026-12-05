@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the library from src, on the window, and a stage to move boxes on. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS Motion fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; }
+      #stage { position: relative; width: 800px; height: 400px; }
+      .box { position: absolute; left: 200px; top: 150px; width: 100px; height: 60px; background: #f2a900; }
+      .authored-transform { transform: rotate(10deg); }
+      .authored-translate { translate: 50px 0; }
+      .dot { position: absolute; left: 0; top: 0; width: 4px; height: 4px; background: #222; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <button id="start">Start</button>
+    <script type="module" src="./motion.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, and the five spring feel roles side by side. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Juice JS playground</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 760px; color: #222; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 16px; margin: 0 0 4px; }
+      section { border-top: 1px solid #ccc; padding: 14px 0; }
+      button { font: inherit; padding: 4px 12px; }
+      .track { position: relative; height: 40px; width: 300px; max-width: 100%; margin: 8px 0; background: #f3f3f3; }
+      .box { width: 40px; height: 40px; background: #f2a900; }
+      .role { display: grid; grid-template-columns: 70px 1fr; gap: 4px 12px; align-items: center; margin: 10px 0; }
+      .role .track { grid-column: 1 / -1; width: 260px; }
+      .role label { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
+      .role input { width: 120px; }
+      output { font-variant-numeric: tabular-nums; min-width: 3.5em; display: inline-block; }
+      pre { background: #f3f3f3; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <h1>Juice JS playground</h1>
+    <p><a href="/proofs/">Engine proofs</a></p>
+
+    <section id="move">
+      <h2>Move</h2>
+      <p>Go and back retarget from wherever the box is, at the speed it has. Throw sends it with a push of 2,000 px a second.</p>
+      <div class="track"><div class="box" id="move-box"></div></div>
+      <button id="move-go">Go</button>
+      <button id="move-back">Back</button>
+      <button id="move-throw">Throw</button>
+    </section>
+
+    <section id="roles">
+      <h2>Feel roles</h2>
+      <p>Each box travels 200 px on its spring role. The sliders change the role in the feel set, so the next run uses the new values.</p>
+      <p><button id="run-all">Run all</button></p>
+      <div id="role-rows"></div>
+      <h2>Current values</h2>
+      <pre id="feel-readout"></pre>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

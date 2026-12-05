@@ -1,5 +1,6 @@
 // Bakes a spring into a CSS linear() easing, so the browser can run it as an ordinary animation.
-import { clampSpring, settleSeconds, solveSpring, type SpringSpec } from '../../motion/solve.js'
+import { clampSpring, type SpringSpec } from '../../core/spring-input.js'
+import { settleSeconds, solveSpring } from '../../motion/solve.js'
 
 export interface BakedSpring {
   /** A CSS linear() easing tracing the spring from 0 to 1. */

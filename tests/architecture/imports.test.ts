@@ -1,0 +1,70 @@
+/// <reference types="vite/client" />
+// Dependency direction is law: each layer may import only the layers beneath it, and nothing imports dev.
+import { describe, expect, it } from 'vitest'
+
+const SOURCE_ROOT = '../../src/'
+
+// What each folder under src may import, beyond itself. Feedback reaches into Motion for the spring maths only.
+const ALLOWED: Record<string, string[]> = {
+  core: [],
+  motion: ['core'],
+  intent: ['core', 'motion'],
+  feedback: ['core', 'motion/solve.ts'],
+}
+
+const sources = import.meta.glob<string>('../../src/**/*.ts', { query: '?raw', import: 'default', eager: true })
+
+// Every relative import in a file (static, type-only, re-export or dynamic), resolved to a path under src.
+function importsOf(path: string, source: string): string[] {
+  const specifiers = [...source.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)].map((match) => match[1]!)
+  const folder = path.slice(SOURCE_ROOT.length).split('/').slice(0, -1)
+  return specifiers.map((specifier) => {
+    const parts = [...folder]
+    for (const piece of specifier.split('/')) {
+      if (piece == '..') parts.pop()
+      else if (piece != '.') parts.push(piece)
+    }
+    return parts.join('/').replace(/\.js$/, '.ts')
+  })
+}
+
+// Whether an import from one folder to a path is allowed.
+function allowed(from: string, target: string): boolean {
+  const layer = target.split('/')[0]!
+  if (layer == from) return true
+  return (ALLOWED[from] ?? []).some((rule) => target == rule || layer == rule)
+}
+
+describe('import directions in src', () => {
+  const files = Object.entries(sources).map(([path, source]) => ({
+    file: path.slice(SOURCE_ROOT.length),
+    imports: importsOf(path, source as string),
+  }))
+
+  it('finds the source files and their imports', () => {
+    expect(files.length).toBeGreaterThan(0)
+    expect(files.some((entry) => entry.imports.length > 0)).toBe(true)
+  })
+
+  for (const layer of Object.keys(ALLOWED)) {
+    it(`${layer} imports only ${ALLOWED[layer]!.join(' and ') || 'itself'}`, () => {
+      const offenders = files
+        .filter((entry) => entry.file.startsWith(`${layer}/`))
+        .flatMap((entry) => entry.imports.filter((target) => !allowed(layer, target)).map((target) => `${entry.file} -> ${target}`))
+      expect(offenders).toEqual([])
+    })
+  }
+
+  it('nothing imports dev', () => {
+    const offenders = files
+      .filter((entry) => !entry.file.startsWith('dev/'))
+      .flatMap((entry) => entry.imports.filter((target) => target.startsWith('dev/')).map((target) => `${entry.file} -> ${target}`))
+    expect(offenders).toEqual([])
+  })
+
+  it('reads a known import the way the rules expect', () => {
+    const writer = files.find((entry) => entry.file == 'motion/writer.ts')
+    expect(writer?.imports).toContain('core/clock.ts')
+    expect(writer?.imports).toContain('motion/spring.ts')
+  })
+})

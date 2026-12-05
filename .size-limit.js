@@ -6,6 +6,11 @@ const production = (config) => ({
   transform: { ...config.transform, define: { 'process.env.NODE_ENV': '"production"' } },
 })
 
+// The core is shared by every layer and has its own line, so a layer is measured without it.
+const CORE_CHUNK = /[\\/]core\.js$/
+const withoutCore = (config) => ({ ...production(config), external: [CORE_CHUNK] })
+
 export default [
-  { name: 'Motion', path: 'dist/motion.js', limit: '2 kB', gzip: true, modifyRolldownConfig: production },
+  { name: 'Core', path: 'dist/core.js', limit: '1061 B', gzip: true, modifyRolldownConfig: production },
+  { name: 'Motion', path: 'dist/motion.js', limit: '1678 B', gzip: true, modifyRolldownConfig: withoutCore },
 ]

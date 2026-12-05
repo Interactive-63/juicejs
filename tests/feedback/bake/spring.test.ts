@@ -1,7 +1,8 @@
 // The baked spring easing: its shape, its length, its accuracy against the closed form, and the cache.
 import { describe, expect, it } from 'vitest'
 import { bakeSpring } from '../../../src/feedback/bake/spring.js'
-import { springAt, type SpringSpec } from '../../../src/motion/spring.js'
+import type { SpringSpec } from '../../../src/core/spring-input.js'
+import { springAt } from '../../../src/motion/spring.js'
 
 const BAKE_MAX_LENGTH = 1000
 // Largest gap allowed between the baked easing and the closed form, as a share of the travel.

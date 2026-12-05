@@ -1,11 +1,5 @@
 // The exact damped-spring solver behind both the stepped spring and the closed form.
-
-export interface SpringSpec {
-  /** Undamped period in milliseconds. */
-  response: number
-  /** 1 minus the damping ratio. 0 is no bounce. */
-  bounce: number
-}
+import { clampSpring, type SpringSpec } from '../core/spring-input.js'
 
 export interface SpringState {
   /** Distance from the target. */
@@ -14,9 +8,6 @@ export interface SpringState {
   v: number
 }
 
-export const SPRING_BOUNCE_MIN = -1
-export const SPRING_BOUNCE_MAX = 0.9
-export const SPRING_RESPONSE_MIN = 16
 export const SPRING_SETTLE_EPSILON = 0.001
 
 // A bounce this close to 0 uses the critically damped form: the overdamped form
@@ -26,24 +17,6 @@ const SPRING_CRITICAL_BAND = 1e-4
 // Resolution of the settle-time scan, and how far it looks before giving up.
 const SETTLE_STEPS_PER_RESPONSE = 256
 const SETTLE_MAX_RESPONSES = 16
-
-let warned: Set<string> | undefined
-
-// Holds a spec inside the supported range. An out-of-range value is reported once in development.
-export function clampSpring(spec: SpringSpec): SpringSpec {
-  const response = Math.max(spec.response, SPRING_RESPONSE_MIN)
-  const bounce = Math.min(Math.max(spec.bounce, SPRING_BOUNCE_MIN), SPRING_BOUNCE_MAX)
-  if (response === spec.response && bounce === spec.bounce) return spec
-  if (process.env.NODE_ENV !== 'production') {
-    const key = `${spec.response} ${spec.bounce}`
-    warned ??= new Set()
-    if (!warned.has(key)) {
-      warned.add(key)
-      console.warn(`[juicejs] spring "${key}" is out of range, using "${response} ${bounce}".`)
-    }
-  }
-  return { response, bounce }
-}
 
 // State of the spring `t` seconds after it was at distance `x0` from its target with velocity `v0`.
 // The result is exact, so feeding a state back in frame by frame traces the same curve as one call.

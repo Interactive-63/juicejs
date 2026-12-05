@@ -4,10 +4,9 @@ import {
   SPRING_BOUNCE_MAX,
   SPRING_BOUNCE_MIN,
   SPRING_RESPONSE_MIN,
-  SPRING_SETTLE_EPSILON,
-  solveSpring,
   type SpringSpec,
-} from '../../src/motion/solve.js'
+} from '../../src/core/spring-input.js'
+import { SPRING_SETTLE_EPSILON, solveSpring } from '../../src/motion/solve.js'
 import { settleTime, springAt } from '../../src/motion/spring.js'
 
 const HAND_WORKED_TOLERANCE = 1e-12

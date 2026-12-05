@@ -2,7 +2,8 @@
 // measured beside what it expected. The page shows the results; the browser suite asserts on them.
 import { bakeSpring } from '../../src/feedback/bake/spring.js'
 import { solveSpring } from '../../src/motion/solve.js'
-import { springAt, type SpringSpec } from '../../src/motion/spring.js'
+import type { SpringSpec } from '../../src/core/spring-input.js'
+import { springAt } from '../../src/motion/spring.js'
 
 export interface Check {
   label: string
