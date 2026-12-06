@@ -10,6 +10,7 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]motion[\\/](spring|writer)\.ts$/, 'writer'],
   [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|bake[\\/]spring)\.ts$/, 'runtime'],
   [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
+  [/[\\/]src[\\/]motion[\\/](become|follow|morph|open|smooth|travel)\.ts$/, 'motion-juices'],
 ]
 
 export default defineConfig(({ command }) =>

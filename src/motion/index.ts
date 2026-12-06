@@ -1,6 +1,11 @@
-// Entry for juicejs/motion: springs, the element writer and stagger.
+// Entry for juicejs/motion: springs, the element writer, stagger and the Motion juices.
 export { settleTime, spring, springAt } from './spring.js'
 export { stagger } from './stagger.js'
 export { move } from './writer.js'
+export { become } from './become.js'
+export { follow, type FollowParams } from './follow.js'
+export { open } from './open.js'
+export { smooth } from './smooth.js'
+export { travel } from './travel.js'
 export type { Channels, Mover, Spring } from '../core/registry.js'
 export type { SpringInput, SpringSpec } from '../core/spring-input.js'

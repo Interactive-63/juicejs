@@ -1,11 +1,11 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
-// per transform juice whose inputs rewrite its attribute, the little the Intent specimens need, and the binder
-// over the whole page.
-import { feel, use } from '../src/index.js'
+// per transform juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need, and
+// the binder over the whole page.
+import { feel, play, use } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
 import { transform } from '../src/feedback/index.js'
 import { drag, edge, magnetic, near, press, tilt } from '../src/intent/index.js'
-import { move } from '../src/motion/index.js'
+import { become, follow, move, open, smooth, travel as travelJuice } from '../src/motion/index.js'
 
 type SpringRole = 'press' | 'snap' | 'travel' | 'open' | 'follow'
 
@@ -185,7 +185,7 @@ const INTENT_ROLES: ['coast' | 'give' | 'lean', number, number, number][] = [
   ['lean', 0, 15, 0.5],
 ]
 
-use(press, drag, edge, near, magnetic, tilt)
+use(press, drag, edge, near, magnetic, tilt, travelJuice, open, become, smooth, follow)
 
 // The toggle knows which state is "on": a click flips it and moves the knob, a drag decides it.
 const toggle = document.querySelector<HTMLElement>('#toggle')!
@@ -230,6 +230,153 @@ for (const [role, min, max, step] of INTENT_ROLES) {
   )
 }
 showIntent()
+
+// Create and delete, as in the feel reference: rows added at the top, up to seven, each removed by the stand-in for
+// the dismiss blend (a shrink) and then taken out.
+const LIST_NAMES = ['Homepage hero', 'Contact form', 'Pricing table', 'Case study: Harbour Cafe', 'Booking flow', 'Gallery', 'About the team', 'Service areas', 'Reviews', 'Quote builder']
+const LIST_START_ROWS = 4
+const LIST_MAX_ROWS = 7
+const LEAVE = 'scale(-0.18, 140ms, mode:to)'
+const list = document.querySelector<HTMLElement>('#mj-list')!
+const listAdd = document.querySelector<HTMLButtonElement>('#list-add')!
+let made = 0
+// The add button says when the list is full.
+function showAdd(): void {
+  listAdd.disabled = list.querySelectorAll('.mj-row:not([data-leaving])').length >= LIST_MAX_ROWS
+  listAdd.textContent = listAdd.disabled ? 'Remove a row to add more' : 'Add a row'
+}
+// A new row at the top of the list, with its remove button.
+function addListRow(): void {
+  const name = LIST_NAMES[made++ % LIST_NAMES.length]!
+  const row = document.createElement('div')
+  row.className = 'mj-row'
+  row.id = `mj-row-${made}`
+  row.innerHTML = '<span></span><button>Remove</button>'
+  row.firstElementChild!.textContent = name
+  const remove = row.lastElementChild as HTMLButtonElement
+  remove.setAttribute('aria-label', `Remove ${name}`)
+  remove.addEventListener('click', () => {
+    if (row.hasAttribute('data-leaving')) return
+    row.setAttribute('data-leaving', '')
+    showAdd()
+    play(LEAVE, row).finished.then(() => {
+      row.remove()
+      showAdd()
+    })
+  })
+  list.prepend(row)
+  showAdd()
+}
+for (let i = 0; i < LIST_START_ROWS; i++) addListRow()
+listAdd.addEventListener('click', addListRow)
+
+// Table sorting, with the feel reference's rows: a heading sorts by moving the row nodes, and again reverses.
+const TABLE: { name: string; hours: number; due: string }[] = [
+  { name: 'Workshop site', hours: 42, due: '2026-12-18' },
+  { name: 'Booking flow', hours: 118, due: '2027-02-05' },
+  { name: 'Parts catalogue', hours: 76, due: '2027-01-22' },
+  { name: 'Annual audit', hours: 9, due: '2026-12-09' },
+  { name: 'Client portal', hours: 164, due: '2027-03-12' },
+  { name: 'Landing page', hours: 21, due: '2027-01-08' },
+]
+const tableBody = document.querySelector<HTMLElement>('#mj-body')!
+const tableRows = new Map<HTMLElement, (typeof TABLE)[number]>()
+for (const entry of TABLE) {
+  const row = document.createElement('div')
+  row.className = 'mj-tr'
+  row.id = `mj-tr-${tableRows.size + 1}`
+  const due = new Date(`${entry.due}T00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+  for (const text of [entry.name, `${entry.hours} h`, due]) row.append(Object.assign(document.createElement('span'), { textContent: text }))
+  tableRows.set(row, entry)
+  tableBody.append(row)
+}
+let sortKey = ''
+let descending = false
+document.querySelector('#mj-head')!.addEventListener('click', (event) => {
+  const head = (event.target as Element).closest<HTMLElement>('button[data-key]')
+  if (!head) return
+  const key = head.dataset.key as keyof (typeof TABLE)[number]
+  descending = sortKey == key ? !descending : false
+  sortKey = key
+  document.querySelectorAll('#mj-head button').forEach((button) => button.removeAttribute('aria-sort'))
+  head.setAttribute('aria-sort', descending ? 'descending' : 'ascending')
+  const sorted = [...tableRows].sort(([, a], [, b]) => (a[key] > b[key] ? 1 : a[key] < b[key] ? -1 : 0) * (descending ? -1 : 1))
+  tableBody.append(...sorted.map(([row]) => row))
+})
+
+// The accordion: a head opens its panel and closes the others, as the feel reference's does.
+const heads = [...document.querySelectorAll<HTMLElement>('.mj-ac-head')]
+for (const head of heads) {
+  head.addEventListener('click', () => {
+    const opening = head.getAttribute('aria-expanded') != 'true'
+    for (const other of heads) {
+      const expanded = other == head && opening
+      other.setAttribute('aria-expanded', String(expanded))
+      document.getElementById(other.getAttribute('aria-controls')!)!.setAttribute('juice-open', String(expanded))
+    }
+  })
+}
+
+// The card that becomes its page: a card hands its names to the page, which shows; the page hands them back and
+// hides. Either can happen mid-move.
+const sheet = document.querySelector<HTMLElement>('#mj-sheet')!
+const sheetKicker = document.querySelector<HTMLElement>('#mj-sheet-kicker')!
+const sheetTitle = document.querySelector<HTMLElement>('#mj-sheet-title')!
+let openCard: HTMLElement | undefined
+// Moves each named piece's juice-become from one element to the other.
+function hand(from: Element[], to: Element[]): void {
+  from.forEach((el, i) => {
+    to[i]!.setAttribute('juice-become', el.getAttribute('juice-become')!)
+    el.removeAttribute('juice-become')
+  })
+}
+// The named pieces of a card or of the page: itself, its kicker and its title.
+const pieces = (el: HTMLElement): Element[] => [el, el.querySelector('.mj-kicker')!, el.querySelector('.mj-title')!]
+document.querySelector('#mj-cards')!.addEventListener('click', (event) => {
+  const card = (event.target as Element).closest<HTMLElement>('.mj-card')
+  if (!card || openCard) return
+  openCard = card
+  sheetKicker.textContent = card.querySelector('.mj-kicker')!.textContent
+  sheetTitle.textContent = card.querySelector('.mj-title')!.textContent
+  hand(pieces(card), pieces(sheet))
+  sheet.hidden = false
+  sheet.focus({ preventScroll: true })
+})
+// Sends the page back into its card.
+function closeSheet(): void {
+  if (!openCard) return
+  hand(pieces(sheet), pieces(openCard))
+  sheet.hidden = true
+  openCard.focus({ preventScroll: true })
+  openCard = undefined
+}
+sheet.addEventListener('click', closeSheet)
+sheet.addEventListener('keydown', (event) => {
+  if (['Escape', 'Enter', ' '].includes(event.key)) {
+    event.preventDefault()
+    closeSheet()
+  }
+})
+// The progress bar, as the feel reference's: progress arrives in uneven chunks, and the bars follow it smoothly.
+const PROGRESS_TOTAL_MS = 2600
+const bars = [document.querySelector('#mj-progress')!, document.querySelector('#mj-bar')!]
+const progressNumber = document.querySelector('#mj-num')!
+// Sets the progress on both bars, 0 to 100.
+function progress(value: number): void {
+  bars.forEach((bar) => bar.setAttribute('data-value', String(value)))
+  progressNumber.textContent = `${Math.round(value)}%`
+}
+document.querySelector('#mj-run')!.addEventListener('click', () => {
+  let value = 0
+  progress(0)
+  // The next chunk arrives, and another is due after an uneven wait until it is complete.
+  const next = () => {
+    value = Math.min(100, value + 8 + Math.random() * 30)
+    progress(value)
+    if (value < 100) setTimeout(next, PROGRESS_TOTAL_MS * (0.1 + Math.random() * 0.25))
+  }
+  setTimeout(next, PROGRESS_TOTAL_MS * 0.12)
+})
 
 rewrite()
 document.documentElement.classList.add('js')

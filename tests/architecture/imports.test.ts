@@ -92,6 +92,15 @@ describe('import directions in src', () => {
     expect(offenders).toEqual([])
   })
 
+  it('a Motion juice imports no other juice', () => {
+    const juices = ['motion/become.ts', 'motion/follow.ts', 'motion/open.ts', 'motion/smooth.ts', 'motion/travel.ts']
+    expect(files.map((entry) => entry.file)).toEqual(expect.arrayContaining(juices))
+    const offenders = files
+      .filter((entry) => juices.includes(entry.file))
+      .flatMap((entry) => entry.imports.filter((target) => juices.includes(target)).map((target) => `${entry.file} -> ${target}`))
+    expect(offenders).toEqual([])
+  })
+
   it('reads a known import the way the rules expect', () => {
     const writer = files.find((entry) => entry.file == 'motion/writer.ts')
     expect(writer?.imports).toContain('core/clock.ts')

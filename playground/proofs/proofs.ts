@@ -1,9 +1,15 @@
 // The engine proofs: each runs one browser behaviour the library depends on and returns what it
 // measured beside what it expected. The page shows the results; the browser suite asserts on them.
+import { clock } from '../../src/core/clock.js'
+import { config } from '../../src/core/config.js'
+import { feel } from '../../src/core/feel.js'
+import type { Spring } from '../../src/core/registry.js'
 import { bakeSpring } from '../../src/feedback/bake/spring.js'
+import { drawn, morph, nested, type Box as MorphBox, type Morph, type Origin } from '../../src/motion/morph.js'
 import { solveSpring } from '../../src/motion/solve.js'
 import type { SpringSpec } from '../../src/core/spring-input.js'
-import { springAt } from '../../src/motion/spring.js'
+import { spring, springAt, SPRING_PRECISION, SPRING_PRECISION_SCALE } from '../../src/motion/spring.js'
+import { contribute, flush } from '../../src/motion/writer.js'
 
 export interface Check {
   label: string
@@ -12,7 +18,7 @@ export interface Check {
   tolerance: number
 }
 
-export type ProofName = 'writer' | 'stacking' | 'baked' | 'freeze' | 'reverse' | 'timer'
+export type ProofName = 'writer' | 'stacking' | 'baked' | 'freeze' | 'reverse' | 'timer' | 'become'
 export type Proofs = Record<ProofName, () => Promise<Check[]>>
 
 declare global {
@@ -50,6 +56,12 @@ const TIMER_EARLY_TOLERANCE_MS = 2
 const TIMER_RATE = 2
 const TIMER_RATE_FRAMES = 10
 const TIMER_RATE_TOLERANCE = 0.1
+
+const BECOME_TOLERANCE_PX = 0.5
+const BECOME_FRAME_MS = 16
+const BECOME_MAX_FRAMES = 400
+// A move this short has not tested anything.
+const BECOME_MIN_FRAMES = 20
 
 const SIDE_TRAVEL_PX = 200
 const SIDE_REST_DISTANCE_PX = 0.01
@@ -354,7 +366,89 @@ async function timer(): Promise<Check[]> {
   return checks
 }
 
-const proofs: Proofs = { writer, stacking, baked, freeze, reverse, timer }
+// The transform origin of an element, in px from its top left.
+function originOf(el: Element): Origin {
+  const [x = 0, y = 0] = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat)
+  return [x, y]
+}
+
+// The largest gap between two boxes on any one side, so far.
+function worstSide(worst: number, actual: Box, expected: Box): number {
+  return Math.max(worst, ...(['left', 'top', 'width', 'height'] as const).map((side) => Math.abs(actual[side] - expected[side])))
+}
+
+// Proof 8: a card holding a named title grows into a page holding a title of the same name, through two writer
+// contributions on springs of the open role. Each frame the title's channels are corrected for the page's, so it
+// is drawn at its own wanted box, keeping its own proportions rather than the page's.
+async function become(): Promise<Check[]> {
+  const checks: Check[] = []
+  const was = config()
+  const restore = { clock: was.clock, reducedMotion: was.reducedMotion }
+  config({ clock: 'manual', reducedMotion: 'off' })
+  const scene = document.querySelector<HTMLElement>('#become-stage')!
+  scene.innerHTML = '<div class="become-card"><span class="become-title"></span></div><div class="become-page"><span class="become-title"></span></div>'
+  const [card, page] = [...scene.children] as HTMLElement[]
+  const cardTitle = card!.firstElementChild!
+  const title = page!.firstElementChild as HTMLElement
+  const [cardBox, cardTitleBox, pageBox, titleBox] = [card!, cardTitle, page!, title].map(boxOf) as [Box, Box, Box, Box]
+  const pageOrigin = originOf(page!)
+  const titleOrigin = originOf(title)
+  const spec = feel().open
+
+  // Springs for the page's channels, and for the box the title wants, from the card's boxes to their own.
+  const springsFrom = (start: Morph): Spring[] =>
+    start.map((value, i) => spring(spec, value, i < 2 ? SPRING_PRECISION : SPRING_PRECISION_SCALE).to(i < 2 ? 0 : 1))
+  const pageSprings = springsFrom(morph(pageBox, cardBox, pageOrigin))
+  const titleSprings = springsFrom(morph(titleBox, cardTitleBox, titleOrigin))
+  const values = (springs: Spring[]) => springs.map((s) => s.value) as Morph
+  const channels = ([x, y, scaleX, scaleY]: Morph) => ({ x, y, scaleX, scaleY })
+  const pageMover = contribute(page!)
+  const titleMover = contribute(title)
+  let pageWanted: MorphBox = cardBox
+  let titleWanted: MorphBox = cardTitleBox
+
+  // After every spring has stepped: the page's channels as they are, the title's corrected for them, both
+  // written at once.
+  const apply = () => {
+    pageWanted = drawn(pageBox, pageOrigin, values(pageSprings))
+    titleWanted = drawn(titleBox, titleOrigin, values(titleSprings))
+    pageMover.set(channels(values(pageSprings)))
+    titleMover.set(channels(nested(titleBox, titleWanted, titleOrigin, pageBox, pageWanted)))
+    flush(page!)
+    flush(title)
+  }
+  const leave = clock.add(apply, 'write')
+  try {
+    apply()
+    checks.push(...compareBoxes('frame 0: the page on the card', boxOf(page!), cardBox).map((check) => ({ ...check, tolerance: BECOME_TOLERANCE_PX })))
+    checks.push(...compareBoxes('frame 0: the title on the card title', boxOf(title), cardTitleBox).map((check) => ({ ...check, tolerance: BECOME_TOLERANCE_PX })))
+    let titleWorst = 0
+    let pageWorst = 0
+    let count = 0
+    const moving = () => [...pageSprings, ...titleSprings].some((s) => s.value != s.target || s.velocity)
+    while (moving() && count < BECOME_MAX_FRAMES) {
+      clock.step(BECOME_FRAME_MS)
+      count++
+      titleWorst = worstSide(titleWorst, boxOf(title), titleWanted)
+      pageWorst = worstSide(pageWorst, boxOf(page!), pageWanted)
+    }
+    checks.push({ label: 'every frame: the title against its wanted box, worst side, px', actual: titleWorst, expected: 0, tolerance: BECOME_TOLERANCE_PX })
+    checks.push({ label: 'every frame: the page against its channels, worst side, px', actual: pageWorst, expected: 0, tolerance: BECOME_TOLERANCE_PX })
+    checks.push(flag(`it moved for at least ${BECOME_MIN_FRAMES} frames and came to rest (${count})`, count >= BECOME_MIN_FRAMES && !moving()))
+    checks.push(...compareBoxes('at rest: the page on its own box', boxOf(page!), pageBox))
+    checks.push(...compareBoxes('at rest: the title on its own box', boxOf(title), titleBox))
+  } finally {
+    leave()
+    pageMover.stop()
+    titleMover.stop()
+    config(restore)
+  }
+  checks.push({ label: 'inline declarations left once stopped', actual: page!.style.length + title.style.length, expected: 0, tolerance: 0 })
+  scene.replaceChildren()
+  return checks
+}
+
+const proofs: Proofs = { writer, stacking, baked, freeze, reverse, timer, become }
 window.juiceProofs = proofs
 
 // Runs one proof and writes its checks into its section. Returns whether every check passed.

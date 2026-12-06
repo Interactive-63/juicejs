@@ -26,6 +26,12 @@
       .track { height: 40px; margin-top: 8px; }
       .mover { width: 40px; height: 40px; border-radius: 50%; }
       .baked { background: #f2a900; }
+      #become-stage { position: relative; height: 420px; margin-top: 8px; background: #f3f3f3; }
+      .become-card, .become-page { position: absolute; background: #f2a900; }
+      .become-card { left: 20px; top: 20px; width: 160px; height: 100px; }
+      .become-page { left: 220px; top: 30px; width: 480px; height: 360px; background: #e8c46a; }
+      .become-title { position: absolute; left: 16px; top: 16px; width: 100px; height: 20px; background: #222; }
+      .become-page .become-title { left: 24px; top: 28px; width: 180px; height: 28px; transform-origin: 0 0; }
       .stepped { background: #1c7c54; }
     </style>
   </head>
@@ -76,6 +82,14 @@
       <p>An animation with no target finishes on time and obeys rate, pause and cancel.</p>
       <button>Run</button>
       <ul></ul>
+    </section>
+
+    <section data-proof="become">
+      <h2>8. One thing becomes the next</h2>
+      <p>A card grows into a page through the element writer, stepped by hand. The page's title is corrected for the page's scale each frame, so it keeps its own proportions.</p>
+      <button>Run</button>
+      <ul></ul>
+      <div id="become-stage"></div>
     </section>
 
     <section id="side-by-side">

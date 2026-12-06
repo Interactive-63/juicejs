@@ -33,7 +33,7 @@ it('no state attribute shares a name with an attribute an author writes', () => 
     }
   }
   const authored = new Set([...WHENS, ...MODIFIERS, ...attached.flatMap((def) => [def.name, ...(def.companions ?? [])])])
-  expect([...states]).toEqual(expect.arrayContaining(['dragging', 'point', 'pressed']))
+  expect([...states]).toEqual(expect.arrayContaining(['dragging', 'point', 'pressed', 'entering', 'idle']))
   expect(authored).toContain('at')
   expect([...states].filter((state) => authored.has(state))).toEqual([])
 })

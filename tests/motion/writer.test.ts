@@ -199,6 +199,53 @@ describe('an element removed from the document', () => {
   })
 })
 
+describe('flush and watch', () => {
+  it("flush writes an element's values at once, outside the clock", () => {
+    const el = fakeElement()
+    lib.move(el).set({ x: 12, scaleY: 0.5 })
+    expect(el.declarations.size).toBe(0)
+    lib.flush(el)
+    expect(Object.fromEntries(el.declarations)).toEqual({ translate: '12px 0px', scale: '1 0.5' })
+    expect(lib.clock.running).toBe(false)
+  })
+
+  it('flush on an element with no writer does nothing', () => {
+    const el = fakeElement()
+    expect(() => lib.flush(el)).not.toThrow()
+    expect(el.declarations.size).toBe(0)
+  })
+
+  it('watch hears the summed offsets after each write, zeros once nothing moves it, and stops on its remover', () => {
+    const el = fakeElement()
+    const heard: number[][] = []
+    const unwatch = lib.watch(el, (x, y) => heard.push([x, y]))
+    const mover = lib.move(el).set({ x: 10, y: 4 })
+    lib.contribute(el).set({ x: 5 })
+    step()
+    expect(heard).toEqual([[15, 4]])
+    mover.to({ x: 20 })
+    step(2)
+    expect(heard.length).toBe(3)
+    expect(heard.at(-1)![0]).toBeGreaterThan(15)
+    mover.stop()
+    step()
+    unwatch()
+    lib.move(el).set({ x: 1 })
+    step()
+    expect(heard.at(-1)).toEqual([5, 0])
+  })
+
+  it('watch hears zeros when the last contribution stops', () => {
+    const el = fakeElement()
+    const heard: number[][] = []
+    lib.watch(el, (x, y) => heard.push([x, y]))
+    const mover = lib.move(el).set({ x: 10 })
+    step()
+    mover.stop()
+    expect(heard).toEqual([[10, 0], [0, 0]])
+  })
+})
+
 describe('development warnings', () => {
   it('names an element with its own translate, rotate or scale once', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

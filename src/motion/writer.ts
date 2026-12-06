@@ -28,6 +28,8 @@ const PROPERTIES = ['translate', 'rotate', 'scale']
 const AT_IDENTITY = ['0px 0px', '0deg', '1 1']
 
 const writers = new WeakMap<Element, Writer>()
+// Whoever asked to hear each element's offsets after every write.
+const watchers = new WeakMap<Element, Set<(x: number, y: number) => void>>()
 
 // The style an element can be written through, if it has one.
 const styleOf = (el: Element): CSSStyleDeclaration | undefined => (el as HTMLElement).style
@@ -87,6 +89,7 @@ function write(el: Element, writer: Writer): void {
       ? style.setProperty(PROPERTIES[i]!, value)
       : style.removeProperty(PROPERTIES[i]!),
   )
+  watchers.get(el)?.forEach((fn) => fn(x, y))
   if (!moving) leave(writer)
 }
 
@@ -141,6 +144,7 @@ function contribution(el: Element, input?: SpringInput): Part {
         else {
           leave(writer)
           writers.delete(el)
+          watchers.get(el)?.forEach((fn) => fn(0, 0))
           const style = styleOf(el)
           if (style) {
             PROPERTIES.forEach((property) => style.removeProperty(property))
@@ -156,6 +160,21 @@ function contribution(el: Element, input?: SpringInput): Part {
   const part: Part = { springs, input, mover }
   writerOf(el).add(part)
   return part
+}
+
+// Writes an element's current values at once, so a move started after the frame's write phase (in an observer,
+// or a host's own frame callback) never paints a frame in the wrong place.
+export function flush(el: Element): void {
+  const writer = writers.get(el)
+  if (writer) write(el, writer)
+}
+
+// Calls fn with the element's summed x and y after each write of it, and with zeros once nothing moves it,
+// until the returned remover is called.
+export function watch(el: Element, fn: (x: number, y: number) => void): () => void {
+  const fns = watchers.get(el) ?? new Set()
+  watchers.set(el, fns.add(fn))
+  return () => void fns.delete(fn)
 }
 
 // Whether the writer is writing to an element, so a measurement knows to lift what it wrote.

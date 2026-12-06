@@ -1,0 +1,45 @@
+// smooth: a number that arrives in jumps is shown arriving smoothly. The source attribute is the target and the
+// display follows it on a spring, handed to CSS and, on <progress> and <meter>, written as their value.
+import type { AttachedDef } from '../core/registry.js'
+import type { SpringInput } from '../core/spring-input.js'
+import { spring } from './spring.js'
+
+// How close counts as landed, as a share of the range, so it lands without a visible step.
+export const SMOOTH_PRECISION = 1e-4
+
+export const smooth: AttachedDef<{ from: string; spring: SpringInput }> = {
+  name: 'smooth',
+  kind: 'attached',
+  layer: 'motion',
+  defaults: { from: 'data-value', spring: 'follow' },
+  args: ['from'],
+  reduced: 'instant',
+
+  attach(el, p, api) {
+    const bar = el instanceof HTMLProgressElement || el instanceof HTMLMeterElement ? el : undefined
+    const range = bar ? bar.max - ((bar as HTMLMeterElement).min ?? 0) : 1
+    // The source as a number; NaN when missing or not a number, which is ignored.
+    const read = () => parseFloat(el.getAttribute(p.from) ?? '')
+    const first = read()
+    const value = spring(p.spring, isNaN(first) ? (bar?.value ?? 0) : first, SMOOTH_PRECISION * (range || 1))
+
+    // Shows the display: to CSS, to six figures, and as the bar's own value.
+    const show = (n: number) => {
+      api.setVar(el, 'value', +n.toPrecision(6))
+      if (bar) bar.value = n
+    }
+
+    const off = value.on(show)
+    const watcher = new MutationObserver(() => {
+      const next = read()
+      if (!isNaN(next)) value.to(next)
+    })
+    if (!isNaN(first)) show(first)
+    watcher.observe(el, { attributeFilter: [p.from] })
+    return () => {
+      watcher.disconnect()
+      off()
+      value.stop()
+    }
+  },
+}

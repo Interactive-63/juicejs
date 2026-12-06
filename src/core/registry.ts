@@ -179,6 +179,8 @@ export interface AttachedDef<P = Record<string, unknown>> {
   companions?: string[]
   reduced: 'same' | 'instant' | 'off'
   when?: 'hold' | 'play'
+  /** The attribute's value is the juice's state, which it watches itself: it attaches with no arguments. */
+  state?: true
   attach(el: Element, p: P, api: AttachApi): () => void
 }
 

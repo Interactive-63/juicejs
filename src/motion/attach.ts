@@ -56,11 +56,17 @@ export function attach(el: Element, name: string, params?: object): () => void {
       note(target, `--juice-${key}`)
       ;(target as HTMLElement).style?.setProperty(`--juice-${key}`, String(value))
     },
+    // A state that ends is forgotten, so an element whose states have all ended is not kept until detach.
     setState(target, key, value) {
       const attribute = `data-${config().prefix}-${key}`
-      note(target, attribute)
-      if (value === false) target.removeAttribute(attribute)
-      else target.setAttribute(attribute, value ?? '')
+      if (value === false) {
+        target.removeAttribute(attribute)
+        const keys = written.get(target)
+        if (keys?.delete(attribute) && !keys.size) written.delete(target)
+      } else {
+        note(target, attribute)
+        target.setAttribute(attribute, value ?? '')
+      }
     },
   }
   let off: (() => void) | void

@@ -20,18 +20,24 @@ function listen(): void {
   for (const type of ['scroll', 'pointerdown', 'keydown']) document.addEventListener(type, forget, { capture: true, passive: true })
 }
 
-// The element's box as the author placed it. The writer's properties are lifted for the measure and put back
-// before anything can paint, so an author's own transform still counts.
-export function rect(el: Element): DOMRectReadOnly {
+// Fresh resting boxes for several elements in one layout. The writer's properties are lifted from all of them,
+// every box is read, and all are put back before anything can paint, so an author's own transform still counts
+// and an element moved inside another moved one is measured where both rest. Each box refreshes the cache.
+export function measure(els: Element[]): DOMRectReadOnly[] {
   if (!listening) listen()
-  let box = boxes.get(el)
-  if (!box) {
+  const lifted = els.map((el) => {
     const style = (el as HTMLElement).style
-    const lifted = style && written(el) ? MOVED.map((name) => [name, style.getPropertyValue(name)] as const).filter(([, value]) => value) : []
-    lifted.forEach(([name]) => style.removeProperty(name))
-    box = el.getBoundingClientRect()
-    lifted.forEach(([name, value]) => style.setProperty(name, value))
-    boxes.set(el, box)
-  }
-  return box
+    const values = style && written(el) ? MOVED.map((name) => [name, style.getPropertyValue(name)] as const).filter(([, value]) => value) : []
+    values.forEach(([name]) => style.removeProperty(name))
+    return values
+  })
+  const out = els.map((el) => el.getBoundingClientRect())
+  els.forEach((el, i) => {
+    lifted[i]!.forEach(([name, value]) => (el as HTMLElement).style.setProperty(name, value))
+    boxes.set(el, out[i]!)
+  })
+  return out
 }
+
+// The element's resting box, from the cache when it is fresh.
+export const rect = (el: Element): DOMRectReadOnly => boxes.get(el) ?? measure([el])[0]!

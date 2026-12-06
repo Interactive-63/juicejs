@@ -186,9 +186,11 @@ export function bind(root: Document | Element = document): () => void {
       if (key == null) continue
       if (key.startsWith('on-')) listen(key.slice(3))
       else if (lookup(key)?.kind == 'attached') {
-        // A juice that is also a "when" holds its blend in its attribute, read at each firing, so it attaches
-        // with no arguments and a new blend does not attach it again.
-        if (!off) wanted.set(key, (lookup(key) as AttachedDef).when ? '' : read(el, key)!)
+        // A juice that is also a "when" holds its blend in its attribute, read at each firing, and a juice whose
+        // value is its state watches it itself, so either attaches with no arguments and a new value does not
+        // attach it again.
+        const def = lookup(key) as AttachedDef
+        if (!off) wanted.set(key, def.when || def.state ? '' : read(el, key)!)
       } else if ((key == 'press' || key == 'hold') && process.env.NODE_ENV !== 'production') {
         warn(`${name} needs the Intent juice "${key}", which is not registered.`)
       }

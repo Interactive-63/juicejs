@@ -8,16 +8,18 @@ const production = (config) => ({
 
 // Shared code is counted once, on one line, and left out of every other. The build puts each shared piece in
 // its own file: the core (its own line), the spring solver and the writer (Motion's line), the blend runtime
-// (the runtime's line) and the attach API, attach() with the shared pointer and resting boxes (its own line).
+// (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), and
+// the Motion juices (their own line).
 const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
 const CORE = chunk('core')
 const MOTION = [chunk('solve'), chunk('writer')]
 const ATTACH = chunk('attach')
+const MOTION_JUICES = chunk('motion-juices')
 const without = (...external) => (config) => ({ ...production(config), external: external.flat() })
 
 export default [
   { name: 'Core', path: 'dist/core.js', limit: '1772 B', gzip: true, modifyRolldownConfig: production },
-  { name: 'Motion', path: 'dist/motion.js', limit: '1678 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  { name: 'Motion', path: 'dist/motion.js', limit: '1804 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION_JUICES, ATTACH) },
   {
     name: 'Feedback runtime',
     path: 'dist/index.js',
@@ -29,4 +31,5 @@ export default [
   { name: 'Binder', path: 'dist/dom.js', limit: '3101 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime'), ATTACH) },
   { name: 'Attach API', path: 'dist/attach.js', limit: '1111 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION) },
   { name: 'Intent', path: 'dist/intent.js', limit: '4697 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
+  { name: 'Motion juices', path: 'dist/motion-juices.js', limit: '4475 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
 ]

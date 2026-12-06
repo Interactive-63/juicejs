@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the Motion juices, drag and the binder from src on the window, and a stage each test fills with its own markup before binding. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS Motion juices fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      #stage { position: relative; width: 640px; padding: 40px; }
+      .list { position: relative; width: 300px; }
+      .row { height: 40px; margin-bottom: 8px; background: #eee; }
+      .panel { width: 300px; background: #eee; }
+      .panel p { margin: 0; height: 120px; }
+      .padded { padding: 20px; border: 2px solid #999; box-sizing: content-box; }
+      details { width: 300px; background: #eee; }
+      summary { height: 30px; }
+      details p { margin: 0; height: 100px; }
+      .card { position: relative; width: 160px; height: 100px; background: #f2a900; }
+      .page { position: absolute; left: 200px; top: 40px; width: 400px; height: 300px; background: #e8c46a; }
+      .title { position: absolute; left: 16px; top: 16px; width: 100px; height: 20px; background: #222; }
+      .page .title { left: 24px; top: 28px; width: 180px; height: 28px; transform-origin: 0 0; }
+      .track { position: relative; width: 300px; height: 40px; margin-top: 80px; background: #eee; }
+      .knob { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 0; border: 0; background: #f2a900; }
+      .tag { position: absolute; left: 0; top: 0; width: 40px; height: 20px; background: #222; }
+      .dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; background: #222; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./motion-juices.ts"></script>
+  </body>
+</html>

@@ -10,6 +10,7 @@ const PROOFS: [ProofName, string][] = [
   ['freeze', 'proof 5: playback rate 0 freezes every animation without drift'],
   ['reverse', 'proof 6: reverse() from a midpoint is continuous and ends at the authored state'],
   ['timer', 'proof 7: a targetless animation works as a timer'],
+  ['become', 'proof 8: a named element inside a moving one is drawn at its own wanted box every frame'],
 ]
 
 for (const [name, title] of PROOFS) {

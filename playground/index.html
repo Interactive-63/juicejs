@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, and every "when" the binder owns. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, and the Motion juices with five more specimens rebuilt. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -59,6 +59,42 @@
       .tilt-wrap { display: inline-block; perspective: 600px; }
       .tilt-card { display: grid; place-items: center; width: 160px; height: 100px; background: #f2a900; }
       .intent-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 14px 0; }
+      .mj-list { width: 440px; max-width: 100%; min-height: 364px; margin-top: 8px; }
+      .mj-row { display: flex; justify-content: space-between; align-items: center; height: 44px; margin-bottom: 8px; padding: 0 6px 0 14px; border-radius: 7px; background: #f3f3f3; transition: opacity 0.1s; }
+      .mj-row[data-juice-entering] { opacity: 0; }
+      .mj-table { width: 440px; max-width: 100%; }
+      .mj-head, .mj-tr { display: grid; grid-template-columns: 1.6fr 0.7fr 0.9fr; gap: 12px; align-items: center; padding: 0 14px; }
+      .mj-head button { justify-self: start; padding: 8px 0; border: 0; background: none; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #555; }
+      .mj-head button[aria-sort] { color: #222; font-weight: 600; }
+      .mj-head button[aria-sort='ascending']::after { content: ' \2191'; }
+      .mj-head button[aria-sort='descending']::after { content: ' \2193'; }
+      .mj-tr { height: 40px; margin-bottom: 6px; border-radius: 7px; background: #f3f3f3; font-size: 14px; }
+      .mj-ac { width: 480px; max-width: 100%; min-height: 230px; }
+      .mj-ac-item { border-bottom: 1px solid #ccc; }
+      .mj-ac-head { display: flex; justify-content: space-between; width: 100%; padding: 13px 2px; border: 0; background: none; text-align: left; }
+      .mj-chev { display: inline-block; transition: transform 0.3s; }
+      .mj-ac-head[aria-expanded='true'] .mj-chev { transform: rotate(90deg); }
+      .mj-ac-inner { padding: 0 2px 14px; color: #555; }
+      .mj-details { width: 480px; max-width: 100%; margin-top: 10px; border-bottom: 1px solid #ccc; }
+      .mj-details summary { padding: 13px 2px; }
+      .mj-frame { position: relative; width: 600px; max-width: 100%; height: 260px; overflow: hidden; }
+      .mj-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .mj-card, .mj-sheet { border: 0; border-radius: 10px; padding: 16px; background: #f2a900; color: #222; font: inherit; text-align: left; }
+      .mj-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 120px; }
+      .mj-card:focus { z-index: 1; }
+      .mj-kicker { display: block; width: fit-content; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #555; }
+      .mj-title { display: block; width: fit-content; margin: 0; font-size: 16px; font-weight: 500; transform-origin: 0 0; }
+      .mj-sheet .mj-title { font-size: 27px; }
+      .mj-sheet { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; }
+      .mj-sheet[hidden] { display: none; }
+      .mj-body { position: absolute; left: 16px; right: 16px; top: 92px; opacity: calc((var(--juice-progress, 1) - 0.45) / 0.55); transform: translateY(calc((1 - min(1, var(--juice-progress, 1))) * 14px)); }
+      .mj-progress { display: block; width: 380px; max-width: 100%; }
+      .mj-bar { width: 380px; max-width: 100%; height: 8px; margin: 10px 0; border-radius: 4px; background: #f3f3f3; overflow: hidden; }
+      .mj-bar-fill { width: calc(var(--juice-value, 0) * 1%); height: 100%; background: #f2a900; }
+      .mj-slider { position: relative; width: 340px; max-width: 100%; height: 40px; margin-top: 46px; background: #f3f3f3; }
+      .mj-slider .box { position: absolute; left: 0; top: 0; padding: 0; border: 0; }
+      .mj-tag { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 28px; border-radius: 6px; background: #222; color: #fff; font-size: 12px; pointer-events: none; }
+      .mj-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #c93a14; pointer-events: none; z-index: 2; }
     </style>
   </head>
   <body>
@@ -158,6 +194,61 @@
       <div class="when"><code>juice-enter, juice-leave</code><span class="chip" juice-enter="pop" juice-leave="shake(4)">Pops coming in, shakes going out</span></div>
       <div class="spacer"></div>
       <div class="when"><code>juice-inview</code><span class="chip" id="when-inview" juice-inview="shift(y:16, mode:from, duration:500, ease:circ)">Arrived once</span></div>
+    </section>
+
+    <section id="motion-juices">
+      <h2>Motion juices</h2>
+      <p>The feel reference's create and delete, table sorting, accordion, card that becomes its page and progress bar, rebuilt from attributes, with follow. The script here only adds, removes and sorts rows, sets <code>juice-open</code> and <code>aria-expanded</code>, hands a card's names to the page and back, and sets <code>data-value</code>.</p>
+      <div class="specimen">
+        <code>juice-travel</code>
+        <button id="list-add">Add a row</button>
+        <div class="mj-list" id="mj-list" juice-travel></div>
+      </div>
+      <div class="specimen">
+        <code>juice-travel="18, spring:363 0.22"</code>
+        <div class="mj-table">
+          <div class="mj-head" id="mj-head"><button data-key="name">Project</button><button data-key="hours">Hours</button><button data-key="due">Due</button></div>
+          <div id="mj-body" juice-travel="18, spring:363 0.22"></div>
+        </div>
+      </div>
+      <div class="specimen">
+        <code>juice-open</code>
+        <div class="mj-ac" id="mj-ac">
+          <div class="mj-ac-item"><button class="mj-ac-head" aria-expanded="false" aria-controls="mj-ac-1">What happens after launch?<span class="mj-chev" aria-hidden="true">&rsaquo;</span></button><div id="mj-ac-1" juice-open="false"><div class="mj-ac-inner">The site moves onto a care plan: updates, backups and small changes each month.</div></div></div>
+          <div class="mj-ac-item"><button class="mj-ac-head" aria-expanded="false" aria-controls="mj-ac-2">Can we edit the content ourselves?<span class="mj-chev" aria-hidden="true">&rsaquo;</span></button><div id="mj-ac-2" juice-open="false"><div class="mj-ac-inner">Yes. Pages, posts and images are edited through a simple editor, with no code.</div></div></div>
+          <div class="mj-ac-item"><button class="mj-ac-head" aria-expanded="false" aria-controls="mj-ac-3">How is the work paid for?<span class="mj-chev" aria-hidden="true">&rsaquo;</span></button><div id="mj-ac-3" juice-open="false"><div class="mj-ac-inner">A deposit to start, then the balance at launch. Larger builds are split by stage.</div></div></div>
+        </div>
+        <details class="mj-details" id="mj-details" juice-open><summary>And one on a details element</summary><div class="mj-ac-inner">Its summary's click is taken over, so it closes on the spring too.</div></details>
+      </div>
+      <div class="specimen">
+        <code>juice-become="card-1, spring:414 0.15"</code>
+        <div class="mj-frame">
+          <div class="mj-cards" id="mj-cards">
+            <button class="mj-card" data-card="1" juice-become="card-1, spring:414 0.15"><span class="mj-kicker" juice-become="kicker-1, spring:414 0.15">Website</span><span class="mj-title" juice-become="title-1, spring:414 0.15">Workshop site</span></button>
+            <button class="mj-card" data-card="2" juice-become="card-2, spring:414 0.15"><span class="mj-kicker" juice-become="kicker-2, spring:414 0.15">Software</span><span class="mj-title" juice-become="title-2, spring:414 0.15">Booking flow</span></button>
+            <button class="mj-card" data-card="3" juice-become="card-3, spring:414 0.15"><span class="mj-kicker" juice-become="kicker-3, spring:414 0.15">Website</span><span class="mj-title" juice-become="title-3, spring:414 0.15">Parts catalogue</span></button>
+          </div>
+          <div class="mj-sheet" id="mj-sheet" tabindex="0" role="button" aria-label="Open page. Press Enter or Escape to go back." hidden>
+            <span class="mj-kicker" id="mj-sheet-kicker"></span>
+            <h3 class="mj-title" id="mj-sheet-title"></h3>
+            <div class="mj-body" juice-become="sheet-body"><p>The card is the page: the same box and the same title, grown.</p><p>Click anywhere on this page to send it back.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="specimen">
+        <code>juice-smooth</code>
+        <progress class="mj-progress" id="mj-progress" max="100" juice-smooth data-value="0"></progress>
+        <div class="mj-bar" id="mj-bar" juice-smooth data-value="0"><div class="mj-bar-fill" id="mj-bar-fill"></div></div>
+        <button id="mj-run">Run it</button> <output id="mj-num">0%</output>
+      </div>
+      <div class="specimen">
+        <code>juice-follow=".knob, y:-30, lean:6, spring:811 0.35"</code>
+        <div class="mj-slider"><button class="box knob" id="mj-knob" juice-drag="x" aria-label="Amount"></button><span class="mj-tag" id="mj-tag" juice-follow=".knob, y:-30, lean:6, spring:811 0.35">Tag</span></div>
+      </div>
+      <div class="specimen">
+        <code>juice-follow="x:14, y:14"</code>
+        <p>The red dot follows the mouse.<span class="mj-dot" id="mj-dot" juice-follow="x:14, y:14"></span></p>
+      </div>
     </section>
 
     <script type="module" src="./main.ts"></script>
