@@ -1,12 +1,14 @@
-// The baked spring easing: its shape, its length, its accuracy against the closed form, and the cache.
+// The baked spring easing: its shape, its sampling and cap, its accuracy against the closed form, and the cache.
 import { describe, expect, it } from 'vitest'
 import { bakeSpring } from '../../../src/feedback/bake/spring.js'
 import type { SpringSpec } from '../../../src/core/spring-input.js'
 import { springAt } from '../../../src/motion/spring.js'
 
-const BAKE_MAX_LENGTH = 1000
-// Largest gap allowed between the baked easing and the closed form, as a share of the travel.
-const BAKE_MAX_ERROR = 0.002
+// Intervals sampled for each response period, the most for any spring, and the largest gap allowed between
+// the baked easing and the closed form, as a share of the travel.
+const SAMPLES_PER_RESPONSE = 48
+const MAX_SAMPLES = 200
+const BAKE_MAX_ERROR = 0.0025
 
 const SLIDE_TO_CONFIRM: SpringSpec = { response: 376, bounce: 0.22 }
 const NO_BOUNCE: SpringSpec = { response: 300, bounce: 0 }
@@ -39,21 +41,26 @@ describe('bakeSpring', () => {
     expect(Math.max(...stopsOf(bakeSpring(NO_BOUNCE).easing))).toBeLessThanOrEqual(1)
   })
 
-  it('stays under the maximum length', () => {
+  it('samples 48 intervals for each response period it takes to settle, capped at 200', () => {
     for (const bounce of [-1, 0, 0.22, 0.7, 0.9]) {
-      expect(bakeSpring({ response: 376, bounce }).easing.length).toBeLessThan(BAKE_MAX_LENGTH)
+      const { easing, duration } = bakeSpring({ response: 376, bounce })
+      const intervals = Math.min(Math.ceil((SAMPLES_PER_RESPONSE * duration) / 376), MAX_SAMPLES)
+      expect(stopsOf(easing)).toHaveLength(intervals + 1)
     }
+    expect(stopsOf(bakeSpring({ response: 376, bounce: 0.9 }).easing)).toHaveLength(MAX_SAMPLES + 1)
   })
 
-  it('follows the closed form across its whole duration', () => {
-    const { easing, duration } = bakeSpring(SLIDE_TO_CONFIRM)
-    const stops = stopsOf(easing)
-    let worst = 0
-    for (let progress = 0; progress <= 1; progress += 0.0005) {
-      const gap = Math.abs(easingAt(stops, progress) - springAt(SLIDE_TO_CONFIRM, progress * duration))
-      worst = Math.max(worst, gap)
+  it('follows the closed form across its whole duration to within 0.25% of the travel, at bounce 0.22 and 0.7', () => {
+    for (const spec of [SLIDE_TO_CONFIRM, { response: 376, bounce: 0.7 }]) {
+      const { easing, duration } = bakeSpring(spec)
+      const stops = stopsOf(easing)
+      let worst = 0
+      for (let progress = 0; progress <= 1; progress += 0.0005) {
+        const gap = Math.abs(easingAt(stops, progress) - springAt(spec, progress * duration))
+        worst = Math.max(worst, gap)
+      }
+      expect(worst).toBeLessThan(BAKE_MAX_ERROR)
     }
-    expect(worst).toBeLessThan(BAKE_MAX_ERROR)
   })
 
   it('returns the cached result for the same spring', () => {

@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the library and the transform juices from src, on the window, and a stage of boxes. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS Feedback fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; }
+      #stage { position: relative; width: 800px; height: 400px; }
+      .box { position: absolute; left: 200px; top: 150px; width: 100px; height: 60px; background: #f2a900; }
+      .authored-transform { transform: rotate(10deg); }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./feedback.ts"></script>
+  </body>
+</html>

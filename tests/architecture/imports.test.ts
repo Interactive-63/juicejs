@@ -62,6 +62,21 @@ describe('import directions in src', () => {
     expect(offenders).toEqual([])
   })
 
+  it('a fired juice imports no other juice and nothing from the runtime, and only types from core', () => {
+    const juices = files.filter((entry) => entry.file.startsWith('feedback/juices/') && !entry.file.endsWith('/index.ts'))
+    expect(juices.length).toBeGreaterThan(0)
+    const offenders = juices.flatMap((entry) =>
+      entry.imports
+        .filter((target) => !(target.startsWith('core/') || target == 'feedback/pulse.ts' || target.startsWith('feedback/bake/')))
+        .map((target) => `${entry.file} -> ${target}`),
+    )
+    const valueImportsFromCore = juices.filter((entry) =>
+      /import\s+(?!type\b)[^'"]*from\s*['"][^'"]*\/core\//.test(sources[`${SOURCE_ROOT}${entry.file}`] as string),
+    )
+    expect(offenders).toEqual([])
+    expect(valueImportsFromCore.map((entry) => entry.file)).toEqual([])
+  })
+
   it('reads a known import the way the rules expect', () => {
     const writer = files.find((entry) => entry.file == 'motion/writer.ts')
     expect(writer?.imports).toContain('core/clock.ts')

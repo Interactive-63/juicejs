@@ -1,7 +1,7 @@
 // The one frame loop for everything the browser does not run itself. Each frame runs every 'read'
 // callback, then 'update', then 'write', so a frame never measures the page after writing to it.
 import { config } from './config.js'
-import { time } from './time.js'
+import { rate } from './rate.js'
 import { warn } from './warn.js'
 
 export type ClockPhase = 'read' | 'update' | 'write'
@@ -25,7 +25,7 @@ let last: number | undefined
 // rest of the frame carries on.
 function tick(gap: number): void {
   const unscaled = Math.min(gap, CLOCK_MAX_DT)
-  const dt = unscaled * time.rate
+  const dt = unscaled * rate
   now += dt
   for (let phase = 0; phase < 3; phase++) {
     for (const subscriber of [...subscribers]) {

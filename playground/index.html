@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, and the five spring feel roles side by side. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, and the transform juices with their values to tune. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -20,6 +20,14 @@
       .role input { width: 120px; }
       output { font-variant-numeric: tabular-nums; min-width: 3.5em; display: inline-block; }
       pre { background: #f3f3f3; padding: 8px; }
+      .stage { position: relative; height: 140px; width: 320px; max-width: 100%; margin: 8px 0; background: #f3f3f3; }
+      .stage .box { position: absolute; left: 30px; top: 40px; width: 60px; height: 60px; }
+      .authored { transform: rotate(10deg); }
+      .controls label { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
+      .juice { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 8px 0; }
+      .juice button { min-width: 80px; }
+      .juice label { display: inline-flex; gap: 4px; align-items: center; }
+      .juice input { width: 70px; }
     </style>
   </head>
   <body>
@@ -42,6 +50,28 @@
       <div id="role-rows"></div>
       <h2>Current values</h2>
       <pre id="feel-readout"></pre>
+    </section>
+
+    <section id="feedback">
+      <h2>Feedback</h2>
+      <p>Each row plays one transform juice on the box with the values in its inputs; playing it again interrupts it. The switches give the box its own transform and send it travelling with move(), so the juices can be seen stacking on both.</p>
+      <div class="stage" id="fx-stage"><div class="box" id="fx-box"></div></div>
+      <p class="controls">
+        <label>Intensity <input type="range" id="fx-intensity" min="0" max="3" step="0.05" value="1" /><output id="fx-intensity-value">1</output></label>
+        <button id="play-all">Play all nine</button>
+      </p>
+      <p class="controls">
+        <label>Hold <select id="fx-hold-juice"></select></label>
+        <button id="fx-hold">Hold</button>
+        <button id="fx-release">Release</button>
+      </p>
+      <p class="controls">
+        <label><input type="checkbox" id="fx-authored" /> Own transform, rotate(10deg)</label>
+        <label><input type="checkbox" id="fx-travel" /> Travel with move()</label>
+      </p>
+      <div id="fx-rows"></div>
+      <h2>Changed values</h2>
+      <pre id="fx-readout"></pre>
     </section>
 
     <script type="module" src="./main.ts"></script>

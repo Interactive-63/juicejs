@@ -14,3 +14,9 @@ it('stores each juice by name, a later one replacing an earlier', () => {
   expect(lookup('pop')).toBe(second)
   expect(lookup('missing')).toBeUndefined()
 })
+
+it('throws a TypeError for a definition with no name, or with neither play nor attach', () => {
+  expect(() => use({ kind: 'fired', defaults: {}, motion: 'safe', play() {} } as unknown as FiredDef)).toThrow(TypeError)
+  expect(() => use({ name: 'idle', kind: 'fired', defaults: {}, motion: 'safe' } as unknown as FiredDef)).toThrow(TypeError)
+  expect(() => use(undefined as unknown as FiredDef)).toThrow(TypeError)
+})

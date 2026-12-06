@@ -20,6 +20,10 @@
     "./motion": {
       "types": "./dist/motion/index.d.ts",
       "import": "./dist/motion.js"
+    },
+    "./feedback": {
+      "types": "./dist/feedback/index.d.ts",
+      "import": "./dist/feedback.js"
     }
   },
   "scripts": {

@@ -14,7 +14,7 @@ export default defineConfig(({ command }) =>
     : {
         build: {
           lib: {
-            entry: { index: 'src/index.ts', motion: 'src/motion/index.ts' },
+            entry: { index: 'src/index.ts', motion: 'src/motion/index.ts', feedback: 'src/feedback/index.ts' },
             formats: ['es'],
           },
           rolldownOptions: {

@@ -1,5 +1,7 @@
-// The playground's script: the retargetable box, and one row per spring feel role with sliders that tune it.
-import { feel } from '../src/index.js'
+// The playground's script: the retargetable box, one row per spring feel role with sliders that tune it,
+// and one row per transform juice with inputs for its numeric values.
+import { blend, feel, use, type Blend, type JuiceSpec } from '../src/index.js'
+import { transform } from '../src/feedback/index.js'
 import { move } from '../src/motion/index.js'
 
 type SpringRole = 'press' | 'snap' | 'travel' | 'open' | 'follow'
@@ -81,3 +83,106 @@ function addRow(role: SpringRole): void {
 ROLES.forEach(addRow)
 document.querySelector('#run-all')!.addEventListener('click', () => runs.forEach((run) => run()))
 showFeel()
+
+const TRAVEL_DISTANCE_PX = 200
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+const ALL = 'all nine'
+const DEFAULT_HOLD = 'lift'
+
+use(...transform)
+const fxBox = document.querySelector<HTMLElement>('#fx-box')!
+const fxRows = document.querySelector('#fx-rows')!
+const fxReadout = document.querySelector('#fx-readout')!
+const intensityInput = document.querySelector<HTMLInputElement>('#fx-intensity')!
+const holdSelect = document.querySelector<HTMLSelectElement>('#fx-hold-juice')!
+// Values changed from each juice's defaults, by juice name.
+const changed: Record<string, Record<string, number>> = {}
+// One blend per juice, and one for all nine, made again when a value changes so a replay interrupts the last.
+const blends = new Map<string, Blend>()
+let held: Blend | undefined
+
+// The juice's spec: its type and every value changed from its default.
+const specOf = (name: string): JuiceSpec => ({ type: name, ...changed[name] })
+
+// The blend for one juice, or for all nine together.
+function blendFor(name: string): Blend {
+  let found = blends.get(name)
+  if (!found) {
+    found = blend(name == ALL ? transform.map((def) => specOf(def.name)) : [specOf(name)])
+    blends.set(name, found)
+  }
+  return found
+}
+
+// Plays a juice, or all nine, at the intensity on the slider.
+function playFx(name: string): void {
+  blendFor(name).play(fxBox, { intensity: Number(intensityInput.value) })
+}
+
+// Writes every changed value, one juice to a line, ready to copy.
+function showChanged(): void {
+  const lines = Object.entries(changed)
+    .filter(([, values]) => Object.keys(values).length)
+    .map(([name, values]) => `${name}: ${Object.entries(values).map(([key, value]) => `${key} ${value}`).join(', ')}`)
+  if (intensityInput.value != '1') lines.push(`intensity: ${intensityInput.value}`)
+  fxReadout.textContent = lines.join('\n') || 'Nothing changed from the defaults.'
+}
+
+// One row: a play button and a number input for each numeric default of the juice.
+for (const def of transform) {
+  const row = document.createElement('div')
+  row.className = 'juice'
+  const button = document.createElement('button')
+  button.id = `play-${def.name}`
+  button.textContent = def.name
+  button.addEventListener('click', () => playFx(def.name))
+  row.append(button)
+  changed[def.name] = {}
+  for (const [key, value] of Object.entries(def.defaults)) {
+    if (typeof value != 'number') continue
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    Object.assign(input, { type: 'number', id: `${def.name}-${key}`, value: String(value), step: value % 1 ? '0.01' : '1' })
+    input.addEventListener('input', () => {
+      const next = Number(input.value)
+      if (input.value == '' || next == value) delete changed[def.name]![key]
+      else changed[def.name]![key] = next
+      blends.delete(def.name)
+      blends.delete(ALL)
+      showChanged()
+    })
+    label.append(key, input)
+    row.append(label)
+  }
+  fxRows.append(row)
+  holdSelect.add(new Option(def.name, def.name, false, def.name == DEFAULT_HOLD))
+}
+
+document.querySelector('#play-all')!.addEventListener('click', () => playFx(ALL))
+intensityInput.addEventListener('input', () => {
+  document.querySelector('#fx-intensity-value')!.textContent = intensityInput.value
+  showChanged()
+})
+document.querySelector('#fx-hold')!.addEventListener('click', () => {
+  const next = blendFor(holdSelect.value)
+  if (held != next) held?.release(fxBox)
+  held = next
+  held.hold(fxBox, { intensity: Number(intensityInput.value) })
+})
+document.querySelector('#fx-release')!.addEventListener('click', () => held?.release(fxBox))
+document
+  .querySelector<HTMLInputElement>('#fx-authored')!
+  .addEventListener('change', (event) => fxBox.classList.toggle('authored', (event.target as HTMLInputElement).checked))
+
+// While the travel switch is on, the box crosses the stage and back on its own spring, over and over. Under
+// reduced motion each crossing lands at once, so the box crosses once and stays.
+const travelSwitch = document.querySelector<HTMLInputElement>('#fx-travel')!
+let out = false
+function travel(): void {
+  if (!travelSwitch.checked) return void move(fxBox).to({ x: 0 })
+  out = !out
+  const leg = move(fxBox).to({ x: out ? TRAVEL_DISTANCE_PX : 0 })
+  if (!matchMedia(REDUCED_MOTION_QUERY).matches) void leg.settled.then(travel)
+}
+travelSwitch.addEventListener('change', travel)
+showChanged()

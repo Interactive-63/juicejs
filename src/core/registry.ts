@@ -34,6 +34,21 @@ export interface Shared {
   mode?: Mode
 }
 
+/** One juice in a blend: its type and its settings. */
+export type JuiceSpec = { type: string } & Shared & Record<string, unknown>
+export type BlendSpec = JuiceSpec[]
+
+export interface BlendOptions {
+  /** Multiplies every juice. */
+  intensity?: number
+  interrupt?: 'restart' | 'stack' | 'ignore'
+  /** ms for the whole blend. */
+  cooldown?: number
+  /** Applied under each juice's own settings. */
+  defaults?: Shared
+}
+export type Overrides = BlendOptions & { event?: Event }
+
 /** Something that has started and can be controlled until it ends. */
 export interface Handle {
   readonly finished: Promise<unknown>
@@ -44,6 +59,24 @@ export interface Handle {
   playbackRate: number
   reverse?(): void
 }
+
+/** Every handle one play of a blend produced. stop is cancel. */
+export interface Run extends Handle {
+  stop(): void
+}
+
+/** A blend ready to play on any number of elements, or on an adapter's objects. */
+export interface Blend {
+  readonly spec: readonly JuiceSpec[]
+  play(el?: object, overrides?: Overrides): Run
+  hold(el: object, overrides?: Overrides): Run
+  release(el: object): void
+  stop(el?: object): void
+  finish(el?: object): void
+}
+
+/** Resolves a target for an adapter. Returns undefined for a target that is not its own. */
+export type TargetResolver = (target: Target, origin: object) => object[] | undefined
 
 /** What a fired juice is given each time it plays on one target. */
 export interface PlayContext<T extends object = Element> {
@@ -146,9 +179,15 @@ export type JuiceDef = FiredDef<any, any> | AttachedDef<any>
 
 const defs = new Map<string, JuiceDef>()
 
-// Registers juices by name. A later registration under the same name replaces the earlier one.
+// Registers juices by name. A later registration under the same name replaces the earlier one. A
+// definition with no name, or with neither play nor attach, is misuse and throws.
 export function use(...list: JuiceDef[]): void {
-  for (const def of list) defs.set(def.name, def)
+  for (const def of list) {
+    if (!def?.name || !((def as FiredDef).play || (def as AttachedDef).attach)) {
+      throw new TypeError('[juicejs] use() needs juices with a name and play or attach.')
+    }
+    defs.set(def.name, def)
+  }
 }
 
 // The juice registered under a name, if any.
