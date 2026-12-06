@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, and the Motion juices with five more specimens rebuilt. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, and Intent's second half with four more. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -95,6 +95,51 @@
       .mj-slider .box { position: absolute; left: 0; top: 0; padding: 0; border: 0; }
       .mj-tag { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 28px; border-radius: 6px; background: #222; color: #fff; font-size: 12px; pointer-events: none; }
       .mj-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #c93a14; pointer-events: none; z-index: 2; }
+      .i2-list { width: 340px; max-width: 100%; margin-top: 8px; }
+      .i2-row { display: flex; align-items: center; gap: 12px; height: 44px; margin-bottom: 8px; padding: 0 14px; border-radius: 7px; background: #f3f3f3; cursor: grab; user-select: none; transition: transform 0.2s, background 0.2s, box-shadow 0.2s; }
+      .i2-row[data-juice-lifted] { position: relative; z-index: 2; transform: scale(1.03); background: #f2a900; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25); cursor: grabbing; }
+      .i2-grip { flex: none; width: 14px; height: 10px; box-sizing: border-box; border-top: 2px solid #777; border-bottom: 2px solid #777; }
+      .i2-live { min-height: 1.5em; font-size: 13px; color: #555; }
+      .i2-menu { display: flex; flex-wrap: wrap; gap: 26px 0; align-items: flex-start; }
+      .i2-items { display: flex; flex-direction: column; width: 160px; }
+      .i2-item { height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; }
+      .i2-item[data-juice-active] { background: #f2a900; }
+      .i2-sub { display: flex; flex-direction: column; justify-content: space-between; width: 200px; min-height: 200px; box-sizing: border-box; padding: 6px 6px 6px 18px; }
+      .i2-sub a { color: #222; animation: i2-sub-in 0.34s cubic-bezier(0, 0.55, 0.45, 1) both; }
+      .i2-sub a:nth-child(2) { animation-delay: 0.03s; }
+      .i2-sub a:nth-child(3) { animation-delay: 0.06s; }
+      .i2-sub a:nth-child(4) { animation-delay: 0.09s; }
+      @keyframes i2-sub-in { from { opacity: 0; transform: translateX(-6px); } }
+      .i2-tips { display: flex; gap: 8px; padding-top: 44px; }
+      .i2-tipwrap { position: relative; }
+      .i2-tool { width: 44px; height: 44px; padding: 0; font-weight: 600; }
+      .i2-tip { position: absolute; bottom: calc(100% + 9px); left: 50%; padding: 6px 9px; border-radius: 5px; background: #222; color: #fff; font-size: 12.5px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 5px) scale(0.9); transform-origin: 50% 100%; transition: opacity 0.12s, transform 0.24s cubic-bezier(0, 0.55, 0.45, 1); }
+      [data-juice-active] + .i2-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      .i2-stack { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; width: 320px; max-width: 100%; min-height: 240px; margin-top: 8px; overflow-x: clip; }
+      .i2-lane { position: relative; flex: none; width: 300%; height: 52px; margin-left: -100%; }
+      .i2-note { position: absolute; left: 0; top: 0; display: flex; align-items: center; width: calc(100% / 3); height: 52px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 8px; background: #222; color: #fff; font: inherit; text-align: left; cursor: grab; }
+      .i2-card { width: 320px; max-width: 100%; min-height: 104px; box-sizing: border-box; margin: 8px 0; padding: 14px 16px; border-radius: 10px; background: #f3f3f3; }
+      .i2-ph { display: none; height: 12px; margin: 8px 0 14px; border-radius: 6px; background: #ddd; }
+      .i2-ph:nth-child(2) { width: 70%; }
+      .i2-card[data-juice-waiting] .i2-ph { display: block; animation: i2-ph-in 0.2s both, i2-breathe 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+      @keyframes i2-ph-in { from { opacity: 0; } }
+      @keyframes i2-breathe { to { background: #f2c96b; } }
+      .i2-card[data-juice-waiting] .i2-line { display: none; }
+      .i2-line { margin: 0 0 6px; opacity: 0; transform: translateY(5px); }
+      .i2-card:not([aria-busy='true']):not([data-juice-waiting]) .i2-line { opacity: 1; transform: none; transition: opacity 0.32s cubic-bezier(0, 0.55, 0.45, 1), transform 0.32s cubic-bezier(0, 0.55, 0.45, 1); transition-delay: calc(var(--i) * 60ms); }
+      .i2-hold { position: relative; overflow: hidden; isolation: isolate; padding: 10px 18px; border: 1px solid #222; background: #fff; }
+      .i2-hold::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #f2a900; transform: scaleX(var(--juice-progress, 0)); transform-origin: 0 50%; }
+      .i2-tabs { display: flex; gap: 4px; }
+      .i2-tabs button { border: 0; border-bottom: 2px solid transparent; background: none; }
+      .i2-tabs button[aria-selected='true'] { border-bottom-color: #222; font-weight: 600; }
+      .i2-panel { width: 340px; max-width: 100%; min-height: 48px; padding: 10px 0; overflow: hidden; }
+      .i2-panel > p { margin: 0; animation: i2-panel-in 0.32s cubic-bezier(0, 0.55, 0.45, 1) both; }
+      @keyframes i2-panel-in { from { opacity: 0; transform: translateX(calc(var(--juice-toward, 0) * 24px)); } }
+      .i2-field input { padding: 8px 10px; border: 2px solid #ccc; border-radius: 6px; font: inherit; }
+      .i2-field input[data-juice-verdict='valid'] { border-color: #2a8a3e; }
+      .i2-field input[data-juice-verdict='invalid'] { border-color: #c93a14; }
+      .i2-hint { display: block; min-height: 1.4em; font-size: 13px; color: #c93a14; visibility: hidden; }
+      [data-juice-verdict='invalid'] + .i2-hint { visibility: visible; }
     </style>
   </head>
   <body>
@@ -248,6 +293,74 @@
       <div class="specimen">
         <code>juice-follow="x:14, y:14"</code>
         <p>The red dot follows the mouse.<span class="mj-dot" id="mj-dot" juice-follow="x:14, y:14"></span></p>
+      </div>
+    </section>
+
+    <section id="intent-second">
+      <h2>Intent, second half</h2>
+      <p>The feel reference's drag to reorder, hover intent, messages and waiting, rebuilt from attributes, with hold, toward and quiet. The script here only feeds the live region, fills the submenu, adds and removes messages, sets <code>aria-busy</code> and the panel's <code>juice-toward</code>, and checks the postcode as it changes.</p>
+      <div class="specimen">
+        <code>juice-reorder="y, spring:322 0.28, drop:322 0.28"</code>
+        <div class="i2-list" id="i2-list" role="list" aria-describedby="i2-help" juice-reorder="y, spring:322 0.28, drop:322 0.28">
+          <div class="i2-row" id="i2-row-1" role="listitem" tabindex="0"><span class="i2-grip" aria-hidden="true"></span>Discovery</div>
+          <div class="i2-row" id="i2-row-2" role="listitem" tabindex="0"><span class="i2-grip" aria-hidden="true"></span>Design directions</div>
+          <div class="i2-row" id="i2-row-3" role="listitem" tabindex="0"><span class="i2-grip" aria-hidden="true"></span>Build</div>
+          <div class="i2-row" id="i2-row-4" role="listitem" tabindex="0"><span class="i2-grip" aria-hidden="true"></span>Content</div>
+          <div class="i2-row" id="i2-row-5" role="listitem" tabindex="0"><span class="i2-grip" aria-hidden="true"></span>Launch</div>
+        </div>
+        <p class="i2-live" id="i2-help">Drag a row, or press Space on it, then the arrows, then Space.</p>
+        <p class="i2-live" id="i2-live" aria-live="polite"></p>
+      </div>
+      <div class="specimen">
+        <code>juice-intent="controls:#hi-sub, group:menu" and juice-intent="delay:450, group:tools"</code>
+        <div class="i2-menu">
+          <div class="i2-items" id="hi-items">
+            <button class="i2-item" id="hi-1" juice-intent="controls:#hi-sub, group:menu">Websites</button>
+            <button class="i2-item" id="hi-2" juice-intent="controls:#hi-sub, group:menu">Software</button>
+            <button class="i2-item" id="hi-3" juice-intent="controls:#hi-sub, group:menu">Care plans</button>
+            <button class="i2-item" id="hi-4" juice-intent="controls:#hi-sub, group:menu">Audits</button>
+            <button class="i2-item" id="hi-5" juice-intent="controls:#hi-sub, group:menu">Studio</button>
+          </div>
+          <div class="i2-sub" id="hi-sub"></div>
+        </div>
+        <div class="i2-tips">
+          <span class="i2-tipwrap"><button class="i2-tool" id="tool-1" aria-label="Bold" juice-intent="delay:450, group:tools">B</button><span class="i2-tip" role="tooltip">Bold</span></span>
+          <span class="i2-tipwrap"><button class="i2-tool" id="tool-2" aria-label="Italic" juice-intent="delay:450, group:tools">I</button><span class="i2-tip" role="tooltip">Italic</span></span>
+          <span class="i2-tipwrap"><button class="i2-tool" id="tool-3" aria-label="Underline" juice-intent="delay:450, group:tools">U</button><span class="i2-tip" role="tooltip">Underline</span></span>
+          <span class="i2-tipwrap"><button class="i2-tool" id="tool-4" aria-label="Add a link" juice-intent="delay:450, group:tools">L</button><span class="i2-tip" role="tooltip">Add a link</span></span>
+        </div>
+      </div>
+      <div class="specimen">
+        <code>juice-linger, juice-drag="x, coast:200, finish:0.26" juice-snap="start, 50%, end" juice-at="50%", in juice-travel="spring:351 0.28"</code>
+        <button id="i2-show">Show a message</button>
+        <div class="i2-stack" id="i2-stack" juice-travel="spring:351 0.28"></div>
+      </div>
+      <div class="specimen">
+        <code>juice-patience</code>
+        <button id="i2-quick">Load quickly</button> <button id="i2-slow">Load slowly</button>
+        <div class="i2-card" id="i2-card" juice-patience aria-busy="false">
+          <div class="i2-ph"></div><div class="i2-ph"></div><div class="i2-ph"></div>
+          <p class="i2-line" style="--i: 0">Three projects due this month.</p>
+          <p class="i2-line" style="--i: 1">Two invoices waiting on payment.</p>
+          <p class="i2-line" style="--i: 2">One review booked for Friday.</p>
+        </div>
+      </div>
+      <div class="specimen">
+        <code>juice-hold="pop"</code>
+        <button class="i2-hold" id="i2-hold" juice-hold="pop">Hold to confirm</button>
+      </div>
+      <div class="specimen">
+        <code>juice-toward</code>
+        <div class="i2-tabs" id="i2-tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="0">Overview</button>
+          <button role="tab" aria-selected="false" data-tab="1">Scope</button>
+          <button role="tab" aria-selected="false" data-tab="2">Timeline</button>
+        </div>
+        <div class="i2-panel" id="i2-panel" role="tabpanel" juice-toward="0"><p>What the work is for and who it serves.</p></div>
+      </div>
+      <div class="specimen">
+        <code>juice-quiet juice-invalid="shake(6)"</code>
+        <label class="i2-field">Postcode <input id="i2-postcode" required pattern="\d{4}" inputmode="numeric" maxlength="4" juice-quiet juice-invalid="shake(6)" /><span class="i2-hint">Four digits, please.</span></label>
       </div>
     </section>
 

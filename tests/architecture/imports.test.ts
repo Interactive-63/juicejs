@@ -15,6 +15,7 @@ const ALLOWED: Record<string, string[]> = {
 }
 
 const sources = import.meta.glob<string>('../../src/**/*.ts', { query: '?raw', import: 'default', eager: true })
+const MOTION_JUICES = ['motion/become.ts', 'motion/follow.ts', 'motion/open.ts', 'motion/smooth.ts', 'motion/travel.ts']
 
 // Every relative import in a file (static, type-only, re-export or dynamic), resolved to a path under src.
 function importsOf(path: string, source: string): string[] {
@@ -79,21 +80,28 @@ describe('import directions in src', () => {
     expect(valueImportsFromCore.map((entry) => entry.file)).toEqual([])
   })
 
-  it('an Intent juice imports no other juice, except magnetic and tilt using near', () => {
+  it('an Intent juice imports no other juice, except the links the contracts name', () => {
     const helpers = ['intent/shared.ts', 'intent/snap.ts', 'intent/velocity.ts']
+    // Each juice built on another: magnetic and tilt on near, reorder on drag and travel.
+    const links: Record<string, string[]> = {
+      'intent/magnetic.ts': ['intent/near.ts'],
+      'intent/tilt.ts': ['intent/near.ts'],
+      'intent/reorder.ts': ['intent/drag.ts', 'motion/travel.ts'],
+    }
     const juices = files.filter((entry) => entry.file.startsWith('intent/') && entry.file != 'intent/index.ts' && !helpers.includes(entry.file))
-    expect(juices.map((entry) => entry.file)).toContain('intent/drag.ts')
+    expect(juices.map((entry) => entry.file)).toEqual(expect.arrayContaining(['intent/drag.ts', 'intent/reorder.ts', 'intent/hold.ts']))
     const offenders = juices.flatMap((entry) =>
       entry.imports
-        .filter((target) => target.startsWith('intent/') && !helpers.includes(target))
-        .filter((target) => !(target == 'intent/near.ts' && ['intent/magnetic.ts', 'intent/tilt.ts'].includes(entry.file)))
+        .filter((target) => (target.startsWith('intent/') && !helpers.includes(target)) || MOTION_JUICES.includes(target))
+        .filter((target) => !links[entry.file]?.includes(target))
         .map((target) => `${entry.file} -> ${target}`),
     )
     expect(offenders).toEqual([])
+    expect(files.find((entry) => entry.file == 'intent/reorder.ts')?.imports).toEqual(expect.arrayContaining(links['intent/reorder.ts']!))
   })
 
   it('a Motion juice imports no other juice', () => {
-    const juices = ['motion/become.ts', 'motion/follow.ts', 'motion/open.ts', 'motion/smooth.ts', 'motion/travel.ts']
+    const juices = MOTION_JUICES
     expect(files.map((entry) => entry.file)).toEqual(expect.arrayContaining(juices))
     const offenders = files
       .filter((entry) => juices.includes(entry.file))

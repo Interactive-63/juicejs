@@ -1,10 +1,10 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
-// per transform juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need, and
-// the binder over the whole page.
+// per transform juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
+// second half included), and the binder over the whole page.
 import { feel, play, use } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
 import { transform } from '../src/feedback/index.js'
-import { drag, edge, magnetic, near, press, tilt } from '../src/intent/index.js'
+import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../src/intent/index.js'
 import { become, follow, move, open, smooth, travel as travelJuice } from '../src/motion/index.js'
 
 type SpringRole = 'press' | 'snap' | 'travel' | 'open' | 'follow'
@@ -185,7 +185,7 @@ const INTENT_ROLES: ['coast' | 'give' | 'lean', number, number, number][] = [
   ['lean', 0, 15, 0.5],
 ]
 
-use(press, drag, edge, near, magnetic, tilt, travelJuice, open, become, smooth, follow)
+use(press, drag, edge, near, magnetic, tilt, travelJuice, open, become, smooth, follow, reorder, hold, intent, linger, toward, quiet, patience)
 
 // The toggle knows which state is "on": a click flips it and moves the knob, a drag decides it.
 const toggle = document.querySelector<HTMLElement>('#toggle')!
@@ -377,6 +377,87 @@ document.querySelector('#mj-run')!.addEventListener('click', () => {
   }
   setTimeout(next, PROGRESS_TOTAL_MS * 0.12)
 })
+
+// Drag to reorder: the live region an author adds, saying what the list did from the four events.
+const reorderList = document.querySelector('#i2-list')!
+const live = document.querySelector('#i2-live')!
+// The moved row's name and where it went, as the event says.
+const said = (event: Event) => [(event.target as Element).textContent, (event as CustomEvent<{ from: number; to: number }>).detail] as const
+reorderList.addEventListener('juice:reorderstart', (event) => {
+  const [name, { from }] = said(event)
+  live.textContent = `${name} lifted, in place ${from + 1} of ${reorderList.children.length}.`
+})
+reorderList.addEventListener('juice:reordermove', (event) => (live.textContent = `Place ${said(event)[1].to + 1}.`))
+reorderList.addEventListener('juice:reorderend', (event) => {
+  const [name, { from, to }] = said(event)
+  live.textContent = to == from ? `${name} put back in place ${from + 1}.` : `${name} dropped into place ${to + 1}.`
+})
+
+// Hover intent: the active row fills the submenu.
+const SUBMENUS: Record<string, string[]> = {
+  'hi-1': ['Small sites', 'Larger sites', 'Online shops', 'See examples'],
+  'hi-2': ['Business tools', 'Customer portals', 'Integrations', 'Ask about a build'],
+  'hi-3': ['Hosting and updates', 'Monthly changes', 'Reports', 'Compare the plans'],
+  'hi-4': ['Site speed', 'Search', 'Accessibility', 'Book an audit'],
+  'hi-5': ['How we work', 'The lab', 'Writing', 'Get in touch'],
+}
+const submenu = document.querySelector('#hi-sub')!
+// Fills the submenu with a row's links.
+function fill(id: string): void {
+  submenu.replaceChildren(...SUBMENUS[id]!.map((text) => Object.assign(document.createElement('a'), { href: '#intent-second', textContent: text })))
+}
+fill('hi-1')
+document.querySelector('#hi-items')!.addEventListener('juice:active', (event) => fill((event.target as Element).id))
+submenu.addEventListener('click', (event) => event.preventDefault())
+
+// Messages: each is added at the bottom of the stack in a lane three times its width, so it can be thrown to either
+// side. It leaves when its life runs out, by the stand-in shrink, or when it is thrown off.
+const NOTES = ['Saved. Your changes are live.', 'Invoice sent.', 'Backup finished.', 'Two new enquiries.', 'Draft restored.']
+const stack = document.querySelector('#i2-stack')!
+let notes = 0
+document.querySelector('#i2-show')!.addEventListener('click', () => {
+  const lane = document.createElement('div')
+  lane.className = 'i2-lane'
+  lane.id = `i2-lane-${notes + 1}`
+  lane.innerHTML = '<div class="i2-note" tabindex="0" juice-linger juice-drag="x, coast:200, finish:0.26" juice-snap="start, 50%, end" juice-at="50%"></div>'
+  lane.firstElementChild!.textContent = NOTES[notes++ % NOTES.length]!
+  stack.append(lane)
+})
+stack.addEventListener('juice:expire', (event) => {
+  const lane = (event.target as Element).parentElement!
+  play(LEAVE, lane).finished.then(() => lane.remove())
+})
+stack.addEventListener('juice:snap', (event) => {
+  const at = (event as CustomEvent<{ at: string }>).detail.at
+  if (at == 'start' || at == 'end') (event.target as Element).parentElement?.remove()
+})
+
+// Waiting: a load sets aria-busy for as long as it takes, quick or slow (the specimen's 1,100 ms).
+const QUICK_LOAD_MS = 100
+const SLOW_LOAD_MS = 1100
+const card = document.querySelector('#i2-card')!
+// Marks the card busy for a while.
+function load(ms: number): void {
+  card.setAttribute('aria-busy', 'true')
+  setTimeout(() => card.setAttribute('aria-busy', 'false'), ms)
+}
+document.querySelector('#i2-quick')!.addEventListener('click', () => load(QUICK_LOAD_MS))
+document.querySelector('#i2-slow')!.addEventListener('click', () => load(SLOW_LOAD_MS))
+
+// Tabs: a tab sets the panel's juice-toward to its place and replaces the content, which comes in from that side.
+const TABS = ['What the work is for and who it serves.', 'The pages, features and content in the first release.', 'Four stages, from discovery to launch.']
+const panel = document.querySelector('#i2-panel')!
+document.querySelector('#i2-tabs')!.addEventListener('click', (event) => {
+  const tab = (event.target as Element).closest<HTMLElement>('[data-tab]')
+  if (!tab || tab.getAttribute('aria-selected') == 'true') return
+  document.querySelectorAll('#i2-tabs [data-tab]').forEach((other) => other.setAttribute('aria-selected', String(other == tab)))
+  panel.setAttribute('juice-toward', tab.dataset.tab!)
+  panel.replaceChildren(Object.assign(document.createElement('p'), { textContent: TABS[+tab.dataset.tab!] }))
+})
+
+// The postcode is checked on every input, as a host checking live would; quiet holds its shake to the pause.
+const postcode = document.querySelector<HTMLInputElement>('#i2-postcode')!
+postcode.addEventListener('input', () => postcode.checkValidity())
 
 rewrite()
 document.documentElement.classList.add('js')

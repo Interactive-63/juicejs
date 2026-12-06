@@ -15,6 +15,8 @@ const CORE = chunk('core')
 const MOTION = [chunk('solve'), chunk('writer')]
 const ATTACH = chunk('attach')
 const MOTION_JUICES = chunk('motion-juices')
+const INTENT = chunk('intent')
+const REORDER = chunk('reorder')
 const without = (...external) => (config) => ({ ...production(config), external: external.flat() })
 
 export default [
@@ -30,6 +32,7 @@ export default [
   { name: 'Transform juices', path: 'dist/feedback.js', limit: '1148 B', gzip: true, modifyRolldownConfig: without(CORE) },
   { name: 'Binder', path: 'dist/dom.js', limit: '3101 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime'), ATTACH) },
   { name: 'Attach API', path: 'dist/attach.js', limit: '1111 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION) },
-  { name: 'Intent', path: 'dist/intent.js', limit: '4697 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
+  { name: 'Intent', path: 'dist/intent.js', limit: '7500 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, REORDER) },
   { name: 'Motion juices', path: 'dist/motion-juices.js', limit: '4475 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
+  { name: 'Reorder', path: 'dist/reorder.js', limit: '2426 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, INTENT) },
 ]

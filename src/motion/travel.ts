@@ -3,7 +3,7 @@
 // then pops in. Position only: a child that changes size snaps to it.
 import { feel } from '../core/feel.js'
 import { reduced } from '../core/reduced.js'
-import type { AttachedDef, Mover } from '../core/registry.js'
+import type { AttachApi, AttachedDef, Mover } from '../core/registry.js'
 import type { SpringInput } from '../core/spring-input.js'
 import { measure } from './rect.js'
 import { contribute, flush } from './writer.js'
@@ -51,6 +51,202 @@ export function relayout(children: [leg: Leg | undefined, fresh: Point][], stagg
   })
 }
 
+/** A container's kept children, for a juice that also moves them between layouts. */
+export interface Keeper {
+  /** The child left out of every move: its offset follows each new layout, so it stays where it is drawn. */
+  left?: Element
+  /** Sends a kept child towards an offset from its place, drawn first at `at` if given, from `speed` if given,
+   * else at the speed it has. */
+  send(child: Element, heading: Point, at?: Point, speed?: Point, spring?: SpringInput): void
+  /** Where a kept child is drawn, as an offset from its place. */
+  offset(child: Element): Point
+  /** Takes the new layout now rather than when the observers next report. */
+  change(): void
+  stop(): void
+}
+
+// Keeps a container's children: on any change to them it measures once, draws each where it was and sends it to
+// its new place. `changed` hears every change the observers report, after its moves have started.
+export function keep(el: Element, p: { stagger: number; spring: SpringInput }, api: AttachApi, changed?: () => void): Keeper {
+  const kids = new Map<Element, Kid>()
+  const sizes = new WeakMap<Element, Point>()
+  let moves = 0
+  let frame: (() => void) | undefined
+
+  // The container and every child measured in one layout: each laid-out child with its fresh corner, in
+  // document order. A child with no box (hidden) is left out, so it pops in again when shown.
+  const read = (): [Element, Point][] => {
+    const children = [...el.children]
+    const [base, ...boxes] = measure([el, ...children])
+    const rtl = getComputedStyle(el).direction == 'rtl'
+    const scroll: Point = [el.scrollLeft, el.scrollTop]
+    return children.flatMap((child, i) => {
+      const box = boxes[i]!
+      return box.width || box.height ? [[child, corner(box, base!, scroll, rtl)] as [Element, Point]] : []
+    })
+  }
+
+  // Starts keeping a child from its corner, at rest.
+  const hold = (child: Element, at: Point): Kid => {
+    const kid: Kid = { leg: { corner: at, at: [0, 0], heading: [0, 0] }, mover: contribute(child), wait: 0, lead: 0 }
+    kids.set(child, kid)
+    observer.observe(child, { box: 'border-box' })
+    return kid
+  }
+
+  // Stops keeping a child that has left or been hidden: its movement and its state go with it.
+  const forget = (child: Element, kid: Kid) => {
+    kid.mover.stop()
+    if (kid.lead > 0) api.setState(child, 'entering', false)
+    observer.unobserve(child)
+    kids.delete(child)
+  }
+
+  // Sends a child home from wherever it is, at the speed it has.
+  const home = (kid: Kid) => {
+    kid.leg.heading = [0, 0]
+    kid.mover.to({ x: 0, y: 0 }, { spring: p.spring })
+  }
+
+  // Once every child is at rest and nothing waits, tells the page and refreshes the corners. A newer move
+  // cancels the older one's event.
+  const land = () => {
+    const token = moves
+    void Promise.all([...kids.values()].map((kid) => kid.mover.settled)).then(() => {
+      if (token == moves && !frame) {
+        api.emit(el, 'travel')
+        refresh()
+      }
+    })
+  }
+
+  // Counts down the waits in clock time, starting each move as its turn comes, and leaves the clock once
+  // nothing waits.
+  const tick = (dt: number) => {
+    let waiting = false
+    kids.forEach((kid, child) => {
+      if (kid.lead > 0 && (kid.lead -= dt) <= 0) {
+        api.setState(child, 'entering', false)
+        kid.mover.to({ scale: 1 }, { spring: p.spring })
+      }
+      if (kid.wait > 0 && (kid.wait -= dt) <= 0) home(kid)
+      waiting ||= kid.lead > 0 || kid.wait > 0
+    })
+    if (!waiting) {
+      frame?.()
+      frame = undefined
+      land()
+    }
+  }
+
+  // New corners without moving anything: after a landing, or when the container's width gives a new layout.
+  const refresh = () =>
+    read().forEach(([child, fresh]) => {
+      const kid = kids.get(child)
+      if (kid) kid.leg.corner = fresh
+    })
+
+  // The children changed: one measure, then each child is drawn where it was and sent on its way. The child left
+  // out is only drawn where it was.
+  const change = () => {
+    watcher.takeRecords()
+    moves++
+    const laid = read()
+    const present = new Set(laid.map(([child]) => child))
+    kids.forEach((kid, child) => present.has(child) || forget(child, kid))
+    if (reduced()) {
+      laid.forEach(([child, fresh]) => {
+        const kid = kids.get(child)
+        if (kid) kid.leg.corner = fresh
+        else hold(child, fresh)
+      })
+      api.emit(el, 'travel')
+      return
+    }
+    const legs = relayout(
+      laid.map(([child, fresh]) => {
+        const kid = kids.get(child)
+        return [kid && { corner: kid.leg.corner, at: [kid.mover.value.x, kid.mover.value.y], heading: kid.leg.heading }, fresh]
+      }),
+      p.stagger,
+    )
+    laid.forEach(([child, fresh], i) => {
+      const leg = legs[i]
+      let kid = kids.get(child)
+      if (!kid) {
+        kid = hold(child, fresh)
+        kid.lead = TRAVEL_LEAD
+        kid.mover.set({ scale: 1 - (1 - TRAVEL_POP_FROM) * feel().intensity })
+        api.setState(child, 'entering')
+        flush(child)
+      } else if (leg?.wait != null) {
+        const { x, y } = kid.mover.velocity
+        kid.leg = leg
+        kid.mover.set({ x: leg.at[0], y: leg.at[1] })
+        if (child == keeper.left) leg.heading = leg.at
+        else {
+          kid.wait = leg.wait
+          if (!kid.wait) leg.heading = [0, 0]
+          kid.mover.to({ x: leg.heading[0], y: leg.heading[1] }, { velocity: { x, y }, spring: p.spring })
+        }
+        flush(child)
+      }
+    })
+    if ([...kids.values()].some((kid) => kid.lead > 0 || kid.wait > 0)) frame ??= api.clock.add(tick)
+    else land()
+  }
+
+  // A child that changed size moves its neighbours; the container's own width changing is a new layout. The first
+  // size reported for anything is where it starts, not a change.
+  const observer = new ResizeObserver((entries) => {
+    let relaid = false
+    let resized = false
+    for (const { target, borderBoxSize } of entries) {
+      const size: Point = [borderBoxSize[0]!.inlineSize, borderBoxSize[0]!.blockSize]
+      const was = sizes.get(target)
+      sizes.set(target, size)
+      if (!was) continue
+      if (target == el) relaid ||= size[0] != was[0]
+      else resized ||= size[0] != was[0] || size[1] != was[1]
+    }
+    if (relaid) refresh()
+    else if (resized) observed()
+  })
+  // A change the observers report, told to whoever keeps the children with travel.
+  const observed = () => {
+    change()
+    changed?.()
+  }
+  const watcher = new MutationObserver(observed)
+
+  const keeper: Keeper = {
+    send(child, heading, at, speed, spring) {
+      const kid = kids.get(child)
+      if (!kid) return
+      kid.leg.heading = heading
+      if (at) kid.mover.set({ x: at[0], y: at[1] })
+      if (at != heading) kid.mover.to({ x: heading[0], y: heading[1] }, { velocity: speed && { x: speed[0], y: speed[1] }, spring: spring ?? p.spring })
+    },
+    offset(child) {
+      const value = kids.get(child)?.mover.value
+      return value ? [value.x, value.y] : [0, 0]
+    },
+    change,
+    stop() {
+      moves++
+      frame?.()
+      watcher.disconnect()
+      observer.disconnect()
+      kids.forEach((kid, child) => forget(child, kid))
+    },
+  }
+
+  observer.observe(el, { box: 'border-box' })
+  read().forEach(([child, fresh]) => hold(child, fresh))
+  watcher.observe(el, { childList: true })
+  return keeper
+}
+
 export const travel: AttachedDef<{ stagger: number; spring: SpringInput }> = {
   name: 'travel',
   kind: 'attached',
@@ -59,156 +255,6 @@ export const travel: AttachedDef<{ stagger: number; spring: SpringInput }> = {
   args: ['stagger'],
   reduced: 'instant',
 
-  attach(el, p, api) {
-    const kids = new Map<Element, Kid>()
-    const sizes = new WeakMap<Element, Point>()
-    let moves = 0
-    let frame: (() => void) | undefined
-
-    // The container and every child measured in one layout: each laid-out child with its fresh corner, in
-    // document order. A child with no box (hidden) is left out, so it pops in again when shown.
-    const read = (): [Element, Point][] => {
-      const children = [...el.children]
-      const [base, ...boxes] = measure([el, ...children])
-      const rtl = getComputedStyle(el).direction == 'rtl'
-      const scroll: Point = [el.scrollLeft, el.scrollTop]
-      return children.flatMap((child, i) => {
-        const box = boxes[i]!
-        return box.width || box.height ? [[child, corner(box, base!, scroll, rtl)] as [Element, Point]] : []
-      })
-    }
-
-    // Starts keeping a child from its corner, at rest.
-    const keep = (child: Element, at: Point): Kid => {
-      const kid: Kid = { leg: { corner: at, at: [0, 0], heading: [0, 0] }, mover: contribute(child), wait: 0, lead: 0 }
-      kids.set(child, kid)
-      observer.observe(child, { box: 'border-box' })
-      return kid
-    }
-
-    // Stops keeping a child that has left or been hidden: its movement and its state go with it.
-    const forget = (child: Element, kid: Kid) => {
-      kid.mover.stop()
-      if (kid.lead > 0) api.setState(child, 'entering', false)
-      observer.unobserve(child)
-      kids.delete(child)
-    }
-
-    // Sends a child home from wherever it is, at the speed it has.
-    const home = (kid: Kid) => {
-      kid.leg.heading = [0, 0]
-      kid.mover.to({ x: 0, y: 0 }, { spring: p.spring })
-    }
-
-    // Once every child is at rest and nothing waits, tells the page and refreshes the corners. A newer move
-    // cancels the older one's event.
-    const land = () => {
-      const token = moves
-      void Promise.all([...kids.values()].map((kid) => kid.mover.settled)).then(() => {
-        if (token == moves && !frame) {
-          api.emit(el, 'travel')
-          refresh()
-        }
-      })
-    }
-
-    // Counts down the waits in clock time, starting each move as its turn comes, and leaves the clock once
-    // nothing waits.
-    const tick = (dt: number) => {
-      let waiting = false
-      kids.forEach((kid, child) => {
-        if (kid.lead > 0 && (kid.lead -= dt) <= 0) {
-          api.setState(child, 'entering', false)
-          kid.mover.to({ scale: 1 }, { spring: p.spring })
-        }
-        if (kid.wait > 0 && (kid.wait -= dt) <= 0) home(kid)
-        waiting ||= kid.lead > 0 || kid.wait > 0
-      })
-      if (!waiting) {
-        frame?.()
-        frame = undefined
-        land()
-      }
-    }
-
-    // New corners without moving anything: after a landing, or when the container's width gives a new layout.
-    const refresh = () =>
-      read().forEach(([child, fresh]) => {
-        const kid = kids.get(child)
-        if (kid) kid.leg.corner = fresh
-      })
-
-    // The children changed: one measure, then each child is drawn where it was and sent on its way.
-    const change = () => {
-      moves++
-      const laid = read()
-      const present = new Set(laid.map(([child]) => child))
-      kids.forEach((kid, child) => present.has(child) || forget(child, kid))
-      if (reduced()) {
-        laid.forEach(([child, fresh]) => {
-          const kid = kids.get(child)
-          if (kid) kid.leg.corner = fresh
-          else keep(child, fresh)
-        })
-        api.emit(el, 'travel')
-        return
-      }
-      const legs = relayout(
-        laid.map(([child, fresh]) => {
-          const kid = kids.get(child)
-          return [kid && { corner: kid.leg.corner, at: [kid.mover.value.x, kid.mover.value.y], heading: kid.leg.heading }, fresh]
-        }),
-        p.stagger,
-      )
-      laid.forEach(([child, fresh], i) => {
-        const leg = legs[i]
-        let kid = kids.get(child)
-        if (!kid) {
-          kid = keep(child, fresh)
-          kid.lead = TRAVEL_LEAD
-          kid.mover.set({ scale: 1 - (1 - TRAVEL_POP_FROM) * feel().intensity })
-          api.setState(child, 'entering')
-          flush(child)
-        } else if (leg?.wait != null) {
-          const { x, y } = kid.mover.velocity
-          kid.leg = leg
-          kid.wait = leg.wait
-          if (!kid.wait) leg.heading = [0, 0]
-          kid.mover.set({ x: leg.at[0], y: leg.at[1] }).to({ x: leg.heading[0], y: leg.heading[1] }, { velocity: { x, y }, spring: p.spring })
-          flush(child)
-        }
-      })
-      if ([...kids.values()].some((kid) => kid.lead > 0 || kid.wait > 0)) frame ??= api.clock.add(tick)
-      else land()
-    }
-
-    // A child that changed size moves its neighbours; the container's own width changing is a new layout. The first
-    // size reported for anything is where it starts, not a change.
-    const observer = new ResizeObserver((entries) => {
-      let relaid = false
-      let resized = false
-      for (const { target, borderBoxSize } of entries) {
-        const size: Point = [borderBoxSize[0]!.inlineSize, borderBoxSize[0]!.blockSize]
-        const was = sizes.get(target)
-        sizes.set(target, size)
-        if (!was) continue
-        if (target == el) relaid ||= size[0] != was[0]
-        else resized ||= size[0] != was[0] || size[1] != was[1]
-      }
-      if (relaid) refresh()
-      else if (resized) change()
-    })
-    const watcher = new MutationObserver(change)
-
-    observer.observe(el, { box: 'border-box' })
-    read().forEach(([child, fresh]) => keep(child, fresh))
-    watcher.observe(el, { childList: true })
-    return () => {
-      moves++
-      frame?.()
-      watcher.disconnect()
-      observer.disconnect()
-      kids.forEach((kid, child) => forget(child, kid))
-    }
-  },
+  // The children travel on every change to them.
+  attach: (el, p, api) => keep(el, p, api).stop,
 }

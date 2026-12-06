@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- A bare page for the browser suite: Intent's second half, drag, travel and the binder from src on the window, and a stage each test fills with its own markup before binding. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS Intent, second half fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      #stage { position: relative; width: 600px; padding: 40px 100px; }
+      .list { display: flex; flex-direction: column; gap: 8px; width: 300px; margin: 0; padding: 0; }
+      .list.across { flex-direction: row; width: auto; }
+      .row { box-sizing: border-box; height: 44px; padding: 0 12px; background: #ddd; list-style: none; }
+      .across .row { width: 80px; }
+      .scroller { height: 200px; width: 320px; overflow: auto; }
+      .box { width: 200px; height: 100px; padding: 0; border: 0; background: #ddd; }
+      .menu { display: flex; gap: 40px; }
+      .items { display: flex; flex-direction: column; width: 200px; }
+      .item { height: 40px; }
+      .sub { width: 200px; height: 200px; background: #eee; }
+      .sub a { display: block; height: 40px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./intent-second.ts"></script>
+  </body>
+</html>

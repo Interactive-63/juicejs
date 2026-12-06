@@ -4,12 +4,164 @@
 import { config } from '../core/config.js'
 import { feel } from '../core/feel.js'
 import { reduced } from '../core/reduced.js'
-import type { AttachedDef, Channels } from '../core/registry.js'
+import type { AttachApi, AttachedDef, Channels } from '../core/registry.js'
 import type { SpringInput, SpringSpec } from '../core/spring-input.js'
 import { warn } from '../core/warn.js'
 import { companion, disabled, short } from './shared.js'
-import { choose, decide, label, nearest, points, towards, travel, type Point } from './snap.js'
+import { choose, decide, DRAG_SLOP, label, nearest, points, towards, travel, type Point } from './snap.js'
 import { project, resist, velocity } from './velocity.js'
+
+// What a press handed to gesture() may be taken as, besides a wait: already lifted, as a drag caught in flight is.
+export const CAUGHT = -1
+
+/** What a juice built on the drag gesture hears from it. */
+export interface Hand {
+  /** The axis a press must move along to lift: x, y or both. Moving across it first hands the press back. */
+  axis: string
+  /** Holds the page still once lifted, and the context menu off while pressed. */
+  still?: boolean
+  /** A primary press: false leaves it, a number takes it. 0 lifts past the slop; more is the ms a press must be
+   * held still to lift, moving first handing it back; CAUGHT lifts on any move and counts as moved when let go. */
+  press(event: PointerEvent): number | false
+  lift(event: PointerEvent): void
+  /** Lifted, the pointer moved this far from where it pressed. */
+  follow(dx: number, dy: number, event: PointerEvent): void
+  /** The press ended: let go at a speed in px a second, or with none when cancelled, handed back or lost. */
+  release(speed: { x: number; y: number }, moved: boolean, event: Event): void
+}
+
+// The pointer gesture under drag and reorder: one primary pointer, the slop and the hand-back across the axis, a
+// lift held still for a wait, capture, release with the hand's speed, and the click after a drag cancelled once.
+// Selection and the browser's own drag are held off while pressed. The tracker is the caller's, to read the hand's
+// speed while it moves. Returns its stop.
+export function gesture(el: Element, api: AttachApi, hand: Hand, tracker = velocity()): () => void {
+  let pointer: number | undefined
+  let lifted = false
+  let caught = false
+  let origin = [0, 0]
+  let waiting: (() => void) | undefined
+  let unclick: (() => void) | undefined
+
+  // Cancels the click that follows a drag or a catch, once. The listener lasts one frame, so a drag let go
+  // off the element cannot eat a later real click.
+  function swallow(): () => void {
+    let leave: (() => void) | undefined
+    const off = () => {
+      removeEventListener('click', stop, true)
+      leave?.()
+      unclick = undefined
+    }
+    const stop = (event: Event) => {
+      event.stopPropagation()
+      event.preventDefault()
+      off()
+    }
+    addEventListener('click', stop, true)
+    leave = api.clock.add(off)
+    return off
+  }
+
+  // The press becomes a lift: the pointer is captured, so it is followed off the element and out of the window.
+  function begin(event: PointerEvent): void {
+    lifted = true
+    waiting?.()
+    waiting = undefined
+    try {
+      el.setPointerCapture(event.pointerId)
+    } catch {
+      // A pointer the browser does not know, such as a synthetic one, is followed without capture.
+    }
+    hand.lift(event)
+  }
+
+  // A primary press the hand takes. A wait counts clock time and lifts at its end if the press is still held.
+  function down(event: PointerEvent): void {
+    if (pointer != null || event.button || !event.isPrimary) return
+    const wait = hand.press(event)
+    if (wait === false) return
+    pointer = event.pointerId
+    origin = [event.clientX, event.clientY]
+    caught = wait == CAUGHT
+    tracker.reset()
+    tracker.add(event.clientX, event.clientY, event.timeStamp)
+    listen(true)
+    if (wait > 0) {
+      let left = wait
+      waiting = api.clock.add((dt) => {
+        if ((left -= dt) <= 0) begin(event)
+      })
+    }
+  }
+
+  // The pressing pointer moved. Before the lift, past the slop along the axis lifts it and across it first hands
+  // the press back to the page (it is a scroll); a press waiting to lift is handed back by any move past the slop.
+  function move(event: PointerEvent): void {
+    if (event.pointerId != pointer) return
+    tracker.add(event.clientX, event.clientY, event.timeStamp)
+    const dx = event.clientX - origin[0]!
+    const dy = event.clientY - origin[1]!
+    if (!lifted) {
+      const verdict = waiting ? (Math.hypot(dx, dy) > DRAG_SLOP ? -1 : 0) : caught ? 1 : decide(dx, dy, hand.axis)
+      if (verdict < 0) return end(event)
+      if (!verdict) return
+      begin(event)
+    }
+    hand.follow(dx, dy, event)
+  }
+
+  // The press ends. Only a pointerup carries the hand's speed; a lift or a catch cancels the click after it.
+  function end(event: Event): void {
+    const speed = event.type == 'pointerup' ? tracker.get(event.timeStamp) : { x: 0, y: 0 }
+    const moved = lifted || caught
+    listen(false)
+    waiting?.()
+    waiting = pointer = undefined
+    lifted = caught = false
+    if (moved) unclick ??= swallow()
+    hand.release(speed, moved, event)
+  }
+
+  // The pressing pointer let go or was cancelled.
+  const up = (event: PointerEvent) => event.pointerId == pointer && end(event)
+  // Capture lost while lifted (the element left the page, or something else took the pointer) ends it with no speed.
+  const lost = (event: PointerEvent) => event.pointerId == pointer && lifted && (event.target == el || event.target == document) && end(event)
+  // The window losing focus mid-press, so a pointer that never comes back up cannot leave it held.
+  const away = (event: Event) => event.target == window && pointer != null && end(event)
+
+  // Follows the pressing pointer across the page until it lets go.
+  const following: [string, (event: any) => void][] = [
+    ['pointermove', move],
+    ['pointerup', up],
+    ['pointercancel', up],
+    ['lostpointercapture', lost],
+  ]
+  const listen = (on: boolean) => {
+    following.forEach(([type, fn]) => (on ? document.addEventListener(type, fn) : document.removeEventListener(type, fn)))
+    on ? addEventListener('blur', away) : removeEventListener('blur', away)
+  }
+
+  // Selection, the browser's own drag of images and links and, when still, the context menu are held off while
+  // pressed. Once lifted, a still gesture cancels the touch's scroll: the one way to stop one the browser could start.
+  const block = (event: Event) => pointer != null && event.preventDefault()
+  const hold = (event: Event) => lifted && event.cancelable && event.preventDefault()
+  const own: [string, (event: any) => void][] = [
+    ['pointerdown', down],
+    ['selectstart', block],
+    ['dragstart', block],
+  ]
+  if (hand.still) own.push(['contextmenu', block])
+  own.forEach(([type, fn]) => el.addEventListener(type, fn))
+  // Registered from the start: an engine decides at the touch's start whether its moves can be cancelled.
+  if (hand.still) el.addEventListener('touchmove', hold, { passive: false })
+
+  return () => {
+    own.forEach(([type, fn]) => el.removeEventListener(type, fn))
+    el.removeEventListener('touchmove', hold)
+    listen(false)
+    waiting?.()
+    unclick?.()
+  }
+}
 
 // The furthest a thrown thing leans, in degrees, and the springs it leans on while held and in flight (the
 // throw specimen's).
@@ -73,17 +225,14 @@ export const drag: AttachedDef<DragParams> = {
     const snaps: Point[][] = [[], []]
     const at = [-1, -1]
     let rtl = false
-    let pointer: number | undefined
+    let held = false
     let dragging = false
-    let caught = false
     let flying = false
     let heading = 0
-    let origin = [0, 0]
     let base = [0, 0]
     // Where it is heading, or resting: keys step on from here, so two quick presses step twice.
     let aim = [0, 0]
     let frame: (() => void) | undefined
-    let unclick: (() => void) | undefined
 
     // Values for the axes in use, as channels.
     const pick = (values: number[]) => Object.fromEntries(axes.map((a) => [CHANNEL[a], values[a]])) as Partial<Channels>
@@ -164,83 +313,37 @@ export const drag: AttachedDef<DragParams> = {
       })
     }
 
-    // Cancels the click that follows a drag or a catch, once. The listener lasts one frame, so a drag let go
-    // off the element cannot eat a later real click.
-    function swallow(): () => void {
-      let leave: (() => void) | undefined
-      const off = () => {
-        removeEventListener('click', stop, true)
-        leave?.()
-        unclick = undefined
-      }
-      const stop = (event: Event) => {
-        event.stopPropagation()
-        event.preventDefault()
-        off()
-      }
-      addEventListener('click', stop, true)
-      leave = api.clock.add(off)
-      return off
-    }
-
     // A primary press on an element that may respond. Pressed while its spring is moving, it is caught where it is.
-    function down(event: PointerEvent): void {
-      if (pointer != null || event.button || !event.isPrimary || disabled(el)) return
-      pointer = event.pointerId
+    function press(): number | false {
+      if (disabled(el)) return false
+      held = true
       measure()
-      origin = [event.clientX, event.clientY]
       base = now()
-      caught = flying
-      if (flying) {
-        flying = false
-        heading++
-        mover.set(pick(base))
-        aim = base
-      }
-      tracker.reset()
-      tracker.add(event.clientX, event.clientY, event.timeStamp)
-      listen(true)
+      if (!flying) return 0
+      flying = false
+      heading++
+      mover.set(pick(base))
+      aim = base
+      return CAUGHT
     }
 
-    // The pressing pointer moved. Past the slop along the axis it becomes a drag; across it first, the press is
-    // handed back to the page. Dragging, it follows one to one and resists past the ends.
-    function move(event: PointerEvent): void {
-      if (event.pointerId != pointer) return
-      tracker.add(event.clientX, event.clientY, event.timeStamp)
-      const delta = [event.clientX - origin[0]!, event.clientY - origin[1]!]
-      if (!dragging) {
-        const verdict = caught ? 1 : decide(delta[0]!, delta[1]!, p.axis)
-        if (verdict < 0) {
-          listen(false)
-          pointer = undefined
-          return
-        }
-        if (!verdict) return
-        dragging = true
-        try {
-          el.setPointerCapture(event.pointerId)
-        } catch {
-          // A pointer the browser does not know, such as a synthetic one, is followed without capture.
-        }
-        api.setState(el, 'dragging')
-        api.emit(el, 'dragstart')
-        run()
-      }
-      mover.set(pick(base.map((offset, a) => shown(offset + delta[a]!, a))))
+    // Past the slop along the axis it becomes a drag.
+    function lift(): void {
+      dragging = true
+      api.setState(el, 'dragging')
+      api.emit(el, 'dragstart')
+      run()
     }
 
-    // The pressing pointer let go, or was cancelled with no speed. A drag or a catch springs to the point its
-    // landing chooses and the click after it is cancelled; a plain click moves nothing.
-    function up(event: PointerEvent): void {
-      if (event.pointerId != pointer) return
-      const speed = event.type == 'pointerup' ? tracker.get(event.timeStamp) : { x: 0, y: 0 }
-      const moved = dragging || caught
-      listen(false)
-      pointer = undefined
+    // Dragging, it follows one to one and resists past the ends.
+    const follow = (dx: number, dy: number) => mover.set(pick(base.map((offset, a) => shown(offset + [dx, dy][a]!, a))))
+
+    // Let go, or cancelled with no speed. A drag or a catch springs to the point its landing chooses; a plain
+    // click moves nothing.
+    function release(speed: { x: number; y: number }, moved: boolean): void {
       if (dragging) api.setState(el, 'dragging', false)
-      dragging = caught = false
+      held = dragging = false
       if (!moved) return
-      unclick ??= swallow()
       const current = now()
       const target = current.slice()
       const v = [speed.x, speed.y]
@@ -259,20 +362,11 @@ export const drag: AttachedDef<DragParams> = {
       go(target, v, 'dragend')
     }
 
-    // Follows the pressing pointer across the page until it lets go.
-    const following: [string, (event: PointerEvent) => void][] = [
-      ['pointermove', move],
-      ['pointerup', up],
-      ['pointercancel', up],
-    ]
-    const listen = (on: boolean) =>
-      following.forEach(([type, fn]) => (on ? document.addEventListener(type, fn as EventListener) : document.removeEventListener(type, fn as EventListener)))
-
     // Arrows step to the next point along their axis (the left arrow towards the end when the page runs right
     // to left), Home and End jump to the first and last; with no points, steps of DRAG_KEY_STEP.
     function key(event: KeyboardEvent): void {
       const [axis, step] = KEYS[event.key] ?? []
-      if (step == null || pointer != null || event.target != el || disabled(el)) return
+      if (step == null || held || event.target != el || disabled(el)) return
       const using = axes.filter((a) => axis! < 0 || a == axis)
       if (!using.length) return
       event.preventDefault()
@@ -311,14 +405,6 @@ export const drag: AttachedDef<DragParams> = {
       go(target, undefined, undefined, attaching)
     }
 
-    // Selection and the browser's own drag of images and links are held off while pressed.
-    const block = (event: Event) => pointer != null && event.preventDefault()
-    const own: [string, (event: any) => void][] = [
-      ['pointerdown', down],
-      ['keydown', key],
-      ['selectstart', block],
-      ['dragstart', block],
-    ]
     const prefix = config().prefix
     const watcher = new MutationObserver(() => place())
 
@@ -327,16 +413,16 @@ export const drag: AttachedDef<DragParams> = {
     if (process.env.NODE_ENV !== 'production' && !el.closest('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')) {
       warn('An element with juice-drag cannot take focus, so its keyboard form cannot be reached. Use a button or add tabindex.', el)
     }
-    own.forEach(([type, fn]) => el.addEventListener(type, fn))
+    const unhand = gesture(el, api, { axis: p.axis, press, lift, follow, release }, tracker)
+    el.addEventListener('keydown', key as EventListener)
     watcher.observe(el, { attributeFilter: [`${prefix}-at`, `data-${prefix}-at`] })
     place(true)
 
     return () => {
       heading++
-      own.forEach(([type, fn]) => el.removeEventListener(type, fn))
-      listen(false)
+      unhand()
+      el.removeEventListener('keydown', key as EventListener)
       watcher.disconnect()
-      unclick?.()
       frame?.()
       style?.removeProperty('touch-action')
       if (style && !el.getAttribute('style')) el.removeAttribute('style')

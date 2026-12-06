@@ -11,6 +11,7 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|bake[\\/]spring)\.ts$/, 'runtime'],
   [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
   [/[\\/]src[\\/]motion[\\/](become|follow|morph|open|smooth|travel)\.ts$/, 'motion-juices'],
+  [/[\\/]src[\\/]intent[\\/]reorder\.ts$/, 'reorder'],
 ]
 
 export default defineConfig(({ command }) =>
@@ -33,10 +34,17 @@ export default defineConfig(({ command }) =>
             formats: ['es'],
           },
           rolldownOptions: {
+            // A piece holding only its own files may import from an entry, which then exports a little more.
+            preserveEntrySignatures: 'allow-extension',
             output: {
               chunkFileNames: '[name].js',
               // Earlier pieces take priority, so a piece keeps the shared code it depends on out of its own file.
-              codeSplitting: { groups: CHUNKS.map(([test, name], i) => ({ name, test, priority: CHUNKS.length - i })) },
+              // A piece holds only its own files: what it imports stays where it would be counted otherwise, so
+              // reorder's file leaves out drag's gesture, which Intent's line counts.
+              codeSplitting: {
+                groups: CHUNKS.map(([test, name], i) => ({ name, test, priority: CHUNKS.length - i })),
+                includeDependenciesRecursively: false,
+              },
             },
           },
         },

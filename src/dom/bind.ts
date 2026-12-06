@@ -56,6 +56,8 @@ export function bind(root: Document | Element = document): () => void {
   const watching = new WeakMap<Element, IntersectionObserver>()
   const inside = new WeakSet<Element>()
   const loaded = new WeakSet<Element>()
+  // The invalid event held back on each field being typed in.
+  const deferred = new WeakMap<Element, Event>()
 
   // The value of a juice attribute, the short form first.
   const read = (el: Element, name: string) => el.getAttribute(short + name) ?? el.getAttribute(long + name)
@@ -228,11 +230,25 @@ export function bind(root: Document | Element = document): () => void {
   on(root, 'click', (event: MouseEvent) => {
     for (const el of path(event.target, 'click')) if (!blocked(el)) play(el, 'click', event)
   })
+  // Plays a form "when" on the field and every ancestor that carries it.
+  const form = (target: EventTarget | null, type: string, event: Event) => {
+    for (const el of path(target, type)) if (!isOff(el)) play(el, type, event)
+  }
   for (const type of FORM_WHENS) {
     on(root, type, (event: Event) => {
-      for (const el of path(event.target, type)) if (!isOff(el)) play(el, type, event)
+      const field = event.target as Element
+      // A field quiet marks as being typed in has its invalid held back until the pause.
+      if (type == 'invalid' && field.hasAttribute?.(`${long}typing`)) deferred.set(field, event)
+      else form(field, type, event)
     })
   }
+  // At the pause quiet gives its verdict: a held-back invalid plays if the field is still invalid.
+  on(root, 'juice:quiet', (event: CustomEvent<{ valid: boolean }>) => {
+    const field = event.target as Element
+    const cause = deferred.get(field)
+    deferred.delete(field)
+    if (cause && !event.detail?.valid) form(field, 'invalid', cause)
+  })
   on(root, 'pointerover', (event: PointerEvent) => {
     if (!POINTERS.includes(event.pointerType)) return
     for (const el of path(event.target, 'hover')) {
