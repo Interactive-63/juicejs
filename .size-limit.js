@@ -6,16 +6,24 @@ const production = (config) => ({
   transform: { ...config.transform, define: { 'process.env.NODE_ENV': '"production"' } },
 })
 
-// The core is shared by every layer and has its own line, so a layer is measured without it.
-const CORE_CHUNK = /[\\/]core\.js$/
-const withoutCore = (config) => ({ ...production(config), external: [CORE_CHUNK] })
-// The spring solver is shared with Motion and counted on Motion's line, so the runtime leaves it out too.
-const SOLVE_CHUNK = /[\\/]solve\.js$/
-const withoutShared = (config) => ({ ...production(config), external: [CORE_CHUNK, SOLVE_CHUNK] })
+// Shared code is counted once, on one line, and left out of every other. The build puts each shared piece in
+// its own file: the core (its own line), the spring solver and the writer (Motion's line), the blend runtime
+// (the runtime's line) and attach() (the binder's line).
+const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
+const CORE = chunk('core')
+const MOTION = [chunk('solve'), chunk('writer')]
+const without = (...external) => (config) => ({ ...production(config), external: external.flat() })
 
 export default [
   { name: 'Core', path: 'dist/core.js', limit: '1772 B', gzip: true, modifyRolldownConfig: production },
-  { name: 'Motion', path: 'dist/motion.js', limit: '1678 B', gzip: true, modifyRolldownConfig: withoutCore },
-  { name: 'Feedback runtime', path: 'dist/index.js', limit: '2635 B', gzip: true, modifyRolldownConfig: withoutShared },
-  { name: 'Transform juices', path: 'dist/feedback.js', limit: '1148 B', gzip: true, modifyRolldownConfig: withoutCore },
+  { name: 'Motion', path: 'dist/motion.js', limit: '1678 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  {
+    name: 'Feedback runtime',
+    path: 'dist/index.js',
+    limit: '2635 B',
+    gzip: true,
+    modifyRolldownConfig: without(CORE, MOTION, chunk('attach')),
+  },
+  { name: 'Transform juices', path: 'dist/feedback.js', limit: '1148 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  { name: 'Binder', path: 'dist/dom.js', limit: '3377 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime')) },
 ]

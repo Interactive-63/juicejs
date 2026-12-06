@@ -1,6 +1,7 @@
-// The playground's script: the retargetable box, one row per spring feel role with sliders that tune it,
-// and one row per transform juice with inputs for its numeric values.
-import { blend, feel, use, type Blend, type JuiceSpec } from '../src/index.js'
+// The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
+// per transform juice whose inputs rewrite its attribute, and the binder over the whole page.
+import { feel, use } from '../src/index.js'
+import { bind } from '../src/dom/index.js'
 import { transform } from '../src/feedback/index.js'
 import { move } from '../src/motion/index.js'
 
@@ -86,45 +87,39 @@ showFeel()
 
 const TRAVEL_DISTANCE_PX = 200
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-const ALL = 'all nine'
 const DEFAULT_HOLD = 'lift'
+const ON_THE_BOX = 'target:#fx-box'
 
 use(...transform)
+const fxSection = document.querySelector<HTMLElement>('#feedback')!
 const fxBox = document.querySelector<HTMLElement>('#fx-box')!
 const fxRows = document.querySelector('#fx-rows')!
 const fxReadout = document.querySelector('#fx-readout')!
 const intensityInput = document.querySelector<HTMLInputElement>('#fx-intensity')!
 const holdSelect = document.querySelector<HTMLSelectElement>('#fx-hold-juice')!
+const holdPad = document.querySelector('#fx-hold-pad')!
+const playAll = document.querySelector('#play-all')!
 // Values changed from each juice's defaults, by juice name.
 const changed: Record<string, Record<string, number>> = {}
-// One blend per juice, and one for all nine, made again when a value changes so a replay interrupts the last.
-const blends = new Map<string, Blend>()
-let held: Blend | undefined
 
-// The juice's spec: its type and every value changed from its default.
-const specOf = (name: string): JuiceSpec => ({ type: name, ...changed[name] })
-
-// The blend for one juice, or for all nine together.
-function blendFor(name: string): Blend {
-  let found = blends.get(name)
-  if (!found) {
-    found = blend(name == ALL ? transform.map((def) => specOf(def.name)) : [specOf(name)])
-    blends.set(name, found)
-  }
-  return found
+// A juice written as an attribute value with its changed values, and any extra arguments after them.
+function callOf(name: string, ...extra: string[]): string {
+  const args = [...Object.entries(changed[name] ?? {}).map(([key, value]) => `${key}:${value}`), ...extra]
+  return args.length ? `${name}(${args.join(', ')})` : name
 }
 
-// Plays a juice, or all nine, at the intensity on the slider.
-function playFx(name: string): void {
-  blendFor(name).play(fxBox, { intensity: Number(intensityInput.value) })
-}
-
-// Writes every changed value, one juice to a line, ready to copy.
-function showChanged(): void {
-  const lines = Object.entries(changed)
-    .filter(([, values]) => Object.keys(values).length)
-    .map(([name, values]) => `${name}: ${Object.entries(values).map(([key, value]) => `${key} ${value}`).join(', ')}`)
-  if (intensityInput.value != '1') lines.push(`intensity: ${intensityInput.value}`)
+// Writes each play button's juice-click from the inputs, the hold pad's juice-hover from the select, and the
+// section's juice-intensity from the slider. The readout shows the attributes to copy onto an element of
+// your own, where they play on that element.
+function rewrite(): void {
+  for (const def of transform) document.querySelector(`#play-${def.name}`)!.setAttribute('juice-click', callOf(def.name, ON_THE_BOX))
+  playAll.setAttribute('juice-click', transform.map((def) => callOf(def.name, ON_THE_BOX)).join(' '))
+  holdPad.setAttribute('juice-hover', callOf(holdSelect.value, ON_THE_BOX))
+  fxSection.setAttribute('juice-intensity', intensityInput.value)
+  const lines = transform
+    .filter((def) => Object.keys(changed[def.name] ?? {}).length)
+    .map((def) => `juice-click="${callOf(def.name)}"`)
+  if (intensityInput.value != '1') lines.push(`juice-intensity="${intensityInput.value}"`)
   fxReadout.textContent = lines.join('\n') || 'Nothing changed from the defaults.'
 }
 
@@ -135,7 +130,6 @@ for (const def of transform) {
   const button = document.createElement('button')
   button.id = `play-${def.name}`
   button.textContent = def.name
-  button.addEventListener('click', () => playFx(def.name))
   row.append(button)
   changed[def.name] = {}
   for (const [key, value] of Object.entries(def.defaults)) {
@@ -147,9 +141,7 @@ for (const def of transform) {
       const next = Number(input.value)
       if (input.value == '' || next == value) delete changed[def.name]![key]
       else changed[def.name]![key] = next
-      blends.delete(def.name)
-      blends.delete(ALL)
-      showChanged()
+      rewrite()
     })
     label.append(key, input)
     row.append(label)
@@ -158,18 +150,11 @@ for (const def of transform) {
   holdSelect.add(new Option(def.name, def.name, false, def.name == DEFAULT_HOLD))
 }
 
-document.querySelector('#play-all')!.addEventListener('click', () => playFx(ALL))
 intensityInput.addEventListener('input', () => {
   document.querySelector('#fx-intensity-value')!.textContent = intensityInput.value
-  showChanged()
+  rewrite()
 })
-document.querySelector('#fx-hold')!.addEventListener('click', () => {
-  const next = blendFor(holdSelect.value)
-  if (held != next) held?.release(fxBox)
-  held = next
-  held.hold(fxBox, { intensity: Number(intensityInput.value) })
-})
-document.querySelector('#fx-release')!.addEventListener('click', () => held?.release(fxBox))
+holdSelect.addEventListener('change', rewrite)
 document
   .querySelector<HTMLInputElement>('#fx-authored')!
   .addEventListener('change', (event) => fxBox.classList.toggle('authored', (event.target as HTMLInputElement).checked))
@@ -185,4 +170,10 @@ function travel(): void {
   if (!matchMedia(REDUCED_MOTION_QUERY).matches) void leg.settled.then(travel)
 }
 travelSwitch.addEventListener('change', travel)
-showChanged()
+
+// The Whens section is attributes only, apart from this button, which stands in for a page announcing an event.
+document.querySelector('#when-dispatch')!.addEventListener('click', () => document.dispatchEvent(new CustomEvent('cart-added')))
+
+rewrite()
+document.documentElement.classList.add('js')
+bind(document)

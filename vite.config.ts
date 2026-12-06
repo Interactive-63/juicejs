@@ -2,7 +2,15 @@
 import { defineConfig } from 'vite'
 
 const DEV_PORT = 5173
-const CORE_SOURCE = /[\\/]src[\\/]core[\\/]/
+// Code shared between entries goes to one file per piece, with a fixed name, so each size line can count it
+// once and leave it out everywhere else.
+const CHUNKS: [RegExp, string][] = [
+  [/[\\/]src[\\/]core[\\/]/, 'core'],
+  [/[\\/]src[\\/]motion[\\/]solve\.ts$/, 'solve'],
+  [/[\\/]src[\\/]motion[\\/](spring|writer)\.ts$/, 'writer'],
+  [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|bake[\\/]spring)\.ts$/, 'runtime'],
+  [/[\\/]src[\\/]motion[\\/]attach\.ts$/, 'attach'],
+]
 
 export default defineConfig(({ command }) =>
   command === 'serve'
@@ -14,14 +22,19 @@ export default defineConfig(({ command }) =>
     : {
         build: {
           lib: {
-            entry: { index: 'src/index.ts', motion: 'src/motion/index.ts', feedback: 'src/feedback/index.ts' },
+            entry: {
+              index: 'src/index.ts',
+              motion: 'src/motion/index.ts',
+              feedback: 'src/feedback/index.ts',
+              dom: 'src/dom/index.ts',
+            },
             formats: ['es'],
           },
           rolldownOptions: {
             output: {
-              // The core is one file with a fixed name, shared by every layer and budgeted on its own.
               chunkFileNames: '[name].js',
-              manualChunks: (id) => (CORE_SOURCE.test(id) ? 'core' : undefined),
+              // Earlier pieces take priority, so a piece keeps the shared code it depends on out of its own file.
+              codeSplitting: { groups: CHUNKS.map(([test, name], i) => ({ name, test, priority: CHUNKS.length - i })) },
             },
           },
         },

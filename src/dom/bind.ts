@@ -1,0 +1,289 @@
+// The binder: turns juice attributes under a root into juices. "Whens" are heard through one listener per
+// event type on the root; viewport "whens", events and attached juices are found by scanning the root and
+// watching it change.
+import { config } from '../core/config.js'
+import { defs, lookup, type Blend, type Overrides } from '../core/registry.js'
+import { warn } from '../core/warn.js'
+import { blend } from '../feedback/blend.js'
+import { attach } from '../motion/attach.js'
+import { parseArgs } from './parse.js'
+
+/** The "whens" the binder owns. An attached juice may take one of these names only if it is itself a "when". */
+export const WHENS = ['click', 'hover', 'focus', 'inview', 'enter', 'leave', 'load', 'invalid', 'submit', 'change', 'input']
+const FORM_WHENS = ['invalid', 'submit', 'change', 'input']
+// The attributes worth waking for on an element already on the page, besides the attached juices'.
+const WATCHED = ['off', 'load', 'inview', 'enter', 'leave']
+const POINTERS = ['mouse', 'pen']
+const DISABLED = ':disabled,[aria-disabled="true"]'
+
+// Blends by attribute value, so a value is read once and an interrupt policy holds across firings.
+const blends = new Map<string, Blend>()
+const roots = new Map<Node, () => void>()
+
+// Does nothing: the unbind for a root that was not bound.
+const none = () => {}
+
+// The blend for an attribute value.
+function blendOf(value: string): Blend {
+  let found = blends.get(value)
+  if (!found) blends.set(value, (found = blend(value)))
+  return found
+}
+
+// Binds juice attributes under a root, the document by default, and returns the unbind. Binding a root again
+// returns its unbind; a root inside a bound root, or around one, is left alone with a development warning.
+export function bind(root: Document | Element = document): () => void {
+  const found = roots.get(root)
+  if (found) return found
+  for (const other of roots.keys()) {
+    if (other.contains(root) || root.contains(other)) {
+      if (process.env.NODE_ENV !== 'production') warn('A root inside or around a bound root is not bound again.', root)
+      return none
+    }
+  }
+
+  const prefix = config().prefix
+  const short = `${prefix}-`
+  const long = `data-${prefix}-`
+  const seen = `${long}seen`
+  const undo: (() => void)[] = []
+  const heard = new Set<string>()
+  // Elements holding a blend, by "when", with the sources (pointer, focus) holding it.
+  const holding = new Map<Element, Map<string, [Blend, Set<string>]>>()
+  // Attached juices by element and name, with the value each was attached from.
+  const attached = new Map<Element, Map<string, [string, () => void]>>()
+  const observers = new Map<number, IntersectionObserver>()
+  const watching = new WeakMap<Element, IntersectionObserver>()
+  const inside = new WeakSet<Element>()
+  const loaded = new WeakSet<Element>()
+
+  // The value of a juice attribute, the short form first.
+  const read = (el: Element, name: string) => el.getAttribute(short + name) ?? el.getAttribute(long + name)
+  // A selector for either form of an attribute.
+  const either = (name: string) => `[${short}${name}],[${long}${name}]`
+  const isOff = (el: Element) => !!el.closest(either('off'))
+  // Whether an element gives no click or hover: switched off, disabled or inert.
+  const blocked = (el: Element) => isOff(el) || el.matches(DISABLED) || !!el.closest('[inert]')
+
+  // Listens on a target in the capture phase until unbind.
+  function on(target: EventTarget, type: string, fn: (event: any) => void): void {
+    target.addEventListener(type, fn, true)
+    undo.push(() => target.removeEventListener(type, fn, true))
+  }
+
+  // The event and the intensity from the nearest juice-intensity, for playing on an element.
+  function overrides(el: Element, event?: Event): Overrides {
+    const near = el.closest(either('intensity'))
+    const intensity = near ? parseFloat(read(near, 'intensity')!) : NaN
+    return isNaN(intensity) ? { event } : { event, intensity }
+  }
+
+  // Plays the blend an element carries for a "when", if it carries one.
+  function play(el: Element, when: string, event?: Event): void {
+    const value = read(el, when)
+    if (value != null) blendOf(value).play(el, overrides(el, event))
+  }
+
+  // Every element from a node up to the root that carries the "when".
+  function path(node: EventTarget | null, when: string): Element[] {
+    const out: Element[] = []
+    let el = (node as Node | null)?.nodeType == 1 && root.contains(node as Node) ? (node as Element) : null
+    for (; el; el = el == root ? null : el.parentElement) if (read(el, when) != null) out.push(el)
+    return out
+  }
+
+  // Holds an element's blend for a "when" while any source holds it. When the last lets go, the blend is
+  // released and the "-end" blend plays.
+  function hold(el: Element, when: string, source: string, down: boolean, event?: Event): void {
+    const whens = holding.get(el) ?? new Map<string, [Blend, Set<string>]>()
+    const entry = whens.get(when)
+    if (down) {
+      const value = read(el, when)
+      if (entry) entry[1].add(source)
+      else if (value != null && !isOff(el)) {
+        const held = blendOf(value)
+        holding.set(el, whens.set(when, [held, new Set([source])]))
+        held.hold(el, overrides(el, event))
+      }
+    } else if (entry?.[1].delete(source) && !entry[1].size) {
+      whens.delete(when)
+      if (!whens.size) holding.delete(el)
+      entry[0].release(el)
+      play(el, `${when}-end`, event)
+    }
+  }
+
+  // Plays the viewport "whens" for elements that crossed their threshold. An element starts outside, so its
+  // first report out of view is no crossing. inview plays once; under juice-off it only marks the element seen.
+  function crossed(entries: IntersectionObserverEntry[], observer: IntersectionObserver): void {
+    for (const { target: el, isIntersecting, intersectionRatio } of entries) {
+      const into = isIntersecting && intersectionRatio >= observer.thresholds[0]!
+      if (into == inside.has(el)) continue
+      const live = !isOff(el)
+      if (into) {
+        inside.add(el)
+        if (read(el, 'inview') != null && !el.hasAttribute(seen)) {
+          el.setAttribute(seen, '')
+          if (live) play(el, 'inview')
+        }
+        if (live) play(el, 'enter')
+      } else {
+        inside.delete(el)
+        if (live) play(el, 'leave')
+      }
+      if (read(el, 'enter') == null && read(el, 'leave') == null && el.hasAttribute(seen)) unwatch(el)
+    }
+  }
+
+  // Watches an element against its threshold, with one observer per threshold in use.
+  function watch(el: Element): void {
+    const given = parseFloat(read(el, 'threshold')!)
+    const threshold = isNaN(given) ? config().inviewThreshold : given
+    let observer = observers.get(threshold)
+    if (!observer) observers.set(threshold, (observer = new IntersectionObserver(crossed, { threshold })))
+    observer.observe(el)
+    watching.set(el, observer)
+  }
+
+  // Stops watching an element.
+  function unwatch(el: Element): void {
+    watching.get(el)?.unobserve(el)
+    watching.delete(el)
+    inside.delete(el)
+  }
+
+  // Listens for an event and its juice: form. One dispatched on the document or the window plays on every
+  // element under the root that names it; one on an element plays on it and every ancestor that names it.
+  function listen(name: string): void {
+    if (heard.has(name)) return
+    heard.add(name)
+    const when = `on-${name}`
+    const fn = (event: Event) => {
+      const target = event.target as Node
+      const els =
+        target.nodeType == 1 ? path(target, when) : target.nodeType == 9 || !target.nodeType ? [...root.querySelectorAll(either(CSS.escape(when)))] : []
+      for (const el of els) if (!isOff(el)) play(el, when, event)
+    }
+    on(window, name, fn)
+    on(window, `juice:${name}`, fn)
+  }
+
+  // Brings an element in line with its attributes: load plays the first time, the viewport "whens" are
+  // watched, events are listened for, and attached juices are attached, attached again with new arguments or
+  // detached. juice-off leaves nothing attached.
+  function refresh(el: Element): void {
+    if (!el.isConnected) return
+    const off = isOff(el)
+    if (!loaded.has(el) && read(el, 'load') != null) {
+      loaded.add(el)
+      if (!off) play(el, 'load')
+    }
+    const viewed = (read(el, 'inview') != null && !el.hasAttribute(seen)) || read(el, 'enter') != null || read(el, 'leave') != null
+    if (viewed && !watching.has(el)) watch(el)
+    const wanted = new Map<string, string>()
+    for (const { name } of el.attributes) {
+      const key = name.startsWith(short) ? name.slice(short.length) : name.startsWith(long) ? name.slice(long.length) : null
+      if (key == null) continue
+      if (key.startsWith('on-')) listen(key.slice(3))
+      else if (lookup(key)?.kind == 'attached') {
+        if (!off) wanted.set(key, read(el, key)!)
+      } else if ((key == 'press' || key == 'hold') && process.env.NODE_ENV !== 'production') {
+        warn(`${name} needs the Intent juice "${key}", which is not registered.`)
+      }
+    }
+    const mine = attached.get(el) ?? new Map<string, [string, () => void]>()
+    for (const [key, [value, detach]] of mine) {
+      if (wanted.get(key) !== value) {
+        detach()
+        mine.delete(key)
+      }
+    }
+    for (const [key, value] of wanted) {
+      const params = mine.has(key) ? undefined : parseArgs(value, lookup(key)!)
+      if (params) mine.set(key, [value, attach(el, key, params)])
+    }
+    if (mine.size) attached.set(el, mine)
+    else attached.delete(el)
+  }
+
+  // Lets an element go: its holds released, its attached juices detached, no longer watched.
+  function drop(el: Element): void {
+    holding.get(el)?.forEach(([held]) => held.release(el))
+    holding.delete(el)
+    attached.get(el)?.forEach(([, detach]) => detach())
+    attached.delete(el)
+    unwatch(el)
+  }
+
+  // Calls fn on an element and every element inside it.
+  function each(node: Node, fn: (el: Element) => void): void {
+    if (node.nodeType == 1) [node as Element, ...(node as Element).querySelectorAll('*')].forEach(fn)
+  }
+
+  const top = root.nodeType == 9 ? (root as Document).documentElement : root
+  on(root, 'click', (event: MouseEvent) => {
+    for (const el of path(event.target, 'click')) if (!blocked(el)) play(el, 'click', event)
+  })
+  for (const type of FORM_WHENS) {
+    on(root, type, (event: Event) => {
+      for (const el of path(event.target, type)) if (!isOff(el)) play(el, type, event)
+    })
+  }
+  on(root, 'pointerover', (event: PointerEvent) => {
+    if (!POINTERS.includes(event.pointerType)) return
+    for (const el of path(event.target, 'hover')) {
+      if (!el.contains(event.relatedTarget as Node | null) && !blocked(el)) hold(el, 'hover', 'pointer', true, event)
+    }
+  })
+  on(root, 'pointerout', (event: PointerEvent) => {
+    for (const el of path(event.target, 'hover')) {
+      if (!el.contains(event.relatedTarget as Node | null)) hold(el, 'hover', 'pointer', false, event)
+    }
+  })
+  on(root, 'focusin', (event: FocusEvent) => {
+    const el = event.target as Element
+    if (el.nodeType != 1 || !el.matches(':focus-visible')) return
+    hold(el, 'focus', 'focus', true, event)
+    if (config().hoverOnFocus && !blocked(el)) hold(el, 'hover', 'focus', true, event)
+  })
+  on(root, 'focusout', (event: FocusEvent) => {
+    const el = event.target as Element
+    hold(el, 'focus', 'focus', false, event)
+    hold(el, 'hover', 'focus', false, event)
+  })
+
+  const changes = new MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type == 'attributes') {
+        const name = record.attributeName!
+        if (name == `${short}off` || name == `${long}off`) each(record.target, refresh)
+        else refresh(record.target as Element)
+      } else {
+        record.removedNodes.forEach((node) => node.isConnected || each(node, drop))
+        record.addedNodes.forEach((node) => each(node, refresh))
+      }
+    }
+  })
+  const names = [...WATCHED, ...[...defs.values()].filter((def) => def.kind == 'attached').map((def) => def.name)]
+  changes.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: names.flatMap((name) => [short + name, long + name]),
+  })
+
+  let live = true
+  // Stops listening and watching, and lets every element go.
+  const unbind = () => {
+    if (!live) return
+    live = false
+    roots.delete(root)
+    changes.disconnect()
+    undo.forEach((fn) => fn())
+    observers.forEach((observer) => observer.disconnect())
+    new Set([...holding.keys(), ...attached.keys()]).forEach(drop)
+  }
+  roots.set(root, unbind)
+  each(top, refresh)
+  return unbind
+}

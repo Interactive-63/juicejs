@@ -1,0 +1,75 @@
+// attach(): puts an attached juice on an element and hands it Motion's functions. Its detach removes
+// everything the juice was given or wrote through them, so the element is left as the author made it.
+import { clock } from '../core/clock.js'
+import { config } from '../core/config.js'
+import { feel } from '../core/feel.js'
+import { reduced } from '../core/reduced.js'
+import { lookup, type AttachApi, type AttachedDef } from '../core/registry.js'
+import { warn } from '../core/warn.js'
+import { spring } from './spring.js'
+import { contribute } from './writer.js'
+
+// Does nothing: the detach for a juice that did not attach.
+const none = () => {}
+
+// Runs fn, so a juice that throws is reported in development and never reaches the host page.
+function guard(fn: () => void, name: string): void {
+  try {
+    fn()
+  } catch (error) {
+    if (process.env.NODE_ENV !== 'production') warn(`The attached juice "${name}" threw, so it was stopped.`, error)
+  }
+}
+
+// Attaches the juice registered under a name, with its defaults under the given parameters, and returns its
+// detach, which works once. A name with no attached juice warns in development; a juice that does not attach
+// under reduced motion is left off. Either way the detach does nothing.
+export function attach(el: Element, name: string, params?: object): () => void {
+  const def = lookup(name) as AttachedDef | undefined
+  if (def?.kind != 'attached') {
+    if (process.env.NODE_ENV !== 'production') warn(`No attached juice named "${name}" is registered.`)
+    return none
+  }
+  if (def.reduced == 'off' && reduced()) return none
+  // Every spring and contribution handed out, and every element and property or attribute written.
+  const made: { stop(): void }[] = []
+  const written: [Element, string][] = []
+  // Keeps what is handed out, to stop it on detach.
+  const keep = <T extends { stop(): void }>(thing: T): T => (made.push(thing), thing)
+  const api: AttachApi = {
+    move: (target) => keep(contribute(target)),
+    spring: (input) => keep(spring(input)),
+    feel: (role) => feel()[role],
+    clock,
+    emit: (target, event, detail) =>
+      target.dispatchEvent(new CustomEvent(`juice:${event}`, { bubbles: true, cancelable: true, detail })),
+    setVar(target, key, value) {
+      written.push([target, `--juice-${key}`])
+      ;(target as HTMLElement).style?.setProperty(`--juice-${key}`, String(value))
+    },
+    setState(target, key, value) {
+      const attribute = `data-${config().prefix}-${key}`
+      written.push([target, attribute])
+      if (value === false) target.removeAttribute(attribute)
+      else target.setAttribute(attribute, value ?? '')
+    },
+  }
+  let off: (() => void) | void
+  let attached = true
+  guard(() => (off = def.attach(el, { ...def.defaults, ...params }, api)), name)
+  return () => {
+    if (!attached) return
+    attached = false
+    guard(() => off?.(), name)
+    made.forEach((thing) => thing.stop())
+    for (const [target, key] of written) {
+      const style = (target as HTMLElement).style
+      if (key[0] != '-') target.removeAttribute(key)
+      else if (style) {
+        style.removeProperty(key)
+        // Reading the attribute first brings it up to date, as the writer does before removing it.
+        if (!target.getAttribute('style')) target.removeAttribute('style')
+      }
+    }
+  }
+}

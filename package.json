@@ -24,6 +24,10 @@
     "./feedback": {
       "types": "./dist/feedback/index.d.ts",
       "import": "./dist/feedback.js"
+    },
+    "./dom": {
+      "types": "./dist/dom/index.d.ts",
+      "import": "./dist/dom.js"
     }
   },
   "scripts": {

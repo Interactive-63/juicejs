@@ -4,12 +4,14 @@ import { describe, expect, it } from 'vitest'
 
 const SOURCE_ROOT = '../../src/'
 
-// What each folder under src may import, beyond itself. Feedback reaches into Motion for the spring maths only.
+// What each folder under src may import, beyond itself. Feedback reaches into Motion for the spring maths only;
+// the binder uses the blend runtime and attach(), never a juice.
 const ALLOWED: Record<string, string[]> = {
   core: [],
   motion: ['core'],
   intent: ['core', 'motion'],
   feedback: ['core', 'motion/solve.ts'],
+  dom: ['core', 'feedback/blend.ts', 'motion/attach.ts'],
 }
 
 const sources = import.meta.glob<string>('../../src/**/*.ts', { query: '?raw', import: 'default', eager: true })

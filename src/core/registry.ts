@@ -153,9 +153,7 @@ export interface AttachApi {
   move(el: Element): Mover
   spring(input?: SpringInput): Spring
   feel<K extends FeelRole>(role: K): Feel[K]
-  pointer: Pointer
   clock: typeof clock
-  rect(el: Element): DOMRectReadOnly
   emit(el: Element, name: string, detail?: unknown): boolean
   setVar(el: Element, name: string, value: string | number): void
   setState(el: Element, name: string, value?: string | false): void
@@ -177,7 +175,8 @@ export interface AttachedDef<P = Record<string, unknown>> {
 /** Any juice definition, whatever its parameters and target. */
 export type JuiceDef = FiredDef<any, any> | AttachedDef<any>
 
-const defs = new Map<string, JuiceDef>()
+/** Every registered juice by name. */
+export const defs = new Map<string, JuiceDef>()
 
 // Registers juices by name. A later registration under the same name replaces the earlier one. A
 // definition with no name, or with neither play nor attach, is misuse and throws.

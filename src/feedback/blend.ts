@@ -29,7 +29,10 @@ interface Entry {
   release(): void
 }
 
-const named = new Map<string, Blend>()
+// Each defined name's blend, with the options it was defined with.
+const named = new Map<string, [Blend, BlendOptions]>()
+// Reads blends written as text. juicejs/dom fills it when it loads; until then a string is only a name.
+let syntax: ((value: string) => BlendSpec) | undefined
 
 // Calls fn on each handle, so one that throws can neither stop the rest nor reach the host page.
 function each(handles: Iterable<Handle>, fn: (handle: Handle) => void): void {
@@ -246,22 +249,37 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
   }
 }
 
-// The blend for a spec, or the one defined under a name. A name with no blend gives an empty blend and one
-// development warning.
+// The blend for a spec, or the one defined under a name. Other text is read as the attribute syntax once
+// juicejs/dom has loaded; before that it gives an empty blend and one development warning.
 export function blend(spec: BlendSpec | string, options?: BlendOptions): Blend {
   if (typeof spec != 'string') return make(spec, options)
-  const found = named.get(spec)
-  if (!found && process.env.NODE_ENV !== 'production') warn(`No blend named "${spec}" is defined, so it plays nothing.`)
-  return found ?? make([])
+  const found = named.get(spec)?.[0]
+  if (found) return found
+  if (syntax) return make(syntax(spec), options)
+  if (process.env.NODE_ENV !== 'production') warn(`No blend named "${spec}" is defined, so it plays nothing.`)
+  return make([])
 }
 
 // Defines a named blend; a name always gives this one blend, so playing it again interrupts it. A spec given
-// as a string copies the blend of that name. A name that is not a string, or a spec that is neither, throws.
-export function define(name: string, spec: BlendSpec | string, options?: BlendOptions): void {
+// as a string is a defined name, whose spec is copied, or the attribute syntax. A name that is not a string,
+// or a spec that is neither, throws.
+export function define(name: string, spec: BlendSpec | string, options: BlendOptions = {}): void {
   if (typeof name != 'string' || !(Array.isArray(spec) || typeof spec == 'string')) {
     throw new TypeError('[juicejs] define() needs a name and a spec.')
   }
-  named.set(name, make(typeof spec == 'string' ? [...blend(spec).spec] : spec, options))
+  const copy = typeof spec == 'string' ? [...blend(spec).spec] : spec
+  named.set(name, [make(copy, options), options])
+}
+
+// The spec and options defined under a name, if any, without a warning.
+export function defined(name: string): [readonly JuiceSpec[], BlendOptions] | undefined {
+  const found = named.get(name)
+  return found && [found[0].spec, found[1]]
+}
+
+// Hands the runtime the reader for blends written as text.
+export function useSyntax(reader: (value: string) => BlendSpec): void {
+  syntax = reader
 }
 
 // Plays a spec or a named blend once on an element.

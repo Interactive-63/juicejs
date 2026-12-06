@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the binder from src on the window, and a stage each test fills with its own markup before binding. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS binder fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      #stage { width: 600px; }
+      #stage > * { margin: 8px; }
+      .card { width: 300px; height: 120px; padding: 30px; background: #eee; }
+      .tall { height: 1600px; }
+      .block { height: 100px; background: #f2a900; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./binder.ts"></script>
+  </body>
+</html>

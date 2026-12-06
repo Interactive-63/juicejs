@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, and the transform juices with their values to tune. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, and every "when" the binder owns. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -28,6 +28,12 @@
       .juice button { min-width: 80px; }
       .juice label { display: inline-flex; gap: 4px; align-items: center; }
       .juice input { width: 70px; }
+      .pad { display: inline-block; padding: 6px 12px; border: 1px dashed #999; }
+      .when { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; }
+      .when code { min-width: 190px; }
+      .chip { display: inline-block; padding: 6px 12px; background: #f2a900; }
+      .spacer { height: 100vh; }
+      .js [juice-inview]:not([data-juice-seen]) { opacity: 0; }
     </style>
   </head>
   <body>
@@ -54,7 +60,7 @@
 
     <section id="feedback">
       <h2>Feedback</h2>
-      <p>Each row plays one transform juice on the box with the values in its inputs; playing it again interrupts it. The switches give the box its own transform and send it travelling with move(), so the juices can be seen stacking on both.</p>
+      <p>Each button plays one transform juice on the box from its <code>juice-click</code> attribute, which the inputs rewrite; playing it again interrupts it. The slider sets <code>juice-intensity</code> on this section. The switches give the box its own transform and send it travelling with move(), so the juices can be seen stacking on both.</p>
       <div class="stage" id="fx-stage"><div class="box" id="fx-box"></div></div>
       <p class="controls">
         <label>Intensity <input type="range" id="fx-intensity" min="0" max="3" step="0.05" value="1" /><output id="fx-intensity-value">1</output></label>
@@ -62,16 +68,35 @@
       </p>
       <p class="controls">
         <label>Hold <select id="fx-hold-juice"></select></label>
-        <button id="fx-hold">Hold</button>
-        <button id="fx-release">Release</button>
+        <span class="pad" id="fx-hold-pad" tabindex="0">Hover or Tab here to hold it on the box</span>
       </p>
       <p class="controls">
         <label><input type="checkbox" id="fx-authored" /> Own transform, rotate(10deg)</label>
         <label><input type="checkbox" id="fx-travel" /> Travel with move()</label>
       </p>
       <div id="fx-rows"></div>
-      <h2>Changed values</h2>
+      <h2>Changed values, as attributes</h2>
       <pre id="fx-readout"></pre>
+    </section>
+
+    <section id="whens">
+      <h2>Whens</h2>
+      <p>Every row is plain markup with juice attributes; the page binds them once.</p>
+      <div class="when"><code>juice-hover</code><button id="when-hover" juice-hover="lift(y:-4, amount:0.04)" juice-hover-end="pop(0.04)">Hover or Tab to me</button></div>
+      <div class="when"><code>juice-focus</code><input id="when-focus" placeholder="Focus me" juice-focus="scale(0.04)" /></div>
+      <div class="when"><code>juice-load</code><span class="chip" juice-load="wiggle">Wiggled when bound</span></div>
+      <form class="when" id="when-form" juice-submit="pop(0.06)" onsubmit="return false">
+        <code>invalid, input, change, submit</code>
+        <input required placeholder="Required" juice-invalid="shake" juice-input="pop(0.02)" juice-change="lift" />
+        <button>Submit</button>
+      </form>
+      <div class="when"><code>juice-on-cart-added</code><button id="when-dispatch">Dispatch cart-added</button><span class="chip" juice-on-cart-added="punch(8)">Cart</span></div>
+      <div class="when"><code>target:channel:demo</code><button juice-click="shake(target:channel:demo)">Shake the channel</button><span class="chip" juice-channel="demo">A</span><span class="chip" data-juice-channel="demo">B</span></div>
+      <div class="when" juice-intensity="3"><code>juice-intensity="3"</code><button juice-click="pop">Pop at three times</button></div>
+      <div class="when" juice-off><code>juice-off</code><button juice-click="pop">Does nothing</button></div>
+      <div class="when"><code>juice-enter, juice-leave</code><span class="chip" juice-enter="pop" juice-leave="shake(4)">Pops coming in, shakes going out</span></div>
+      <div class="spacer"></div>
+      <div class="when"><code>juice-inview</code><span class="chip" id="when-inview" juice-inview="shift(y:16, mode:from, duration:500, ease:circ)">Arrived once</span></div>
     </section>
 
     <script type="module" src="./main.ts"></script>
