@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the library and every fired juice built so far from src, on the window, with a stage. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS appearance, screen and time fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; overflow: hidden; }
+      #stage { position: relative; width: 800px; height: 400px; }
+      .box { position: absolute; left: 200px; top: 150px; width: 100px; height: 60px; background: #f2a900; color: #2b0f2a; border: 2px solid #2b0f2a; opacity: 0.9; }
+      .filtered { filter: saturate(0.5); }
+      .screen { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
+      .pinned { position: fixed; right: 10px; bottom: 10px; width: 40px; height: 40px; background: #c93a14; }
+      .marker { position: absolute; width: 2px; height: 2px; background: #2b0f2a; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./appearance-screen-time.ts"></script>
+  </body>
+</html>

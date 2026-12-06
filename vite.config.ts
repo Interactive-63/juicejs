@@ -12,6 +12,10 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
   [/[\\/]src[\\/]motion[\\/](become|follow|morph|open|smooth|travel)\.ts$/, 'motion-juices'],
   [/[\\/]src[\\/]intent[\\/]reorder\.ts$/, 'reorder'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]transform[\\/]|pulse\.ts$|bake[\\/]noise\.ts$)/, 'transform'],
+  [/[\\/]src[\\/]feedback[\\/]juices[\\/]appearance[\\/]/, 'appearance'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]screen[\\/]|overlay\.ts$)/, 'screen'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]time[\\/]|realtime\.ts$)/, 'time'],
 ]
 
 export default defineConfig(({ command }) =>

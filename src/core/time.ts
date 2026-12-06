@@ -36,6 +36,11 @@ export function turn(handle: Handle): void {
   track(handle, -direction)
 }
 
+// The rate time runs at once no freeze holds it: the rate a freeze returns to, or the current one.
+export function unfrozen(): number {
+  return thaw ? restore : rate
+}
+
 export const time = {
   // The current rate.
   get rate(): number {

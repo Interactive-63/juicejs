@@ -8,8 +8,9 @@ const production = (config) => ({
 
 // Shared code is counted once, on one line, and left out of every other. The build puts each shared piece in
 // its own file: the core (its own line), the spring solver and the writer (Motion's line), the blend runtime
-// (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), and
-// the Motion juices (their own line).
+// (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), the
+// Motion juices (their own line), and the transform juices with the shapes every fired juice shares (their own
+// line). The juicejs/feedback entry itself only re-exports the groups.
 const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
 const CORE = chunk('core')
 const MOTION = [chunk('solve'), chunk('writer')]
@@ -17,6 +18,8 @@ const ATTACH = chunk('attach')
 const MOTION_JUICES = chunk('motion-juices')
 const INTENT = chunk('intent')
 const REORDER = chunk('reorder')
+const RUNTIME = chunk('runtime')
+const TRANSFORM = chunk('transform')
 const without = (...external) => (config) => ({ ...production(config), external: external.flat() })
 
 export default [
@@ -29,10 +32,13 @@ export default [
     gzip: true,
     modifyRolldownConfig: without(CORE, MOTION, ATTACH),
   },
-  { name: 'Transform juices', path: 'dist/feedback.js', limit: '1148 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  { name: 'Transform juices', path: 'dist/transform.js', limit: '1133 B', gzip: true, modifyRolldownConfig: without(CORE) },
   { name: 'Binder', path: 'dist/dom.js', limit: '3101 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime'), ATTACH) },
   { name: 'Attach API', path: 'dist/attach.js', limit: '1111 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION) },
   { name: 'Intent', path: 'dist/intent.js', limit: '7500 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, REORDER) },
   { name: 'Motion juices', path: 'dist/motion-juices.js', limit: '4475 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
   { name: 'Reorder', path: 'dist/reorder.js', limit: '2426 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, INTENT) },
+  { name: 'Appearance juices', path: 'dist/appearance.js', limit: '1042 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Screen juices', path: 'dist/screen.js', limit: '953 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Time juices', path: 'dist/time.js', limit: '472 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
 ]

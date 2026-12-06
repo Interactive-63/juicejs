@@ -1,9 +1,9 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
-// per transform juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
-// second half included), and the binder over the whole page.
-import { feel, play, use } from '../src/index.js'
+// per fired juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
+// second half included), the box and wiggle kept moving for the time juices, and the binder over the whole page.
+import { blend, feel, play, use, type FiredDef } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
-import { transform } from '../src/feedback/index.js'
+import { appearance, screen, timing, transform } from '../src/feedback/index.js'
 import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../src/intent/index.js'
 import { become, follow, move, open, smooth, travel as travelJuice } from '../src/motion/index.js'
 
@@ -125,8 +125,9 @@ function rewrite(): void {
   fxReadout.textContent = lines.join('\n') || 'Nothing changed from the defaults.'
 }
 
-// One row: a play button and a number input for each numeric default of the juice.
-for (const def of transform) {
+// One row: a play button and a number input for each numeric default of the juice. A change is kept in
+// `changed` and handed on.
+function juiceRow(def: FiredDef<any>, onChange: () => void): HTMLElement {
   const row = document.createElement('div')
   row.className = 'juice'
   const button = document.createElement('button')
@@ -143,12 +144,16 @@ for (const def of transform) {
       const next = Number(input.value)
       if (input.value == '' || next == value) delete changed[def.name]![key]
       else changed[def.name]![key] = next
-      rewrite()
+      onChange()
     })
     label.append(key, input)
     row.append(label)
   }
-  fxRows.append(row)
+  return row
+}
+
+for (const def of transform) {
+  fxRows.append(juiceRow(def, rewrite))
   holdSelect.add(new Option(def.name, def.name, false, def.name == DEFAULT_HOLD))
 }
 
@@ -459,6 +464,81 @@ document.querySelector('#i2-tabs')!.addEventListener('click', (event) => {
 const postcode = document.querySelector<HTMLInputElement>('#i2-postcode')!
 postcode.addEventListener('input', () => postcode.checkValidity())
 
+// Appearance, screen and time, built as the Feedback section is: a row per juice whose inputs rewrite its
+// button's juice-click. The appearance juices play on the box, draw on the tick and reveal on the card; the
+// screen juices act on the whole page, which is the screen; the time juices hold or slow what keeps moving.
+const LOOK_TARGETS: Record<string, string> = { draw: 'target:#ast-tick', reveal: 'target:#ast-card' }
+const LOOK_BOX = 'target:#ast-box'
+const LOOK_DEFAULT_HOLD = 'glow'
+const LOOK_TRACK_PX = 260
+
+use(...appearance, ...screen, ...timing)
+const looks = [...appearance, ...screen, ...timing]
+const lookSection = document.querySelector<HTMLElement>('#appearance-screen-time')!
+const lookRows = document.querySelector('#ast-rows')!
+const lookReadout = document.querySelector('#ast-readout')!
+const lookIntensity = document.querySelector<HTMLInputElement>('#ast-intensity')!
+const lookFrom = document.querySelector<HTMLSelectElement>('#ast-from')!
+const lookHoldSelect = document.querySelector<HTMLSelectElement>('#ast-hold-juice')!
+const lookHoldPad = document.querySelector('#ast-hold-pad')!
+
+// The arguments a juice takes here besides its changed values: where it plays, and the side reveal opens from.
+function lookExtra(name: string): string[] {
+  if (name == 'reveal') return [`from:${lookFrom.value}`, LOOK_TARGETS.reveal!]
+  if (LOOK_TARGETS[name]) return [LOOK_TARGETS[name]!]
+  return appearance.some((def) => def.name == name) ? [LOOK_BOX] : []
+}
+
+// Writes each play button's juice-click, the pointer zoom's, the hold pad's juice-hover and the section's
+// juice-intensity. The readout shows the changed values as attributes to copy.
+function rewriteLook(): void {
+  for (const def of looks) document.querySelector(`#play-${def.name}`)!.setAttribute('juice-click', callOf(def.name, ...lookExtra(def.name)))
+  document.querySelector('#ast-zoom-pointer')!.setAttribute('juice-click', callOf('zoom', 'at:pointer'))
+  lookHoldPad.setAttribute('juice-hover', callOf(lookHoldSelect.value, ...lookExtra(lookHoldSelect.value)))
+  lookSection.setAttribute('juice-intensity', lookIntensity.value)
+  const lines = looks.filter((def) => Object.keys(changed[def.name] ?? {}).length).map((def) => `juice-click="${callOf(def.name)}"`)
+  if (lookIntensity.value != '1') lines.push(`juice-intensity="${lookIntensity.value}"`)
+  lookReadout.textContent = lines.join('\n') || 'Nothing changed from the defaults.'
+}
+
+for (const def of looks) lookRows.append(juiceRow(def, rewriteLook))
+for (const def of appearance) lookHoldSelect.add(new Option(def.name, def.name, false, def.name == LOOK_DEFAULT_HOLD))
+lookIntensity.addEventListener('input', () => {
+  document.querySelector('#ast-intensity-value')!.textContent = lookIntensity.value
+  rewriteLook()
+})
+lookFrom.addEventListener('change', rewriteLook)
+lookHoldSelect.addEventListener('change', rewriteLook)
+document
+  .querySelector<HTMLInputElement>('#ast-filtered')!
+  .addEventListener('change', (event) => document.querySelector('#ast-box')!.classList.toggle('filtered', (event.target as HTMLInputElement).checked))
+
+// Removing the tick keeps it removed until it is drawn again, so drawing it stops the removal.
+const removeTick = blend([{ type: 'draw', mode: 'to', target: '#ast-tick' }])
+document.querySelector('#ast-remove')!.addEventListener('click', (event) => removeTick.play(event.currentTarget as Element))
+document.querySelector('#play-draw')!.addEventListener('click', () => removeTick.stop())
+
+// While the switch is on, the box crosses the track and back on its own spring and the square wiggles, so freeze
+// and timeScale have something to hold. Under reduced motion each crossing lands at once and the wiggle, which
+// is skipped then, does not play.
+const lookMover = document.querySelector<HTMLElement>('#ast-mover')!
+const lookWiggler = document.querySelector<HTMLElement>('#ast-wiggler')!
+const lookMoving = document.querySelector<HTMLInputElement>('#ast-moving')!
+const lookWiggle = blend([{ type: 'wiggle', decay: false, repeat: Infinity }])
+let lookOut = false
+function keepMoving(): void {
+  if (!lookMoving.checked) return void move(lookMover).to({ x: 0 })
+  lookOut = !lookOut
+  const leg = move(lookMover).to({ x: lookOut ? LOOK_TRACK_PX : 0 })
+  if (!matchMedia(REDUCED_MOTION_QUERY).matches) void leg.settled.then(keepMoving)
+}
+lookMoving.addEventListener('change', () => {
+  if (lookMoving.checked) lookWiggle.play(lookWiggler)
+  else lookWiggle.stop(lookWiggler)
+  keepMoving()
+})
+
 rewrite()
+rewriteLook()
 document.documentElement.classList.add('js')
 bind(document)

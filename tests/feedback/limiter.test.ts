@@ -21,3 +21,9 @@ it('follows the configured limit, and lets every flash through at 0', () => {
   lib.config({ flashLimit: 0 })
   expect(Array.from({ length: 20 }, (_, i) => lib.flash(20 + i))).toEqual(Array(20).fill(true))
 })
+
+it('counts a flash booked ahead against any flash within a second either side of it', () => {
+  expect([lib.flash(0, 800), lib.flash(0), lib.flash(0), lib.flash(100), lib.flash(900)]).toEqual([true, true, true, false, false])
+  expect(lib.flash(1000)).toBe(true)
+  expect([lib.flash(1000, 900), lib.flash(1000, 950), lib.flash(1000, 960)]).toEqual([true, true, false])
+})

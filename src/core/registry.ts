@@ -89,7 +89,8 @@ export interface PlayContext<T extends object = Element> {
   delay: number
   event?: Event
   rand(): number
-  animate(keyframes: Keyframe[], options?: KeyframeAnimationOptions): Animation
+  /** Animates the target, or `node` in its place: a node the juice made, such as a layer of the overlay. */
+  animate(keyframes: Keyframe[], options?: KeyframeAnimationOptions, node?: Element): Animation
   after(fn: () => Handle | void): Handle
   timer(ms: number): Handle
 }

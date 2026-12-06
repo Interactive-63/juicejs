@@ -44,11 +44,11 @@ export function context(base: Base, p: Params, el: object, index: number): PlayC
     index,
     delay: p.delay + index * p.stagger,
 
-    // Animates the target on the juice's timing, adding transforms and filters to the element's own. Eases
-    // on keyframes resolve like the juice's own, and keyframes that carry eases run on a linear whole. Ending
-    // at rest, it never fills forwards. A target that cannot animate gives nothing.
-    animate(keyframes, options) {
-      const target = el as Element
+    // Animates the target, or a node the juice made, on the juice's timing, adding transforms and filters to
+    // the element's own. Eases on keyframes resolve like the juice's own, and keyframes that carry eases run
+    // on a linear whole. Ending at rest, it never fills forwards. A target that cannot animate gives nothing.
+    animate(keyframes, options, node) {
+      const target = (node ?? el) as Element
       if (!target.animate) return undefined as unknown as Animation
       const rest = !Object.keys({ ...keyframes.at(-1) }).length
       const timing: KeyframeAnimationOptions = {

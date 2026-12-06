@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, and Intent's second half with four more. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, Intent's second half with four more, and the appearance, screen and time juices on a page that is itself the screen. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -140,9 +140,18 @@
       .i2-field input[data-juice-verdict='invalid'] { border-color: #c93a14; }
       .i2-hint { display: block; min-height: 1.4em; font-size: 13px; color: #c93a14; visibility: hidden; }
       [data-juice-verdict='invalid'] + .i2-hint { visibility: visible; }
+      .ast-stage { height: 160px; }
+      .ast-box { display: grid; place-items: center; font-weight: 600; color: #2b0f2a; }
+      .ast-box.filtered { filter: saturate(0.4); }
+      .ast-tick { position: absolute; left: 130px; top: 40px; width: 80px; height: 80px; fill: none; stroke: #2b0f2a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      .ast-card { position: absolute; left: 230px; top: 40px; width: 80px; height: 80px; display: grid; place-items: center; background: #c93a14; color: #fff; font-size: 13px; }
+      .ast-moving { display: flex; gap: 16px; align-items: center; }
+      .ast-moving .track { width: 300px; margin: 0; }
+      .ast-wiggler { flex: none; }
     </style>
   </head>
   <body>
+    <main data-juice-channel="screen">
     <h1>Juice JS playground</h1>
     <p><a href="/proofs/">Engine proofs</a></p>
 
@@ -363,6 +372,39 @@
         <label class="i2-field">Postcode <input id="i2-postcode" required pattern="\d{4}" inputmode="numeric" maxlength="4" juice-quiet juice-invalid="shake(6)" /><span class="i2-hint">Four digits, please.</span></label>
       </div>
     </section>
+
+    <section id="appearance-screen-time">
+      <h2>Appearance, screen and time</h2>
+      <p>Each button plays one juice from its <code>juice-click</code> attribute, which the inputs rewrite. The appearance juices play on the box, <code>draw</code> on the tick and <code>reveal</code> on the card. The whole page is the screen (<code>data-juice-channel="screen"</code> on <code>main</code>), so the screen juices shake, zoom, flash and darken all of it. The time juices hold or slow the crossing box and the wiggle while they keep moving.</p>
+      <div class="stage ast-stage" id="ast-stage">
+        <div class="box ast-box" id="ast-box">Juice</div>
+        <svg class="ast-tick" viewBox="0 0 24 24" aria-hidden="true"><polyline id="ast-tick" points="5,12.5 10,17.5 19,7" pathLength="1" /></svg>
+        <div class="ast-card" id="ast-card">Revealed</div>
+      </div>
+      <p class="controls">
+        <label>Intensity <input type="range" id="ast-intensity" min="0" max="3" step="0.05" value="1" /><output id="ast-intensity-value">1</output></label>
+        <label><input type="checkbox" id="ast-filtered" /> Own filter, saturate(0.4)</label>
+        <label>Reveal from <select id="ast-from"><option>left</option><option>right</option><option>top</option><option>bottom</option><option>center</option></select></label>
+      </p>
+      <p class="controls">
+        <label>Hold <select id="ast-hold-juice"></select></label>
+        <span class="pad" id="ast-hold-pad" tabindex="0">Hover or Tab here to hold it</span>
+      </p>
+      <div id="ast-rows"></div>
+      <p class="controls">
+        <button id="ast-remove">Remove the tick</button>
+        <button id="ast-zoom-pointer">zoom at the pointer</button>
+        <button id="ast-thud" juice-click="punch(8, target:#ast-box) screenShake(4, 180ms) freeze(40)">thud, without its sound</button>
+      </p>
+      <div class="ast-moving">
+        <label><input type="checkbox" id="ast-moving" /> Keep moving</label>
+        <div class="track"><div class="box" id="ast-mover"></div></div>
+        <div class="box ast-wiggler" id="ast-wiggler"></div>
+      </div>
+      <h2>Changed values, as attributes</h2>
+      <pre id="ast-readout"></pre>
+    </section>
+    </main>
 
     <script type="module" src="./main.ts"></script>
   </body>

@@ -1,5 +1,6 @@
 // Keyframe shapes the fired juices share: a peak in each mode, and oscillations that always end at rest.
 import type { Mode } from '../core/registry.js'
+import { noise } from './bake/noise.js'
 
 // The ease into a pulse's peak, and the ease between an oscillation's samples.
 const RISE = 'ease-out'
@@ -40,6 +41,19 @@ export function wave(
   for (let i = 0; i < count - 1; i++) frames.push({ ...frame(i, decay ? (1 - i / (count - 1)) ** 2 : 1), easing })
   frames.push({})
   return frames
+}
+
+// A jolt from rest, given as shares of the amplitude in px and of the rotation in degrees.
+export function jolt(x: number, y: number, r: number, p: { amp: number; rot: number }): Keyframe {
+  return { transform: `translate(${x * p.amp}px,${y * p.amp}px) rotate(${r * p.rot}deg)` }
+}
+
+// Seeded noise on both axes and in rotation, `duration / 1000 x freq` keyframes under a falling envelope,
+// ending at rest: a shake on both axes, and the screen's.
+export function rattle(p: { amp: number; rot: number; freq: number; duration: unknown }, rand: () => number): Keyframe[] {
+  return wave(Math.round(((p.duration as number) / 1000) * p.freq), true, (_, envelope) =>
+    jolt(noise(rand) * envelope, noise(rand) * envelope, noise(rand) * envelope, p),
+  )
 }
 
 // A sine of `cycles` cycles sampled at each quarter cycle and eased between samples.

@@ -1,7 +1,6 @@
 // Shake: rattles the target and lets it come to rest, along one axis or seeded at random on both.
 import type { FiredDef } from '../../../core/registry.js'
-import { noise } from '../../bake/noise.js'
-import { sine, wave } from '../../pulse.js'
+import { jolt, rattle, sine } from '../../pulse.js'
 
 interface ShakeParams {
   /** px. */
@@ -22,17 +21,10 @@ export const shake: FiredDef<ShakeParams> = {
   scales: ['amp', 'rot'],
   motion: 'skip',
   // On one axis a decaying sine; on both, seeded noise inside the same envelope. Either way it ends at rest.
-  play(ctx, p) {
-    // A keyframe from offsets given as shares of amp and rot.
-    const frame = (x: number, y: number, r: number) => ({
-      transform: `translate(${x * p.amp}px,${y * p.amp}px) rotate(${r * p.rot}deg)`,
-    })
-    return ctx.animate(
+  play: (ctx, p) =>
+    ctx.animate(
       p.axis == 'both'
-        ? wave(Math.round(((p.duration as number) / 1000) * p.freq), true, (_, envelope) =>
-            frame(noise(ctx.rand) * envelope, noise(ctx.rand) * envelope, noise(ctx.rand) * envelope),
-          )
-        : sine(p.cycles, true, (value) => (p.axis == 'y' ? frame(0, value, value) : frame(value, 0, value))),
-    )
-  },
+        ? rattle(p, ctx.rand)
+        : sine(p.cycles, true, (value) => (p.axis == 'y' ? jolt(0, value, value, p) : jolt(value, 0, value, p))),
+    ),
 }

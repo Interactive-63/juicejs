@@ -1,5 +1,5 @@
-// The play context: animate's timing, fill and composite rules, eases on options and keyframes, timers and
-// after, and a target that cannot animate.
+// The play context: animate's timing, fill and composite rules, eases on options and keyframes, a node
+// animated in place of the target, timers and after, and a target that cannot animate.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Handle } from '../../src/core/registry.js'
 import type { Params } from '../../src/feedback/params.js'
@@ -95,6 +95,15 @@ describe('animate', () => {
   it('gives nothing for a target that cannot animate', () => {
     expect(contextFor({}, { el: { name: 'scene object' } }).animate([{}, { opacity: 0 }])).toBeUndefined()
     expect(added).toEqual([])
+  })
+
+  it('animates a node the juice made in place of the target, on the same timing, and the run takes it in', () => {
+    const target = fakeTarget()
+    const node = fakeTarget()
+    const animation = contextFor({ delay: 10 }, { el: target }).animate([{}, { opacity: 0.5 }], undefined, node)
+    expect([target.animations.length, node.animations.length]).toEqual([0, 1])
+    expect(timingOf(animation)).toMatchObject({ duration: 300, delay: 10 })
+    expect(added).toEqual([animation])
   })
 })
 

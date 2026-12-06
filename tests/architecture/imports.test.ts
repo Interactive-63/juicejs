@@ -65,19 +65,19 @@ describe('import directions in src', () => {
     expect(offenders).toEqual([])
   })
 
-  it('a fired juice imports no other juice and nothing from the runtime, and only types from core', () => {
+  it("a fired juice imports no other juice and none of the runtime's own files, only core and the shared helpers", () => {
+    // The Feedback helpers a juice may use; the runtime's own files (blend, context, params, ease) stay out.
+    const helpers = ['feedback/pulse.ts', 'feedback/limiter.ts', 'feedback/overlay.ts', 'feedback/realtime.ts']
     const juices = files.filter((entry) => entry.file.startsWith('feedback/juices/') && !entry.file.endsWith('/index.ts'))
-    expect(juices.length).toBeGreaterThan(0)
+    expect(juices.map((entry) => entry.file)).toEqual(
+      expect.arrayContaining(['feedback/juices/appearance/draw.ts', 'feedback/juices/screen/zoom.ts', 'feedback/juices/time/freeze.ts']),
+    )
     const offenders = juices.flatMap((entry) =>
       entry.imports
-        .filter((target) => !(target.startsWith('core/') || target == 'feedback/pulse.ts' || target.startsWith('feedback/bake/')))
+        .filter((target) => !(target.startsWith('core/') || helpers.includes(target) || target.startsWith('feedback/bake/')))
         .map((target) => `${entry.file} -> ${target}`),
     )
-    const valueImportsFromCore = juices.filter((entry) =>
-      /import\s+(?!type\b)[^'"]*from\s*['"][^'"]*\/core\//.test(sources[`${SOURCE_ROOT}${entry.file}`] as string),
-    )
     expect(offenders).toEqual([])
-    expect(valueImportsFromCore.map((entry) => entry.file)).toEqual([])
   })
 
   it('an Intent juice imports no other juice, except the links the contracts name', () => {
