@@ -50,6 +50,33 @@ describe('writing', () => {
     expect(Object.fromEntries(el.declarations)).toEqual({ translate: '40px 4px', rotate: '-10deg', scale: '3 1.5' })
   })
 
+  it('writes a turn about one other axis as that axis and its angle', () => {
+    const el = fakeElement()
+    lib.move(el).set({ rotateY: -6 })
+    step()
+    expect(el.declarations.get('rotate')).toBe('0 -6 0 6deg')
+  })
+
+  it('adds the three rotations as one rotation vector, across contributions', () => {
+    const el = fakeElement()
+    lib.move(el).set({ rotate: 6, rotateX: 1 })
+    lib.contribute(el).set({ rotateY: -3, rotateX: 1 })
+    step()
+    expect(el.declarations.get('rotate')).toBe('2 -3 6 7deg')
+  })
+
+  it('goes back to a plain angle once the other two are at identity, and removes rotate at rest', () => {
+    const el = fakeElement()
+    const mover = lib.move(el).set({ rotate: 5, rotateX: 2 })
+    step()
+    mover.set({ rotateX: 0 })
+    step()
+    expect(el.declarations.get('rotate')).toBe('5deg')
+    mover.set({ rotate: 0 })
+    step()
+    expect(el.declarations.has('rotate')).toBe(false)
+  })
+
   it('removes a property whose channels are at identity and at rest', () => {
     const el = fakeElement()
     const mover = lib.move(el).set({ x: 10, rotate: 20 })
@@ -79,8 +106,8 @@ describe('writing', () => {
     expect(el.declarations.get('translate')).toBe(`${x}px 0px`)
     expect(el.declarations.get('scale')).toBe(`${scale} ${scale}`)
     step(ENOUGH_FRAMES)
-    expect(mover.value).toEqual({ x: 240, y: 0, rotate: 0, scale: 1.2, scaleX: 1, scaleY: 1 })
-    expect(mover.velocity).toEqual({ x: 0, y: 0, rotate: 0, scale: 0, scaleX: 0, scaleY: 0 })
+    expect(mover.value).toEqual({ x: 240, y: 0, rotate: 0, rotateX: 0, rotateY: 0, scale: 1.2, scaleX: 1, scaleY: 1 })
+    expect(mover.velocity).toEqual({ x: 0, y: 0, rotate: 0, rotateX: 0, rotateY: 0, scale: 0, scaleX: 0, scaleY: 0 })
     expect(lib.clock.running).toBe(false)
   })
 

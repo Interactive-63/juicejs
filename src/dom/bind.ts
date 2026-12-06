@@ -2,7 +2,7 @@
 // event type on the root; viewport "whens", events and attached juices are found by scanning the root and
 // watching it change.
 import { config } from '../core/config.js'
-import { defs, lookup, type Blend, type Overrides } from '../core/registry.js'
+import { defs, lookup, type AttachedDef, type Blend, type Overrides } from '../core/registry.js'
 import { warn } from '../core/warn.js'
 import { blend } from '../feedback/blend.js'
 import { attach } from '../motion/attach.js'
@@ -186,7 +186,9 @@ export function bind(root: Document | Element = document): () => void {
       if (key == null) continue
       if (key.startsWith('on-')) listen(key.slice(3))
       else if (lookup(key)?.kind == 'attached') {
-        if (!off) wanted.set(key, read(el, key)!)
+        // A juice that is also a "when" holds its blend in its attribute, read at each firing, so it attaches
+        // with no arguments and a new blend does not attach it again.
+        if (!off) wanted.set(key, (lookup(key) as AttachedDef).when ? '' : read(el, key)!)
       } else if ((key == 'press' || key == 'hold') && process.env.NODE_ENV !== 'production') {
         warn(`${name} needs the Intent juice "${key}", which is not registered.`)
       }
@@ -251,6 +253,24 @@ export function bind(root: Document | Element = document): () => void {
     hold(el, 'focus', 'focus', false, event)
     hold(el, 'hover', 'focus', false, event)
   })
+  // The attached juices that are also "whens" (press, hold) only emit. On the element that emitted, a hold
+  // kind holds its attribute's blend from juice:<name> until juice:release; a play kind plays it on juice:<name>.
+  // The event that caused it, carried in the detail, is the one passed on.
+  for (const def of defs.values()) {
+    if (def.kind != 'attached' || !def.when) continue
+    const { name, when } = def
+    // Runs fn on the element an event was emitted on, with the event that caused it.
+    const heard = (fn: (el: Element, cause: Event) => void) => (event: CustomEvent) => {
+      const el = event.target as Element
+      if (el.nodeType == 1) fn(el, (event.detail as { event?: Event } | null)?.event ?? event)
+    }
+    on(
+      root,
+      `juice:${name}`,
+      heard((el, cause) => (when == 'hold' ? hold(el, name, name, true, cause) : isOff(el) || play(el, name, cause))),
+    )
+    if (when == 'hold') on(root, 'juice:release', heard((el, cause) => hold(el, name, name, false, cause)))
+  }
 
   const changes = new MutationObserver((records) => {
     for (const record of records) {

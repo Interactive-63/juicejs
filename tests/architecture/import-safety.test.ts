@@ -8,11 +8,14 @@ it('runs in an environment without a page', () => {
   expect(typeof (globalThis as Record<string, unknown>).requestAnimationFrame).toBe('undefined')
 })
 
-it('imports juicejs, juicejs/motion, juicejs/feedback and juicejs/dom without throwing', async () => {
+it('imports juicejs, juicejs/motion, juicejs/feedback, juicejs/dom and juicejs/intent without throwing', async () => {
   const core = await import('../../src/index.js')
   const motion = await import('../../src/motion/index.js')
   const feedback = await import('../../src/feedback/index.js')
   const dom = await import('../../src/dom/index.js')
+  const intent = await import('../../src/intent/index.js')
+  expect(intent.drag.kind).toBe('attached')
+  expect(typeof intent.project).toBe('function')
   expect(typeof core.feel).toBe('function')
   expect(typeof core.play).toBe('function')
   expect(typeof motion.move).toBe('function')

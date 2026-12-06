@@ -18,11 +18,12 @@ interface Writer extends Set<Part> {
   leave?: () => void
 }
 
-// The first three channels add across contributions and the last three multiply. PROPERTY says which
-// property each feeds; a property is removed when its written value is the one in AT_IDENTITY.
-const CHANNELS: (keyof Channels)[] = ['x', 'y', 'rotate', 'scale', 'scaleX', 'scaleY']
-const IDENTITY = [0, 0, 0, 1, 1, 1]
-const PROPERTY = [0, 0, 1, 2, 2, 2]
+// The first ADDED channels add across contributions and the rest multiply. PROPERTY says which property
+// each feeds; a property is removed when its written value is the one in AT_IDENTITY.
+const CHANNELS: (keyof Channels)[] = ['x', 'y', 'rotate', 'rotateX', 'rotateY', 'scale', 'scaleX', 'scaleY']
+const ADDED = 5
+const IDENTITY = [0, 0, 0, 0, 0, 1, 1, 1]
+const PROPERTY = [0, 0, 1, 1, 1, 2, 2, 2]
 const PROPERTIES = ['translate', 'rotate', 'scale']
 const AT_IDENTITY = ['0px 0px', '0deg', '1 1']
 
@@ -73,13 +74,15 @@ function write(el: Element, writer: Writer): void {
   let moving = 0
   writer.forEach((part) =>
     part.springs.forEach((s, i) => {
-      if (i < 3) sum[i]! += s.value
+      if (i < ADDED) sum[i]! += s.value
       else sum[i]! *= s.value
       if (s.value != s.target || s.velocity) busy[PROPERTY[i]!] = moving = 1
     }),
   )
-  const [x, y, rotate, scale, scaleX, scaleY] = sum as [number, number, number, number, number, number]
-  ;[`${x}px ${y}px`, `${rotate}deg`, `${scale * scaleX} ${scale * scaleY}`].forEach((value, i) =>
+  const [x, y, rotate, rotateX, rotateY, scale, scaleX, scaleY] = sum as [number, number, number, number, number, number, number, number]
+  // The three rotations add as one rotation vector: exact for one axis, very close for small mixed angles.
+  const turn = rotateX || rotateY ? `${rotateX} ${rotateY} ${rotate} ${Math.hypot(rotateX, rotateY, rotate)}deg` : `${rotate}deg`
+  ;[`${x}px ${y}px`, turn, `${scale * scaleX} ${scale * scaleY}`].forEach((value, i) =>
     busy[i] || value != AT_IDENTITY[i]
       ? style.setProperty(PROPERTIES[i]!, value)
       : style.removeProperty(PROPERTIES[i]!),
@@ -98,7 +101,7 @@ function contribution(el: Element, input?: SpringInput): Part {
     CHANNELS.forEach((channel, i) => {
       const value = values[channel]
       if (value != null) {
-        fn((springs[i] ??= spring(undefined, IDENTITY[i], i > 2 ? SPRING_PRECISION_SCALE : SPRING_PRECISION)), value, i)
+        fn((springs[i] ??= spring(undefined, IDENTITY[i], i < ADDED ? SPRING_PRECISION : SPRING_PRECISION_SCALE)), value, i)
       }
     })
     join(el, writer)
@@ -154,6 +157,9 @@ function contribution(el: Element, input?: SpringInput): Part {
   writerOf(el).add(part)
   return part
 }
+
+// Whether the writer is writing to an element, so a measurement knows to lift what it wrote.
+export const written = (el: Element): boolean => writers.has(el)
 
 // Adds a fresh contribution to an element's movement, alongside any others. Attached juices each take one.
 export function contribute(el: Element, input?: SpringInput): Mover {

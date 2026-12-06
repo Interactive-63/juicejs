@@ -1,8 +1,10 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
-// per transform juice whose inputs rewrite its attribute, and the binder over the whole page.
+// per transform juice whose inputs rewrite its attribute, the little the Intent specimens need, and the binder
+// over the whole page.
 import { feel, use } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
 import { transform } from '../src/feedback/index.js'
+import { drag, edge, magnetic, near, press, tilt } from '../src/intent/index.js'
 import { move } from '../src/motion/index.js'
 
 type SpringRole = 'press' | 'snap' | 'travel' | 'open' | 'follow'
@@ -173,6 +175,61 @@ travelSwitch.addEventListener('change', travel)
 
 // The Whens section is attributes only, apart from this button, which stands in for a page announcing an event.
 document.querySelector('#when-dispatch')!.addEventListener('click', () => document.dispatchEvent(new CustomEvent('cart-added')))
+
+// How long slide to confirm shows it is done before going back, as in the feel reference.
+const SLIDE_DONE_MS = 1600
+// The Intent roles the section tunes: [role, min, max, step].
+const INTENT_ROLES: ['coast' | 'give' | 'lean', number, number, number][] = [
+  ['coast', 0, 600, 5],
+  ['give', 0.1, 2, 0.01],
+  ['lean', 0, 15, 0.5],
+]
+
+use(press, drag, edge, near, magnetic, tilt)
+
+// The toggle knows which state is "on": a click flips it and moves the knob, a drag decides it.
+const toggle = document.querySelector<HTMLElement>('#toggle')!
+const toggleKnob = document.querySelector<HTMLElement>('#toggle-knob')!
+let on = false
+// Shows the toggle's state to the page and to assistive technology.
+function showToggle(next: boolean): void {
+  on = next
+  toggle.setAttribute('aria-checked', String(on))
+  document.querySelector('#toggle-label')!.textContent = on ? 'On' : 'Off'
+}
+toggle.addEventListener('click', () => {
+  showToggle(!on)
+  toggleKnob.setAttribute('juice-at', on ? 'end' : 'start')
+})
+toggleKnob.addEventListener('juice:dragend', (event) => showToggle((event as CustomEvent<{ at: string }>).detail.at == 'end'))
+
+// Slide to confirm completes on Enter or Space (a click with no pointer), and goes back a moment after completing.
+const slideKnob = document.querySelector<HTMLElement>('#slide-knob')!
+slideKnob.addEventListener('click', (event) => event.detail || slideKnob.setAttribute('juice-at', 'end'))
+slideKnob.addEventListener('juice:snap', (event) => {
+  if ((event as CustomEvent<{ at: string }>).detail.at == 'end') setTimeout(() => slideKnob.setAttribute('juice-at', 'start'), SLIDE_DONE_MS)
+})
+
+// Writes the Intent roles as they stand, with the three specimens' attributes, ready to copy.
+const intentReadout = document.querySelector('#intent-readout')!
+function showIntent(): void {
+  const roles = INTENT_ROLES.map(([role]) => `${role}: ${feel()[role]}`)
+  const specimens = ['#slide-knob', '#toggle-knob', '#throw-card'].map((selector) => {
+    const el = document.querySelector(selector)!
+    return ['juice-drag', 'juice-snap', 'juice-at'].filter((name) => el.hasAttribute(name)).map((name) => `${name}="${el.getAttribute(name)}"`).join(' ')
+  })
+  intentReadout.textContent = [...roles, '', ...specimens].join('\n')
+}
+const intentRoles = document.querySelector('#intent-roles')!
+for (const [role, min, max, step] of INTENT_ROLES) {
+  intentRoles.append(
+    slider(role, { min, max, step }, feel()[role], (value) => {
+      feel({ [role]: value })
+      showIntent()
+    }),
+  )
+}
+showIntent()
 
 rewrite()
 document.documentElement.classList.add('js')

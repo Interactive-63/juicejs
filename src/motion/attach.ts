@@ -6,6 +6,8 @@ import { feel } from '../core/feel.js'
 import { reduced } from '../core/reduced.js'
 import { lookup, type AttachApi, type AttachedDef } from '../core/registry.js'
 import { warn } from '../core/warn.js'
+import { pointer } from './pointer.js'
+import { rect } from './rect.js'
 import { spring } from './spring.js'
 import { contribute } from './writer.js'
 
@@ -33,23 +35,30 @@ export function attach(el: Element, name: string, params?: object): () => void {
   if (def.reduced == 'off' && reduced()) return none
   // Every spring and contribution handed out, and every element and property or attribute written.
   const made: { stop(): void }[] = []
-  const written: [Element, string][] = []
+  // Each element's written names, recorded once however often they are written: some juices write every frame.
+  const written = new Map<Element, Set<string>>()
+  const note = (target: Element, key: string) => written.set(target, (written.get(target) ?? new Set()).add(key))
   // Keeps what is handed out, to stop it on detach.
   const keep = <T extends { stop(): void }>(thing: T): T => (made.push(thing), thing)
   const api: AttachApi = {
     move: (target) => keep(contribute(target)),
     spring: (input) => keep(spring(input)),
     feel: (role) => feel()[role],
+    // The shared pointer, read through; a subscription made here ends on detach.
+    pointer: Object.assign(Object.create(pointer), {
+      subscribe: (fn: () => void) => keep({ stop: pointer.subscribe(fn) }).stop,
+    }),
     clock,
+    rect,
     emit: (target, event, detail) =>
       target.dispatchEvent(new CustomEvent(`juice:${event}`, { bubbles: true, cancelable: true, detail })),
     setVar(target, key, value) {
-      written.push([target, `--juice-${key}`])
+      note(target, `--juice-${key}`)
       ;(target as HTMLElement).style?.setProperty(`--juice-${key}`, String(value))
     },
     setState(target, key, value) {
       const attribute = `data-${config().prefix}-${key}`
-      written.push([target, attribute])
+      note(target, attribute)
       if (value === false) target.removeAttribute(attribute)
       else target.setAttribute(attribute, value ?? '')
     },
@@ -62,14 +71,16 @@ export function attach(el: Element, name: string, params?: object): () => void {
     attached = false
     guard(() => off?.(), name)
     made.forEach((thing) => thing.stop())
-    for (const [target, key] of written) {
-      const style = (target as HTMLElement).style
-      if (key[0] != '-') target.removeAttribute(key)
-      else if (style) {
-        style.removeProperty(key)
-        // Reading the attribute first brings it up to date, as the writer does before removing it.
-        if (!target.getAttribute('style')) target.removeAttribute('style')
-      }
-    }
+    written.forEach((keys, target) =>
+      keys.forEach((key) => {
+        const style = (target as HTMLElement).style
+        if (key[0] != '-') target.removeAttribute(key)
+        else if (style) {
+          style.removeProperty(key)
+          // Reading the attribute first brings it up to date, as the writer does before removing it.
+          if (!target.getAttribute('style')) target.removeAttribute('style')
+        }
+      }),
+    )
   }
 }

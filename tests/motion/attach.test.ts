@@ -108,6 +108,26 @@ describe('attach', () => {
     expect([...other.declarations.keys()]).toEqual(['color'])
   })
 
+  it('ends a pointer subscription made through the API on detach, and the shared listeners with the last', () => {
+    const listening = new Set<string>()
+    ;(globalThis as Record<string, unknown>).document = {
+      addEventListener: (type: string) => listening.add(type),
+      removeEventListener: (type: string) => listening.delete(type),
+    }
+    try {
+      const calls = juice()
+      const detach = attach(element(), 'probe')
+      calls.api!.pointer.subscribe(() => {})
+      expect([...listening].sort()).toEqual(['pointerdown', 'pointermove', 'pointerout', 'scroll'])
+      expect(calls.api!.pointer.x).toBe(Infinity)
+      expect(calls.api!.pointer.type).toBe('')
+      detach()
+      expect(listening.size).toBe(0)
+    } finally {
+      delete (globalThis as Record<string, unknown>).document
+    }
+  })
+
   it('writes state attributes under the configured prefix', () => {
     const calls = juice()
     const el = element()

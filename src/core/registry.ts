@@ -107,11 +107,15 @@ export interface FiredDef<P = Record<string, unknown>, T extends object = Elemen
   play(ctx: PlayContext<T>, p: P & Required<Shared>): Handle | void
 }
 
-/** Movement on the six channels the element writer sums: px, px, degrees and three factors. */
+/** Movement on the eight channels the element writer sums: px, px, three rotations in degrees, three factors. */
 export interface Channels {
   x: number
   y: number
   rotate: number
+  /** About the horizontal axis, for a tilt. */
+  rotateX: number
+  /** About the vertical axis, for a tilt. */
+  rotateY: number
   scale: number
   scaleX: number
   scaleY: number
@@ -142,9 +146,12 @@ export interface Mover {
 
 /** The page's one pointer listener, shared by every attached juice. */
 export interface Pointer {
+  /** Client pixels; Infinity once the pointer has left the window. */
   readonly x: number
   readonly y: number
+  /** The pointerType of the last move: 'mouse', 'pen' or 'touch', or '' before the first. */
   readonly type: string
+  /** Calls fn on every move, and on every scroll, since the page then moves under the pointer. */
   subscribe(fn: () => void): () => void
 }
 
@@ -153,7 +160,10 @@ export interface AttachApi {
   move(el: Element): Mover
   spring(input?: SpringInput): Spring
   feel<K extends FeelRole>(role: K): Feel[K]
+  pointer: Pointer
   clock: typeof clock
+  /** The element's resting box: where it is with Juice JS's own movement left out. Cached. */
+  rect(el: Element): DOMRectReadOnly
   emit(el: Element, name: string, detail?: unknown): boolean
   setVar(el: Element, name: string, value: string | number): void
   setState(el: Element, name: string, value?: string | false): void

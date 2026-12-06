@@ -79,6 +79,19 @@ describe('import directions in src', () => {
     expect(valueImportsFromCore.map((entry) => entry.file)).toEqual([])
   })
 
+  it('an Intent juice imports no other juice, except magnetic and tilt using near', () => {
+    const helpers = ['intent/shared.ts', 'intent/snap.ts', 'intent/velocity.ts']
+    const juices = files.filter((entry) => entry.file.startsWith('intent/') && entry.file != 'intent/index.ts' && !helpers.includes(entry.file))
+    expect(juices.map((entry) => entry.file)).toContain('intent/drag.ts')
+    const offenders = juices.flatMap((entry) =>
+      entry.imports
+        .filter((target) => target.startsWith('intent/') && !helpers.includes(target))
+        .filter((target) => !(target == 'intent/near.ts' && ['intent/magnetic.ts', 'intent/tilt.ts'].includes(entry.file)))
+        .map((target) => `${entry.file} -> ${target}`),
+    )
+    expect(offenders).toEqual([])
+  })
+
   it('reads a known import the way the rules expect', () => {
     const writer = files.find((entry) => entry.file == 'motion/writer.ts')
     expect(writer?.imports).toContain('core/clock.ts')

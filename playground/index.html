@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, and every "when" the binder owns. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, and every "when" the binder owns. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -19,7 +19,7 @@
       .role label { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
       .role input { width: 120px; }
       output { font-variant-numeric: tabular-nums; min-width: 3.5em; display: inline-block; }
-      pre { background: #f3f3f3; padding: 8px; }
+      pre { background: #f3f3f3; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
       .stage { position: relative; height: 140px; width: 320px; max-width: 100%; margin: 8px 0; background: #f3f3f3; }
       .stage .box { position: absolute; left: 30px; top: 40px; width: 60px; height: 60px; }
       .authored { transform: rotate(10deg); }
@@ -34,6 +34,31 @@
       .chip { display: inline-block; padding: 6px 12px; background: #f2a900; }
       .spacer { height: 100vh; }
       .js [juice-inview]:not([data-juice-seen]) { opacity: 0; }
+      .specimen { margin: 14px 0; }
+      .specimen > code { display: block; margin-bottom: 6px; font-size: 13px; color: #555; }
+      .press-btn { position: relative; overflow: hidden; isolation: isolate; padding: 10px 18px; }
+      .press-btn::after { content: ''; position: absolute; z-index: -1; left: calc(var(--juice-press-x, 0.5) * 100%); top: calc(var(--juice-press-y, 0.5) * 100%); width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; background: #f2a900; transform: scale(0); transition: transform 0.3s; }
+      .press-btn[data-juice-pressed]::after { transform: scale(1); }
+      .slide { position: relative; width: 320px; height: 52px; padding: 6px; box-sizing: border-box; background: #f3f3f3; border-radius: 26px; overflow: hidden; }
+      .slide-label { position: absolute; inset: 0; display: grid; place-items: center; color: #777; pointer-events: none; }
+      .slide-knob { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: grab; }
+      .slide-knob::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: calc(var(--juice-progress, 0) * 268px + 40px); border-radius: 20px; background: #f2a900; }
+      .slide-knob::after { content: '\2192'; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: #222; color: #fff; }
+      .slide:has([data-juice-point='end']) { outline: 2px solid #2a8a3e; }
+      .toggle { position: relative; width: 74px; height: 30px; padding: 3px; box-sizing: border-box; border: 0; border-radius: 15px; background: #ccc; vertical-align: middle; }
+      .toggle:has([data-juice-point='end']) { background: #f2a900; }
+      .toggle-knob { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+      .throw { position: relative; width: 600px; max-width: 100%; height: 80px; background: #f3f3f3; }
+      .dock { position: absolute; top: 0; width: 140px; height: 80px; box-sizing: border-box; border: 1px dashed #999; }
+      .throw-card { position: absolute; left: 0; top: 0; width: 140px; height: 80px; border: 0; background: #f2a900; cursor: grab; }
+      .edge-btn { position: relative; overflow: hidden; isolation: isolate; padding: 10px 18px; border: 1px solid #222; background: #fff; }
+      .edge-btn::before { content: ''; position: absolute; z-index: -1; left: calc(var(--juice-in-x, 0.5) * 100%); top: calc(var(--juice-in-y, 0.5) * 100%); width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; background: #f2a900; transform: scale(0); transition: transform 0.35s, left 0.35s, top 0.35s; }
+      .edge-btn[data-juice-in]::before { transform: scale(1); }
+      .edge-btn[data-juice-out]::before { left: calc(var(--juice-out-x, 0.5) * 100%); top: calc(var(--juice-out-y, 0.5) * 100%); }
+      .near-tile { display: inline-grid; place-items: center; width: 120px; height: 60px; background: #f3f3f3; box-shadow: 0 0 0 calc(var(--juice-near, 0) * 12px) #f2a900; }
+      .tilt-wrap { display: inline-block; perspective: 600px; }
+      .tilt-card { display: grid; place-items: center; width: 160px; height: 100px; background: #f2a900; }
+      .intent-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 14px 0; }
     </style>
   </head>
   <body>
@@ -77,6 +102,42 @@
       <div id="fx-rows"></div>
       <h2>Changed values, as attributes</h2>
       <pre id="fx-readout"></pre>
+    </section>
+
+    <section id="intent">
+      <h2>Intent</h2>
+      <p>The feel reference's slide to confirm, toggle and throw and settle, rebuilt from attributes, with the other Intent juices. The only script here sets <code>juice-at</code> for the toggle's click, the slide's Enter and its reset, and the toggle's <code>aria-checked</code>.</p>
+      <div class="specimen">
+        <code>juice-drag="x, finish:0.6" juice-snap="start, end"</code>
+        <div class="slide" id="slide-track">
+          <span class="slide-label">Slide to confirm</span>
+          <button class="slide-knob" id="slide-knob" juice-drag="x, finish:0.6" juice-snap="start, end" aria-label="Slide to confirm. Press Enter to confirm."></button>
+        </div>
+      </div>
+      <div class="specimen">
+        <code>juice-drag="x, coast:120, spring:307 0.3" juice-snap="start, end"</code>
+        <button class="toggle" id="toggle" type="button" role="switch" aria-checked="false" aria-label="Notifications"><span class="toggle-knob" id="toggle-knob" juice-drag="x, coast:120, spring:307 0.3" juice-snap="start, end"></span></button>
+        <span id="toggle-label">Off</span>
+      </div>
+      <div class="specimen">
+        <code>juice-drag="both, coast:250, spring:456 0.3" juice-snap="6.52%, 50%, 93.48%" juice-at="50%"</code>
+        <div class="throw" id="throw-stage">
+          <span class="dock" style="left: calc((100% - 140px) * 0.0652)"></span><span class="dock" style="left: calc((100% - 140px) * 0.5)"></span><span class="dock" style="left: calc((100% - 140px) * 0.9348)"></span>
+          <button class="throw-card" id="throw-card" juice-drag="both, coast:250, spring:456 0.3" juice-snap="6.52%, 50%, 93.48%" juice-at="50%" aria-label="Card. Use the left and right arrow keys to move between slots.">Drag me, then throw me</button>
+        </div>
+      </div>
+      <div class="intent-row">
+        <button class="press-btn" id="press-plain" juice-press>juice-press</button>
+        <button class="press-btn" id="press-blend" juice-press="lift" juice-press-end="pop">juice-press="lift" juice-press-end="pop"</button>
+      </div>
+      <div class="intent-row">
+        <button class="edge-btn" id="edge-btn" juice-edge>juice-edge</button>
+        <span class="near-tile" id="near-tile" juice-near>juice-near</span>
+        <button id="magnetic-btn" juice-magnetic>juice-magnetic</button>
+        <span class="tilt-wrap"><span class="tilt-card" id="tilt-card" juice-tilt>juice-tilt</span></span>
+      </div>
+      <p class="controls" id="intent-roles"></p>
+      <pre id="intent-readout"></pre>
     </section>
 
     <section id="whens">

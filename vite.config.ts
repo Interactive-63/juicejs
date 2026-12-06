@@ -9,7 +9,7 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]motion[\\/]solve\.ts$/, 'solve'],
   [/[\\/]src[\\/]motion[\\/](spring|writer)\.ts$/, 'writer'],
   [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|bake[\\/]spring)\.ts$/, 'runtime'],
-  [/[\\/]src[\\/]motion[\\/]attach\.ts$/, 'attach'],
+  [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
 ]
 
 export default defineConfig(({ command }) =>
@@ -27,6 +27,7 @@ export default defineConfig(({ command }) =>
               motion: 'src/motion/index.ts',
               feedback: 'src/feedback/index.ts',
               dom: 'src/dom/index.ts',
+              intent: 'src/intent/index.ts',
             },
             formats: ['es'],
           },

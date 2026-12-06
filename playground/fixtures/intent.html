@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the Intent juices and the binder from src on the window, and a stage each test fills with its own markup before binding. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS Intent fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      #stage { position: relative; width: 600px; padding: 100px; }
+      .track { position: relative; width: 300px; height: 40px; background: #eee; }
+      .knob { position: absolute; left: 0; top: 0; width: 40px; height: 40px; padding: 0; border: 0; background: #f2a900; }
+      .box { width: 200px; height: 100px; padding: 0; border: 0; background: #ddd; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script type="module" src="./intent.ts"></script>
+  </body>
+</html>
