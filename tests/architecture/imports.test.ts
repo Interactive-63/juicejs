@@ -67,17 +67,39 @@ describe('import directions in src', () => {
 
   it("a fired juice imports no other juice and none of the runtime's own files, only core and the shared helpers", () => {
     // The Feedback helpers a juice may use; the runtime's own files (blend, context, params, ease) stay out.
-    const helpers = ['feedback/pulse.ts', 'feedback/limiter.ts', 'feedback/overlay.ts', 'feedback/realtime.ts']
+    const helpers = [
+      'feedback/pulse.ts',
+      'feedback/limiter.ts',
+      'feedback/overlay.ts',
+      'feedback/realtime.ts',
+      'feedback/point.ts',
+      'feedback/audio.ts',
+      'feedback/text.ts',
+    ]
+    // The one shared module inside a group the catalogue names: the particle juices' emitter.
+    const EMITTER = 'feedback/juices/particles/emit.ts'
+    const emitting = ['burst', 'confetti', 'sparks'].map((name) => `feedback/juices/particles/${name}.ts`)
     const juices = files.filter((entry) => entry.file.startsWith('feedback/juices/') && !entry.file.endsWith('/index.ts'))
     expect(juices.map((entry) => entry.file)).toEqual(
-      expect.arrayContaining(['feedback/juices/appearance/draw.ts', 'feedback/juices/screen/zoom.ts', 'feedback/juices/time/freeze.ts']),
+      expect.arrayContaining([
+        'feedback/juices/appearance/draw.ts',
+        'feedback/juices/screen/zoom.ts',
+        'feedback/juices/time/freeze.ts',
+        'feedback/juices/audio/sound.ts',
+        'feedback/juices/haptics/vibrate.ts',
+        EMITTER,
+        ...emitting,
+        'feedback/juices/text/roll.ts',
+      ]),
     )
     const offenders = juices.flatMap((entry) =>
       entry.imports
         .filter((target) => !(target.startsWith('core/') || helpers.includes(target) || target.startsWith('feedback/bake/')))
+        .filter((target) => !(target == EMITTER && emitting.includes(entry.file)))
         .map((target) => `${entry.file} -> ${target}`),
     )
     expect(offenders).toEqual([])
+    for (const file of emitting) expect(files.find((entry) => entry.file == file)?.imports).toContain(EMITTER)
   })
 
   it('an Intent juice imports no other juice, except the links the contracts name', () => {

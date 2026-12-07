@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- A bare page for the browser suite: the library with the transform juices and the audio, haptics, particle and text groups from src, on the window, with a stage, a button and a figure in a line of text. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS audio, particles and text fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; overflow: hidden; font: 16px/1.5 Georgia, serif; }
+      #stage { position: relative; width: 800px; height: 400px; }
+      .box { position: absolute; left: 200px; top: 150px; width: 100px; height: 60px; background: #f2a900; color: #2b0f2a; font: italic 700 22px/1.2 Arial, sans-serif; }
+      .clear { background: transparent; color: rgb(201, 58, 20); }
+      #press { position: absolute; left: 500px; top: 150px; width: 120px; height: 40px; }
+      .line { position: absolute; left: 40px; top: 300px; margin: 0; font-size: 28px; }
+      .base { display: inline-block; width: 1px; height: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <button id="press">Press</button>
+      <p class="line">Total <span id="figure">1,284</span> visits<span class="base" id="base"></span></p>
+    </div>
+    <script type="module" src="./audio-particles-text.ts"></script>
+  </body>
+</html>

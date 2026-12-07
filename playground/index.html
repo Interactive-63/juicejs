@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, Intent's second half with four more, and the appearance, screen and time juices on a page that is itself the screen. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, Intent's second half with four more, the appearance, screen and time juices on a page that is itself the screen, and the audio, haptics, particle and text juices with the named blends that use them written out. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -148,6 +148,9 @@
       .ast-moving { display: flex; gap: 16px; align-items: center; }
       .ast-moving .track { width: 300px; margin: 0; }
       .ast-wiggler { flex: none; }
+      .apt-line { font-size: 28px; margin: 12px 0 4px; }
+      #apt-particle-rows button { border: 0; background: #f2a900; color: #2b0f2a; }
+      #apt-figure { font-variant-numeric: tabular-nums; }
     </style>
   </head>
   <body>
@@ -403,6 +406,34 @@
       </div>
       <h2>Changed values, as attributes</h2>
       <pre id="ast-readout"></pre>
+    </section>
+
+    <section id="audio-particles-text">
+      <h2>Audio, haptics, particles and text</h2>
+      <p>Each button plays one juice from its <code>juice-click</code> attribute, which the inputs rewrite. Sound is off until the switch turns it on (<code>config({ sound: true })</code>); the sliders set the feel set's <code>volume</code> and <code>pitch</code> for every sound. <code>sound</code> plays a short tone made in memory and named <code>tone</code> with <code>sounds()</code>. The particles fly from the button pressed. The text juices act on the figure; Up and Down change its <code>juice-to</code> and play the chosen juice to it.</p>
+      <p class="controls">
+        <label><input type="checkbox" id="apt-sound" /> Sound on</label>
+        <label>Volume <input type="range" id="apt-volume" min="0" max="2" step="0.05" value="1" /><output id="apt-volume-value">1</output></label>
+        <label>Pitch <input type="range" id="apt-pitch" min="0.5" max="2" step="0.05" value="1" /><output id="apt-pitch-value">1</output></label>
+      </p>
+      <p class="controls">
+        <label>blip's note <select id="apt-note"><option>low</option><option selected>mid</option><option>high</option></select></label>
+        <label>wave <select id="apt-wave"><option>sine</option><option selected>triangle</option><option>square</option><option>sawtooth</option></select></label>
+      </p>
+      <div id="apt-sound-rows"></div>
+      <p class="controls">Particles on the page: <output id="apt-live">0</output></p>
+      <div id="apt-particle-rows"></div>
+      <p class="apt-line">Total <span id="apt-figure" juice-to="1,284">1,284</span> visits</p>
+      <p class="controls">
+        <button id="apt-down">Down</button>
+        <button id="apt-up">Up</button>
+        <label>Up and down play <select id="apt-change"><option>roll</option><option>countUp</option></select></label>
+      </p>
+      <div id="apt-text-rows"></div>
+      <h2>The named blends, written out</h2>
+      <div id="apt-blends"></div>
+      <h2>Changed values, as attributes</h2>
+      <pre id="apt-readout"></pre>
     </section>
     </main>
 

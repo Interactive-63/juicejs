@@ -1,5 +1,6 @@
 // Zoom: scales the screen up for a moment about the viewport's centre, or about the pointer.
 import type { FiredDef } from '../../../core/registry.js'
+import { pointOf } from '../../point.js'
 import { pulse } from '../../pulse.js'
 
 interface ZoomParams {
@@ -7,13 +8,6 @@ interface ZoomParams {
   amount: number
   at: 'center' | 'pointer'
   attack: number
-}
-
-// Where the pointer was when the firing came with one: a pointer or mouse event, but not a click made by a
-// key, whose detail is 0.
-export function pointOf(event?: Event): [number, number] | undefined {
-  const e = event as MouseEvent | undefined
-  if (e && 'clientX' in e && (e.type != 'click' || e.detail)) return [e.clientX, e.clientY]
 }
 
 // How far a point in the viewport lies from the centre of a box, in px: the offset that turns a scale about

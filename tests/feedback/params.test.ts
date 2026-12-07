@@ -1,5 +1,5 @@
 // Parameter resolution, contracts section 3: the order settings apply in, keys a juice does not know,
-// number pairs, the intensity product and scales, the duration scale, and a spring's duration.
+// number pairs and the ones a juice keeps raw, the intensity product and scales, the duration scale, and a spring's duration.
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { FiredDef } from '../../src/core/registry.js'
 import { shift } from '../../src/feedback/juices/transform/shift.js'
@@ -47,6 +47,11 @@ describe('number pairs', () => {
     const second = lib.params(JUICE, spec, { intensity: 1 }, rand, false)
     expect([first.x, first.duration]).toEqual([25, 250])
     expect([second.x, second.duration]).toEqual([50, 100])
+  })
+
+  it('leaves a pair the juice names in raw as written, and still rolls the others', () => {
+    const p = lib.params({ ...JUICE, raw: ['y'] }, { x: [0, 100], y: [10, 20] }, { intensity: 1 }, () => 0.5, false)
+    expect([p.x, p.y]).toEqual([50, [10, 20]])
   })
 
   it('leaves a target given as a list of objects alone', () => {

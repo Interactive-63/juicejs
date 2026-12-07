@@ -102,6 +102,8 @@ export interface FiredDef<P = Record<string, unknown>, T extends object = Elemen
   defaults: P & Shared
   args?: (keyof P | keyof Shared)[]
   scales?: (keyof P)[]
+  /** Params the runtime leaves as written, so a `[min, max]` pair reaches the juice unrolled. */
+  raw?: (keyof P)[]
   motion: 'safe' | 'reduce' | 'skip'
   flashes?: boolean
   paints?: boolean

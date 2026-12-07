@@ -51,7 +51,8 @@ export function params(
   reduced: boolean,
 ): Params {
   const p: Record<string, any> = { ...SHARED, ...def.defaults, ...options.defaults, ...spec }
-  for (const key in p) if (Array.isArray(p[key]) && typeof p[key][0] == 'number') p[key] = num(p[key] as Num, rand)
+  for (const key in p)
+    if (Array.isArray(p[key]) && typeof p[key][0] == 'number' && !def.raw?.includes(key)) p[key] = num(p[key] as Num, rand)
   const reduce = reduced && def.motion == 'reduce'
   p.intensity *= options.intensity! * feel().intensity * (reduce ? config().reducedIntensity : 1)
   for (const key of (def.scales ?? []) as string[]) if (typeof p[key] == 'number') p[key] *= p.intensity

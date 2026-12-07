@@ -12,10 +12,14 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
   [/[\\/]src[\\/]motion[\\/](become|follow|morph|open|smooth|travel)\.ts$/, 'motion-juices'],
   [/[\\/]src[\\/]intent[\\/]reorder\.ts$/, 'reorder'],
-  [/[\\/]src[\\/]feedback[\\/](juices[\\/]transform[\\/]|pulse\.ts$|bake[\\/]noise\.ts$)/, 'transform'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]transform[\\/]|pulse\.ts$|point\.ts$|bake[\\/]noise\.ts$)/, 'transform'],
   [/[\\/]src[\\/]feedback[\\/]juices[\\/]appearance[\\/]/, 'appearance'],
   [/[\\/]src[\\/]feedback[\\/](juices[\\/]screen[\\/]|overlay\.ts$)/, 'screen'],
   [/[\\/]src[\\/]feedback[\\/](juices[\\/]time[\\/]|realtime\.ts$)/, 'time'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]audio[\\/]|audio\.ts$)/, 'audio'],
+  [/[\\/]src[\\/]feedback[\\/]juices[\\/]haptics[\\/]/, 'haptics'],
+  [/[\\/]src[\\/]feedback[\\/]juices[\\/]particles[\\/]/, 'particles'],
+  [/[\\/]src[\\/]feedback[\\/](juices[\\/]text[\\/]|text\.ts$)/, 'text'],
 ]
 
 export default defineConfig(({ command }) =>

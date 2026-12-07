@@ -1,11 +1,14 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
 // per fired juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
-// second half included), the box and wiggle kept moving for the time juices, and the binder over the whole page.
-import { blend, feel, play, use, type FiredDef } from '../src/index.js'
+// second half included), the box and wiggle kept moving for the time juices, the sound switch, the live particle
+// count and the figure's up and down for the audio, particle and text juices, and the binder over the whole page.
+import { blend, config, feel, play, sounds, use, type FiredDef } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
-import { appearance, screen, timing, transform } from '../src/feedback/index.js'
+import { appearance, audio, haptics, particles, screen, text, timing, transform } from '../src/feedback/index.js'
+import { particles as liveParticles } from '../src/feedback/juices/particles/emit.js'
 import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../src/intent/index.js'
 import { become, follow, move, open, smooth, travel as travelJuice } from '../src/motion/index.js'
+import { toneUrl } from './tone.js'
 
 type SpringRole = 'press' | 'snap' | 'travel' | 'open' | 'follow'
 
@@ -538,7 +541,90 @@ lookMoving.addEventListener('change', () => {
   keepMoving()
 })
 
+// Audio, haptics, particles and text, built as the sections above are. Sound is off until the switch; the
+// tone is made in memory and named through sounds(). The text juices act on the figure, whose Up and Down set
+// its juice-to and play the chosen juice to it. The named blends that use these juices are written out in full.
+const FIGURE_STEP = 37
+const FIGURE = 'target:#apt-figure'
+const NAMED_BLENDS: [string, string][] = [
+  ['tap', 'pop(0.06) blip(high, volume:0.1)'],
+  ['success', 'pop(0.1) burst(count:10) blip(mid, slide:1.5) vibrate(10)'],
+  ['nope', "shake(6) blip(low, wave:square, volume:0.12) vibrate('10,40,10')"],
+  ['thud', 'punch(8) screenShake(4, 180ms) freeze(40) blip(low, slide:0.6) vibrate(20)'],
+  ['celebrate', 'pop(0.15) confetti blip(high, slide:1.5, duration:160)'],
+  ['pickup', 'pop sparks floatText'],
+]
+
+sounds({ tone: toneUrl() })
+use(...audio, ...haptics, ...particles, ...text)
+const sights = [...audio, ...haptics, ...particles, ...text]
+const noteSelect = document.querySelector<HTMLSelectElement>('#apt-note')!
+const waveSelect = document.querySelector<HTMLSelectElement>('#apt-wave')!
+const figure = document.querySelector<HTMLElement>('#apt-figure')!
+const sightReadout = document.querySelector('#apt-readout')!
+
+// The arguments a juice takes here besides its changed values: blip's note and wave, sound's tone, and the
+// figure for the text juices.
+function sightExtra(name: string): string[] {
+  if (name == 'blip') return [`note:${noteSelect.value}`, `wave:${waveSelect.value}`]
+  if (name == 'sound') return ['src:tone']
+  return text.some((def) => def.name == name) ? [FIGURE] : []
+}
+
+// Writes each play button's juice-click. The readout shows the changed values, and blip's note and wave when
+// they are not its own, as attributes to copy.
+function rewriteSights(): void {
+  for (const def of sights) document.querySelector(`#play-${def.name}`)!.setAttribute('juice-click', callOf(def.name, ...sightExtra(def.name)))
+  const lines = sights.filter((def) => Object.keys(changed[def.name] ?? {}).length).map((def) => `juice-click="${callOf(def.name)}"`)
+  if (noteSelect.value != 'mid' || waveSelect.value != 'triangle') lines.push(`juice-click="${callOf('blip', ...sightExtra('blip'))}"`)
+  sightReadout.textContent = lines.join('\n') || 'Nothing changed from the defaults.'
+}
+
+for (const def of [...audio, ...haptics]) document.querySelector('#apt-sound-rows')!.append(juiceRow(def, rewriteSights))
+for (const def of particles) document.querySelector('#apt-particle-rows')!.append(juiceRow(def, rewriteSights))
+for (const def of text) document.querySelector('#apt-text-rows')!.append(juiceRow(def, rewriteSights))
+noteSelect.addEventListener('change', rewriteSights)
+waveSelect.addEventListener('change', rewriteSights)
+
+document.querySelector<HTMLInputElement>('#apt-sound')!.addEventListener('change', (event) => config({ sound: (event.target as HTMLInputElement).checked }))
+for (const role of ['volume', 'pitch'] as const) {
+  const input = document.querySelector<HTMLInputElement>(`#apt-${role}`)!
+  input.addEventListener('input', () => {
+    document.querySelector(`#apt-${role}-value`)!.textContent = input.value
+    feel({ [role]: Number(input.value) })
+  })
+}
+
+// Shows how many particles are on the page whenever it changes.
+const particleCount = document.querySelector('#apt-live')!
+function countParticles(): void {
+  if (particleCount.textContent != String(liveParticles.length)) particleCount.textContent = String(liveParticles.length)
+  requestAnimationFrame(countParticles)
+}
+countParticles()
+
+// Up and Down move the figure's juice-to by a step and play roll or countUp to it, through its play button.
+const figureFormat = new Intl.NumberFormat(document.documentElement.lang)
+function change(by: number): void {
+  const next = Math.max(0, Number(figure.getAttribute('juice-to')!.replace(/\D/g, '')) + by)
+  figure.setAttribute('juice-to', figureFormat.format(next))
+  document.querySelector<HTMLElement>(`#play-${document.querySelector<HTMLSelectElement>('#apt-change')!.value}`)!.click()
+}
+document.querySelector('#apt-up')!.addEventListener('click', () => change(FIGURE_STEP))
+document.querySelector('#apt-down')!.addEventListener('click', () => change(-FIGURE_STEP))
+
+// The named blends, each a button playing its stack in full.
+for (const [name, stack] of NAMED_BLENDS) {
+  const row = document.createElement('div')
+  row.className = 'when'
+  const button = Object.assign(document.createElement('button'), { id: `apt-${name}`, textContent: name })
+  button.setAttribute('juice-click', stack)
+  row.append(button, Object.assign(document.createElement('code'), { textContent: stack }))
+  document.querySelector('#apt-blends')!.append(row)
+}
+
 rewrite()
 rewriteLook()
+rewriteSights()
 document.documentElement.classList.add('js')
 bind(document)

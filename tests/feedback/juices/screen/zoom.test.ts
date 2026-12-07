@@ -1,7 +1,6 @@
-// zoom: where the pointer was, if the firing had one; the offset from a box's centre; and the peak about the
-// viewport's centre or the pointer.
+// zoom: the offset from a box's centre, and the peak about the viewport's centre or the pointer.
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { offsetFrom, pointOf, zoom } from '../../../../src/feedback/juices/screen/zoom.js'
+import { offsetFrom, zoom } from '../../../../src/feedback/juices/screen/zoom.js'
 import { keyframesOf } from '../../../helpers/juice.js'
 
 const VIEWPORT = { innerWidth: 800, innerHeight: 600 }
@@ -14,14 +13,6 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const name of Object.keys(VIEWPORT)) delete (globalThis as Record<string, unknown>)[name]
-})
-
-it('reads the pointer from a pointer event and a mouse click, but not a key click, focus or no event', () => {
-  expect(pointOf({ type: 'pointerdown', clientX: 10, clientY: 20 } as never)).toEqual([10, 20])
-  expect(pointOf({ type: 'click', detail: 1, clientX: 10, clientY: 20 } as never)).toEqual([10, 20])
-  expect(pointOf({ type: 'click', detail: 0, clientX: 0, clientY: 0 } as never)).toBeUndefined()
-  expect(pointOf({ type: 'focusin' } as never)).toBeUndefined()
-  expect(pointOf()).toBeUndefined()
 })
 
 it("measures a point's offset from the centre of a box", () => {

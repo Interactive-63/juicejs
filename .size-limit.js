@@ -9,8 +9,9 @@ const production = (config) => ({
 // Shared code is counted once, on one line, and left out of every other. The build puts each shared piece in
 // its own file: the core (its own line), the spring solver and the writer (Motion's line), the blend runtime
 // (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), the
-// Motion juices (their own line), and the transform juices with the shapes every fired juice shares (their own
-// line). The juicejs/feedback entry itself only re-exports the groups.
+// Motion juices (their own line), the transform juices with the shapes and the pointer position every fired juice
+// shares (their own line), and sounds() and preload() with the audio juices (Audio's line, so a page with no sound
+// pays nothing for them). The juicejs/feedback entry itself only re-exports the groups.
 const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
 const CORE = chunk('core')
 const MOTION = [chunk('solve'), chunk('writer')]
@@ -20,6 +21,7 @@ const INTENT = chunk('intent')
 const REORDER = chunk('reorder')
 const RUNTIME = chunk('runtime')
 const TRANSFORM = chunk('transform')
+const AUDIO = chunk('audio')
 const without = (...external) => (config) => ({ ...production(config), external: external.flat() })
 
 export default [
@@ -30,9 +32,9 @@ export default [
     path: 'dist/index.js',
     limit: '2635 B',
     gzip: true,
-    modifyRolldownConfig: without(CORE, MOTION, ATTACH),
+    modifyRolldownConfig: without(CORE, MOTION, ATTACH, AUDIO),
   },
-  { name: 'Transform juices', path: 'dist/transform.js', limit: '1133 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  { name: 'Transform juices', path: 'dist/transform.js', limit: '1267 B', gzip: true, modifyRolldownConfig: without(CORE) },
   { name: 'Binder', path: 'dist/dom.js', limit: '3101 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime'), ATTACH) },
   { name: 'Attach API', path: 'dist/attach.js', limit: '1111 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION) },
   { name: 'Intent', path: 'dist/intent.js', limit: '7500 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, REORDER) },
@@ -41,4 +43,8 @@ export default [
   { name: 'Appearance juices', path: 'dist/appearance.js', limit: '1042 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Screen juices', path: 'dist/screen.js', limit: '953 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Time juices', path: 'dist/time.js', limit: '472 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Audio juices', path: 'dist/audio.js', limit: '1254 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Haptics juices', path: 'dist/haptics.js', limit: '206 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Particles juices', path: 'dist/particles.js', limit: '1835 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Text juices', path: 'dist/text.js', limit: '1897 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
 ]
