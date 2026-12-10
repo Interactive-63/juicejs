@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, Intent's second half with four more, the appearance, screen and time juices on a page that is itself the screen, and the audio, haptics, particle and text juices with the named blends that use them written out. -->
+<!-- The playground: a box that can be sent, brought back and thrown mid-flight, the five spring feel roles side by side, the transform juices played from attributes with their values to tune, the Intent juices with three feel reference specimens rebuilt, every "when" the binder owns, the Motion juices with five more specimens rebuilt, Intent's second half with four more, the appearance, screen and time juices on a page that is itself the screen, the audio, haptics, particle and text juices with the named blends that use them, and the ten named blends and the four flow juices on a chip. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -32,6 +32,8 @@
       .when { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; }
       .when code { min-width: 190px; }
       .chip { display: inline-block; padding: 6px 12px; background: #f2a900; }
+      .nb-chip { position: absolute; left: 40px; top: 50px; background: var(--nb-tint, #f2a900); }
+      .nb-chip.nb-lit { outline: 3px solid #2b0f2a; }
       .spacer { height: 100vh; }
       .js [juice-inview]:not([data-juice-seen]) { opacity: 0; }
       .specimen { margin: 14px 0; }
@@ -430,10 +432,24 @@
         <label>Up and down play <select id="apt-change"><option>roll</option><option>countUp</option></select></label>
       </p>
       <div id="apt-text-rows"></div>
-      <h2>The named blends, written out</h2>
+      <h2>The named blends that use these juices</h2>
       <div id="apt-blends"></div>
       <h2>Changed values, as attributes</h2>
       <pre id="apt-readout"></pre>
+    </section>
+
+    <section id="named-blends">
+      <h2>Named blends</h2>
+      <p>The ten named blends, defined in one call with <code>define(blends)</code> and played by name on the chip. Sound comes from the switch above. <code>enter</code> runs for the <code>arrive</code> role; <code>attention</code> and <code>pulse</code> loop until Stop, which also brings back a dismissed chip.</p>
+      <div class="stage"><span class="chip nb-chip" id="nb-chip">Chip</span></div>
+      <div id="nb-rows"></div>
+      <p class="controls"><button id="nb-stop">Stop</button></p>
+      <h2>Flow</h2>
+      <div class="when"><code>event(nb-said)</code><button juice-click="event(nb-said)">Say nb-said</button></div>
+      <div class="when"><code>toggleClass(nb-lit, 600ms, target:#nb-chip)</code><button juice-click="toggleClass(nb-lit, 600ms, target:#nb-chip)">Light the chip</button></div>
+      <div class="when"><code>setVar(nb-tint, '#c93a14', duration:600ms, target:#nb-chip)</code><button juice-click="setVar(nb-tint, '#c93a14', duration:600ms, target:#nb-chip)">Tint the chip</button></div>
+      <div class="when"><code>call</code>, from script, then a pop<button id="nb-call">Call</button></div>
+      <p class="controls"><output id="nb-heard">Nothing heard yet.</output></p>
     </section>
     </main>
 

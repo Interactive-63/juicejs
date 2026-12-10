@@ -1,6 +1,6 @@
 // Parameter resolution, contracts section 3: the order settings apply in, keys a juice does not know,
 // number pairs and the ones a juice keeps raw, the intensity product and scales, the duration scale, and a spring's duration.
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FiredDef } from '../../src/core/registry.js'
 import { shift } from '../../src/feedback/juices/transform/shift.js'
 import { fresh } from '../helpers/fresh.js'
@@ -101,5 +101,26 @@ describe('time', () => {
     expect(lib.params(springy, { duration: 900 }, { intensity: 1 }, Math.random, false).duration).toBe(900)
     lib.config({ durationScale: 0.5 })
     expect(lib.params(springy, {}, { intensity: 1 }, Math.random, false).duration).toBeCloseTo((settle + 60) / 2, 9)
+  })
+})
+
+describe('time roles', () => {
+  it('reads a duration or a stagger named as a time role from the feel set at each play, before the duration scale', () => {
+    const roles = { quick: 240, slide: 320, arrive: 720, stagger: 90 }
+    for (const [role, ms] of Object.entries(roles)) {
+      const p = lib.params(JUICE, { duration: role, stagger: role }, { intensity: 1 }, Math.random, false)
+      expect([p.duration, p.stagger], role).toEqual([ms, ms])
+    }
+    lib.feel({ arrive: 500 })
+    lib.config({ durationScale: 0.5 })
+    expect(lib.params(JUICE, { duration: 'arrive' }, { intensity: 1 }, Math.random, false).duration).toBe(250)
+  })
+
+  it('gives any other text the juice its own default, with a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const p = lib.params(JUICE, { duration: 'slow', stagger: 'wide' }, { intensity: 1 }, Math.random, false)
+    expect([p.duration, p.stagger]).toEqual([200, 0])
+    expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
   })
 })

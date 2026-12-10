@@ -1,9 +1,48 @@
 // open: a panel opens and closes on a spring of its real height, and turns round mid-move at the speed it had.
 // Its attribute's value is its state: "false" is closed, anything else open. On <details> the element's own open
-// attribute is the state, and the summary's click is taken over so a close can play before the content goes.
+// attribute is the state, and the summary's click is taken over so a close can play before the content goes. On
+// <dialog> its own open attribute is the state too: it grows from the element that opened it, and closes at once.
 import { config } from '../core/config.js'
-import type { AttachedDef } from '../core/registry.js'
+import { reduced } from '../core/reduced.js'
+import type { AttachApi, AttachedDef, Mover } from '../core/registry.js'
 import type { SpringInput } from '../core/spring-input.js'
+import { morph, originOf } from './morph.js'
+import { measure } from './rect.js'
+import { flush } from './writer.js'
+
+// The gestures that can open a dialog: a press, or Enter or Space on a focused control.
+const OPENING = ['pointerdown', 'keydown']
+const OPENING_KEYS = ['Enter', ' ']
+
+// The element last pressed or key-activated, and how many dialogs are listening for it.
+let opener: Element | undefined
+let dialogs = 0
+
+// Keeps the element a gesture began on, as the one a dialog opening next grows from.
+function note(event: Event): void {
+  if (event.type[0] == 'p' || OPENING_KEYS.includes((event as KeyboardEvent).key)) opener = event.target as Element
+}
+
+// A dialog grows from its opener's box to its own each time its open attribute appears. With no opener, one that
+// has left the page, or under reduced motion, it just opens. Closing writes nothing.
+function dialog(el: HTMLDialogElement, spring: SpringInput, api: AttachApi): () => void {
+  if (!dialogs++) OPENING.forEach((type) => document.addEventListener(type, note, true))
+  let mover: Mover | undefined
+  const watcher = new MutationObserver(() => {
+    if (!el.open || !opener?.isConnected || reduced()) return
+    const [rest, from] = measure([el, opener])
+    mover ??= api.move(el)
+    const [x, y, scaleX, scaleY] = morph(rest!, from!, originOf(el))
+    mover.set({ x, y, scaleX, scaleY })
+    flush(el)
+    mover.to({ x: 0, y: 0, scaleX: 1, scaleY: 1 }, { spring })
+  })
+  watcher.observe(el, { attributeFilter: ['open'] })
+  return () => {
+    watcher.disconnect()
+    if (!--dialogs) OPENING.forEach((type) => document.removeEventListener(type, note, true))
+  }
+}
 
 export const open: AttachedDef<{ spring: SpringInput }> = {
   name: 'open',
@@ -14,6 +53,7 @@ export const open: AttachedDef<{ spring: SpringInput }> = {
   state: true,
 
   attach(el, p, api) {
+    if (el instanceof HTMLDialogElement) return dialog(el, p.spring, api)
     const panel = el as HTMLElement
     const style = panel.style
     const details = el instanceof HTMLDetailsElement ? el : undefined

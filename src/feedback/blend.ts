@@ -11,6 +11,7 @@ import {
   type FiredDef,
   type Handle,
   type JuiceSpec,
+  type Num,
   type Overrides,
   type Run,
 } from '../core/registry.js'
@@ -217,7 +218,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
           if (juice.type == 'pause') {
             await Promise.all(step)
             step = []
-            const pause = num(juice.duration ?? 0, rand) * config().durationScale
+            const pause = num((juice.duration as Num) ?? 0, rand) * config().durationScale
             if (pause && !state) await wait(add(timer(pause)))
           } else step.push(play(juice, index))
         }
@@ -261,9 +262,15 @@ export function blend(spec: BlendSpec | string, options?: BlendOptions): Blend {
 }
 
 // Defines a named blend; a name always gives this one blend, so playing it again interrupts it. A spec given
-// as a string is a defined name, whose spec is copied, or the attribute syntax. A name that is not a string,
-// or a spec that is neither, throws.
-export function define(name: string, spec: BlendSpec | string, options: BlendOptions = {}): void {
+// as a string is a defined name, whose spec is copied, or the attribute syntax. A plain object maps names to
+// specs and defines each with no options. A name that is not a string, or a spec that is neither, throws.
+export function define(blends: Record<string, BlendSpec | string>): void
+export function define(name: string, spec: BlendSpec | string, options?: BlendOptions): void
+export function define(name: string | Record<string, BlendSpec | string>, spec?: BlendSpec | string, options: BlendOptions = {}): void {
+  if (Object.prototype.toString.call(name) == '[object Object]') {
+    for (const key in name as object) define(key, (name as Record<string, BlendSpec>)[key]!)
+    return
+  }
   if (typeof name != 'string' || !(Array.isArray(spec) || typeof spec == 'string')) {
     throw new TypeError('[juicejs] define() needs a name and a spec.')
   }

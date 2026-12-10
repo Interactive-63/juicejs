@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- A bare page for the pass-list table: every juice registered from src, a tenth of the duration, quick springs, a screen, and a stage each check fills. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Juice JS pass-list fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      #stage { position: relative; width: 640px; min-height: 360px; padding: 40px; }
+      .box { width: 120px; height: 60px; background: #f2a900; }
+      .card { width: 160px; height: 100px; background: #e8c46a; }
+      .list { width: 240px; margin: 0; padding: 0; list-style: none; }
+      .list li { height: 36px; margin-bottom: 6px; background: #eee; }
+      .panel { width: 240px; background: #eee; }
+      .panel p { margin: 0; height: 80px; }
+      .track { position: relative; width: 300px; height: 40px; background: #eee; }
+      .knob { width: 40px; height: 40px; padding: 0; border: 0; background: #f2a900; }
+      .dot { width: 12px; height: 12px; background: #222; }
+      .screen { position: fixed; left: 0; top: 400px; width: 200px; height: 80px; background: #ddd; }
+      .perspective { perspective: 600px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div class="screen" data-juice-channel="screen"></div>
+    <script type="module" src="./pass-lists.ts"></script>
+  </body>
+</html>

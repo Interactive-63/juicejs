@@ -6,7 +6,7 @@ import { reduced } from '../core/reduced.js'
 import type { AttachApi, AttachedDef, Mover, Spring } from '../core/registry.js'
 import type { SpringInput } from '../core/spring-input.js'
 import { warn } from '../core/warn.js'
-import { boxSpeed, carried, drawn, morph, morphSpeed, nested, type Box, type Morph, type Origin } from './morph.js'
+import { boxSpeed, carried, drawn, morph, morphSpeed, nested, originOf, type Box, type Morph, type Origin } from './morph.js'
 import { measure } from './rect.js'
 import { spring, SPRING_PRECISION, SPRING_PRECISION_SCALE } from './spring.js'
 import { flush } from './writer.js'
@@ -50,12 +50,6 @@ const paged = (box: Box, sign: number): Box => ({ left: box.left + sign * scroll
 
 // Channels as the writer takes them.
 const channels = ([x, y, scaleX, scaleY]: Morph) => ({ x, y, scaleX, scaleY })
-
-// An element's transform origin, in px from its top left.
-function originOf(el: Element): Origin {
-  const [x = 0, y = 0] = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat)
-  return [x, y]
-}
 
 // Puts a list of named elements in document order, ancestors before what they hold.
 const order = (list: Named[]) => list.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))

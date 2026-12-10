@@ -1,10 +1,11 @@
 // The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
 // per fired juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
 // second half included), the box and wiggle kept moving for the time juices, the sound switch, the live particle
-// count and the figure's up and down for the audio, particle and text juices, and the binder over the whole page.
-import { blend, config, feel, play, sounds, use, type FiredDef } from '../src/index.js'
+// count and the figure's up and down for the audio, particle and text juices, the ten named blends and the flow
+// juices on a chip, and the binder over the whole page.
+import { blend, config, define, feel, play, sounds, use, type FiredDef } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
-import { appearance, audio, haptics, particles, screen, text, timing, transform } from '../src/feedback/index.js'
+import { appearance, audio, blends, flow, haptics, particles, screen, text, timing, transform } from '../src/feedback/index.js'
 import { particles as liveParticles } from '../src/feedback/juices/particles/emit.js'
 import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../src/intent/index.js'
 import { become, follow, move, open, smooth, travel as travelJuice } from '../src/motion/index.js'
@@ -543,17 +544,10 @@ lookMoving.addEventListener('change', () => {
 
 // Audio, haptics, particles and text, built as the sections above are. Sound is off until the switch; the
 // tone is made in memory and named through sounds(). The text juices act on the figure, whose Up and Down set
-// its juice-to and play the chosen juice to it. The named blends that use these juices are written out in full.
+// its juice-to and play the chosen juice to it. The named blends that use these juices are played by name.
 const FIGURE_STEP = 37
 const FIGURE = 'target:#apt-figure'
-const NAMED_BLENDS: [string, string][] = [
-  ['tap', 'pop(0.06) blip(high, volume:0.1)'],
-  ['success', 'pop(0.1) burst(count:10) blip(mid, slide:1.5) vibrate(10)'],
-  ['nope', "shake(6) blip(low, wave:square, volume:0.12) vibrate('10,40,10')"],
-  ['thud', 'punch(8) screenShake(4, 180ms) freeze(40) blip(low, slide:0.6) vibrate(20)'],
-  ['celebrate', 'pop(0.15) confetti blip(high, slide:1.5, duration:160)'],
-  ['pickup', 'pop sparks floatText'],
-]
+const NAMED_BLENDS = ['tap', 'success', 'nope', 'thud', 'celebrate', 'pickup']
 
 sounds({ tone: toneUrl() })
 use(...audio, ...haptics, ...particles, ...text)
@@ -613,15 +607,35 @@ function change(by: number): void {
 document.querySelector('#apt-up')!.addEventListener('click', () => change(FIGURE_STEP))
 document.querySelector('#apt-down')!.addEventListener('click', () => change(-FIGURE_STEP))
 
-// The named blends, each a button playing its stack in full.
-for (const [name, stack] of NAMED_BLENDS) {
+// The named blends that use these juices, each a button playing it by name.
+for (const name of NAMED_BLENDS) {
   const row = document.createElement('div')
   row.className = 'when'
   const button = Object.assign(document.createElement('button'), { id: `apt-${name}`, textContent: name })
-  button.setAttribute('juice-click', stack)
-  row.append(button, Object.assign(document.createElement('code'), { textContent: stack }))
+  button.setAttribute('juice-click', name)
+  row.append(button, Object.assign(document.createElement('code'), { textContent: `juice-click="${name}"` }))
   document.querySelector('#apt-blends')!.append(row)
 }
+
+// Named blends and flow: every named blend played on the chip, and a row for each flow juice. Stop ends the
+// looping ones and brings back a dismissed chip.
+use(...flow)
+define(blends)
+const chip = document.querySelector<HTMLElement>('#nb-chip')!
+const heard = document.querySelector('#nb-heard')!
+for (const name of Object.keys(blends)) {
+  const row = document.createElement('div')
+  row.className = 'when'
+  const button = Object.assign(document.createElement('button'), { id: `nb-${name}`, textContent: name })
+  button.addEventListener('click', () => play(name, chip))
+  row.append(button, Object.assign(document.createElement('code'), { textContent: `juice-click="${name}"` }))
+  document.querySelector('#nb-rows')!.append(row)
+}
+document.querySelector('#nb-stop')!.addEventListener('click', () => Object.keys(blends).forEach((name) => blend(name).stop(chip)))
+addEventListener('nb-said', () => (heard.textContent = `Heard nb-said at ${Math.round(document.timeline.currentTime as number)} ms`))
+document.querySelector('#nb-call')!.addEventListener('click', () =>
+  play([{ type: 'call', fn: () => (heard.textContent = 'Called, then the pop') }, { type: 'pause' }, { type: 'pop' }], chip),
+)
 
 rewrite()
 rewriteLook()

@@ -11,7 +11,8 @@ const production = (config) => ({
 // (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), the
 // Motion juices (their own line), the transform juices with the shapes and the pointer position every fired juice
 // shares (their own line), and sounds() and preload() with the audio juices (Audio's line, so a page with no sound
-// pays nothing for them). The juicejs/feedback entry itself only re-exports the groups.
+// pays nothing for them). The juicejs/feedback entry itself only re-exports the groups. The flow juices and the named
+// blends have a file each, and Juice Box (dist/box.js) is counted without the core.
 const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
 const CORE = chunk('core')
 const MOTION = [chunk('solve'), chunk('writer')]
@@ -30,7 +31,7 @@ export default [
   {
     name: 'Feedback runtime',
     path: 'dist/index.js',
-    limit: '2635 B',
+    limit: '2853 B',
     gzip: true,
     modifyRolldownConfig: without(CORE, MOTION, ATTACH, AUDIO),
   },
@@ -38,7 +39,7 @@ export default [
   { name: 'Binder', path: 'dist/dom.js', limit: '3101 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, chunk('runtime'), ATTACH) },
   { name: 'Attach API', path: 'dist/attach.js', limit: '1111 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION) },
   { name: 'Intent', path: 'dist/intent.js', limit: '7500 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, REORDER) },
-  { name: 'Motion juices', path: 'dist/motion-juices.js', limit: '4475 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
+  { name: 'Motion juices', path: 'dist/motion-juices.js', limit: '4853 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH) },
   { name: 'Reorder', path: 'dist/reorder.js', limit: '2426 B', gzip: true, modifyRolldownConfig: without(CORE, MOTION, ATTACH, MOTION_JUICES, INTENT) },
   { name: 'Appearance juices', path: 'dist/appearance.js', limit: '1042 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Screen juices', path: 'dist/screen.js', limit: '953 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
@@ -47,4 +48,7 @@ export default [
   { name: 'Haptics juices', path: 'dist/haptics.js', limit: '206 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Particles juices', path: 'dist/particles.js', limit: '1835 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Text juices', path: 'dist/text.js', limit: '1897 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Flow juices', path: 'dist/flow.js', limit: '768 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Named blends', path: 'dist/blends.js', limit: '436 B', gzip: true, modifyRolldownConfig: without(CORE) },
+  { name: 'Juice Box', path: 'dist/box.js', limit: '773 B', gzip: true, modifyRolldownConfig: without(CORE) },
 ]

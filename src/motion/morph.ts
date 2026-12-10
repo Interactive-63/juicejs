@@ -1,6 +1,6 @@
-// The geometry behind become: the channels that draw an element's resting box over another box, the box a set
-// of channels draws it at, and the channels a named element inside a moving one writes to keep its own shape.
-// Boxes are screen boxes; an origin is the transform origin in px from the resting box's top left.
+// The geometry behind become, which open shares for a dialog: the channels that draw an element's resting box over
+// another box, the box a set of channels draws it at, and the channels a named element inside a moving one writes
+// to keep its own shape. Boxes are screen boxes; an origin is the transform origin in px from the resting box's top left.
 
 /** A box on screen, as getBoundingClientRect gives it. */
 export interface Box {
@@ -15,6 +15,12 @@ export type Morph = [x: number, y: number, scaleX: number, scaleY: number]
 
 /** A transform origin, in px from the top left of the resting box. */
 export type Origin = [x: number, y: number]
+
+// An element's transform origin, in px from its top left.
+export function originOf(el: Element): Origin {
+  const [x = 0, y = 0] = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat)
+  return [x, y]
+}
 
 // The channels that draw `rest` at `box`, scaling about the origin. A side with no length keeps its scale at 1.
 export function morph(rest: Box, box: Box, [ox, oy]: Origin): Morph {

@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Juice Box on a plain page: a button, a form with a required field, a details, a dialog and a progress bar, with no juice attributes in the markup. The Box writes them; sound is off; the switch reduces motion. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Juice Box</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --color-lassi: #ffecbe;
+        --color-orange: #ff9e2c;
+        --color-burnt: #c93a14;
+        --color-plum: #2b0f2a;
+        --color-yoghurt: #fffaec;
+        --font-display: 'Shrikhand', Georgia, serif;
+        --font-body: 'Gabarito', system-ui, sans-serif;
+      }
+      body { margin: 0 auto; padding: 24px; max-width: 640px; background: var(--color-lassi); color: var(--color-plum); font: 1.125rem/1.5 var(--font-body); }
+      h1, h2 { font-family: var(--font-display); font-weight: 400; }
+      h1 { font-size: 2.4rem; margin: 0 0 8px; }
+      h2 { font-size: 1.4rem; margin: 0 0 8px; }
+      section { background: var(--color-yoghurt); padding: 16px 20px; margin: 16px 0; }
+      button { font: inherit; padding: 8px 18px; border: 0; background: var(--color-burnt); color: var(--color-yoghurt); cursor: pointer; }
+      input { font: inherit; padding: 6px 10px; border: 2px solid var(--color-plum); background: var(--color-yoghurt); color: var(--color-plum); }
+      details { background: var(--color-lassi); padding: 8px 12px; }
+      details p { margin: 8px 0 0; }
+      dialog { border: 0; padding: 24px; background: var(--color-yoghurt); color: var(--color-plum); }
+      dialog::backdrop { background: rgba(43, 15, 42, 0.3); }
+      progress { width: 240px; accent-color: var(--color-orange); vertical-align: middle; }
+      label { display: inline-flex; gap: 8px; align-items: center; }
+    </style>
+  </head>
+  <body>
+    <h1>Juice Box</h1>
+    <p>Nothing on this page carries a juice attribute: <code>box()</code> writes them. Sound is off.</p>
+    <p><label><input type="checkbox" id="reduced" /> Reduced motion</label></p>
+    <section>
+      <h2>Button</h2>
+      <button id="plain">A plain button</button>
+    </section>
+    <section>
+      <h2>Form</h2>
+      <form id="form" onsubmit="return false">
+        <label>Name <input id="name" required /></label>
+        <button type="submit" id="send">Send</button>
+      </form>
+    </section>
+    <section>
+      <h2>Details</h2>
+      <details id="details">
+        <summary>More about it</summary>
+        <p>It opens on a spring of its real height and closes the same way.</p>
+      </details>
+    </section>
+    <section>
+      <h2>Dialog</h2>
+      <button id="open-dialog">Open the dialog</button>
+      <dialog id="dialog">
+        <p>It grew from the button that opened it.</p>
+        <form method="dialog"><button id="close-dialog">Close</button></form>
+      </dialog>
+    </section>
+    <section>
+      <h2>Progress</h2>
+      <progress id="progress" max="100" value="10"></progress>
+      <button id="advance">Advance</button>
+    </section>
+    <script type="module" src="./box.ts"></script>
+  </body>
+</html>

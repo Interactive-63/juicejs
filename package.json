@@ -32,6 +32,10 @@
     "./intent": {
       "types": "./dist/intent/index.d.ts",
       "import": "./dist/intent.js"
+    },
+    "./box": {
+      "types": "./dist/box/index.d.ts",
+      "import": "./dist/box.js"
     }
   },
   "scripts": {

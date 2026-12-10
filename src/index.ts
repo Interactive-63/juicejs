@@ -34,5 +34,6 @@ export type {
   Spring,
   Target,
   TargetResolver,
+  TimeRole,
 } from './core/registry.js'
 export type { SpringInput, SpringSpec } from './core/spring-input.js'

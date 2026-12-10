@@ -19,17 +19,20 @@ export type Target =
 
 export type Mode = 'pulse' | 'from' | 'to'
 
+/** The feel set's times, which a duration or a stagger may name: read when the juice plays. */
+export type TimeRole = 'quick' | 'slide' | 'arrive' | 'stagger'
+
 /** Settings every fired juice takes. */
 export interface Shared {
   delay?: Num
-  duration?: Num
+  duration?: Num | TimeRole
   repeat?: number
   repeatDelay?: Num
   intensity?: Num
   chance?: number
   cooldown?: number
   target?: Target
-  stagger?: Num
+  stagger?: Num | TimeRole
   ease?: string
   mode?: Mode
 }

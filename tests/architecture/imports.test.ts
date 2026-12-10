@@ -12,6 +12,7 @@ const ALLOWED: Record<string, string[]> = {
   intent: ['core', 'motion'],
   feedback: ['core', 'motion/solve.ts'],
   dom: ['core', 'feedback/blend.ts', 'motion/attach.ts'],
+  box: ['core'],
 }
 
 const sources = import.meta.glob<string>('../../src/**/*.ts', { query: '?raw', import: 'default', eager: true })
@@ -90,6 +91,10 @@ describe('import directions in src', () => {
         EMITTER,
         ...emitting,
         'feedback/juices/text/roll.ts',
+        'feedback/juices/flow/event.ts',
+        'feedback/juices/flow/toggleClass.ts',
+        'feedback/juices/flow/setVar.ts',
+        'feedback/juices/flow/call.ts',
       ]),
     )
     const offenders = juices.flatMap((entry) =>
@@ -129,6 +134,11 @@ describe('import directions in src', () => {
       .filter((entry) => juices.includes(entry.file))
       .flatMap((entry) => entry.imports.filter((target) => juices.includes(target)).map((target) => `${entry.file} -> ${target}`))
     expect(offenders).toEqual([])
+  })
+
+  it('the named blends are plain data and import nothing', () => {
+    const blends = files.find((entry) => entry.file == 'feedback/blends.ts')
+    expect(blends?.imports).toEqual([])
   })
 
   it('reads a known import the way the rules expect', () => {

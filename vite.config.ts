@@ -20,6 +20,8 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]feedback[\\/]juices[\\/]haptics[\\/]/, 'haptics'],
   [/[\\/]src[\\/]feedback[\\/]juices[\\/]particles[\\/]/, 'particles'],
   [/[\\/]src[\\/]feedback[\\/](juices[\\/]text[\\/]|text\.ts$)/, 'text'],
+  [/[\\/]src[\\/]feedback[\\/]juices[\\/]flow[\\/]/, 'flow'],
+  [/[\\/]src[\\/]feedback[\\/]blends\.ts$/, 'blends'],
 ]
 
 export default defineConfig(({ command }) =>
@@ -38,6 +40,7 @@ export default defineConfig(({ command }) =>
               feedback: 'src/feedback/index.ts',
               dom: 'src/dom/index.ts',
               intent: 'src/intent/index.ts',
+              box: 'src/box/index.ts',
             },
             formats: ['es'],
           },

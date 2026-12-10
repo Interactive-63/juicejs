@@ -23,16 +23,24 @@ export const smooth: AttachedDef<{ from: string; spring: SpringInput }> = {
     const first = read()
     const value = spring(p.spring, isNaN(first) ? (bar?.value ?? 0) : first, SMOOTH_PRECISION * (range || 1))
 
+    // The source as it reads once the bar is written. A bar's value property writes its value attribute, so when
+    // that attribute is the source the write comes back as a change and must not be taken for a new target. It is
+    // read back, since an engine may not write the number as it was given.
+    let shown = NaN
+
     // Shows the display: to CSS, to six figures, and as the bar's own value.
     const show = (n: number) => {
       api.setVar(el, 'value', +n.toPrecision(6))
-      if (bar) bar.value = n
+      if (bar) {
+        bar.value = n
+        shown = read()
+      }
     }
 
     const off = value.on(show)
     const watcher = new MutationObserver(() => {
       const next = read()
-      if (!isNaN(next)) value.to(next)
+      if (!isNaN(next) && next != shown) value.to(next)
     })
     if (!isNaN(first)) show(first)
     watcher.observe(el, { attributeFilter: [p.from] })
