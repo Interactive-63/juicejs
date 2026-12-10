@@ -8,13 +8,15 @@ it('runs in an environment without a page', () => {
   expect(typeof (globalThis as Record<string, unknown>).requestAnimationFrame).toBe('undefined')
 })
 
-it('imports juicejs, juicejs/motion, juicejs/feedback, juicejs/dom, juicejs/intent and juicejs/box without throwing', async () => {
+it('imports juicejs, juicejs/motion, juicejs/feedback, juicejs/dom, juicejs/intent, juicejs/box and juicejs/dev without throwing', async () => {
   const core = await import('../../src/index.js')
   const motion = await import('../../src/motion/index.js')
   const feedback = await import('../../src/feedback/index.js')
   const dom = await import('../../src/dom/index.js')
   const intent = await import('../../src/intent/index.js')
   const box = await import('../../src/box/index.js')
+  const dev = await import('../../src/dev/index.js')
+  expect(typeof dev.inspect).toBe('function')
   expect(typeof box.box).toBe('function')
   expect(feedback.flow.map((juice) => juice.name)).toEqual(['event', 'toggleClass', 'setVar', 'call'])
   expect(Object.keys(feedback.blends)).toHaveLength(10)

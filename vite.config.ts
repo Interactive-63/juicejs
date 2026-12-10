@@ -41,6 +41,7 @@ export default defineConfig(({ command }) =>
               dom: 'src/dom/index.ts',
               intent: 'src/intent/index.ts',
               box: 'src/box/index.ts',
+              dev: 'src/dev/index.ts',
             },
             formats: ['es'],
           },

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
-// Dependency direction is law: each layer may import only the layers beneath it, and nothing imports dev.
+// Dependency direction is law: each layer may import only the layers beneath it, and nothing imports dev but the
+// one-script build for pages still being made.
 import { describe, expect, it } from 'vitest'
 
 const SOURCE_ROOT = '../../src/'
@@ -59,9 +60,9 @@ describe('import directions in src', () => {
     })
   }
 
-  it('nothing imports dev', () => {
+  it('nothing imports dev, except the development one-script build', () => {
     const offenders = files
-      .filter((entry) => !entry.file.startsWith('dev/'))
+      .filter((entry) => !entry.file.startsWith('dev/') && entry.file != 'entries/script-dev.ts')
       .flatMap((entry) => entry.imports.filter((target) => target.startsWith('dev/')).map((target) => `${entry.file} -> ${target}`))
     expect(offenders).toEqual([])
   })

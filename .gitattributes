@@ -1,0 +1,2 @@
+# Compared byte for byte with what its generator writes, so it keeps its own line endings on every machine.
+REFERENCE.md text eol=lf

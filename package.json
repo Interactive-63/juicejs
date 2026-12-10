@@ -1,6 +1,6 @@
 {
   "name": "juicejs",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Easy ways to add movement and motion to frontend design.",
   "private": true,
   "type": "module",
@@ -10,7 +10,8 @@
     "node": ">=22"
   },
   "files": [
-    "dist"
+    "dist",
+    "REFERENCE.md"
   ],
   "exports": {
     ".": {
@@ -36,16 +37,23 @@
     "./box": {
       "types": "./dist/box/index.d.ts",
       "import": "./dist/box.js"
+    },
+    "./dev": {
+      "types": "./dist/dev/index.d.ts",
+      "import": "./dist/dev.js"
     }
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && npm run build:script && tsc -p tsconfig.build.json",
+    "build:script": "vite build -c vite.script.config.ts && vite build -c vite.script.config.ts --mode development",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
     "size": "size-limit",
-    "verify": "npm run check && npm run test && npm run build && npm run size"
+    "verify": "npm run check && npm run test && npm run build && npm run size",
+    "reference": "vitest run tests/reference --update",
+    "release:local": "node scripts/release-local.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

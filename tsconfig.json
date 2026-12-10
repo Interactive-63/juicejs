@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": []
   },
-  "include": ["src", "tests", "playground", "*.ts"]
+  "include": ["src", "tests", "playground", "reference", "*.ts"]
 }

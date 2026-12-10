@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- A page with one mistake on each element under "Wrong", for the checker to find, and the same kinds of thing written well under "Right". -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checker</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <section id="wrong">
+      <button id="slip" juice-clik="pop">A misspelt attribute</button>
+      <button id="slip-long" data-juice-prss>A misspelt attribute, the long form</button>
+      <ul id="unregistered" juice-travel>A juice that is not registered</ul>
+      <button id="group" juice-click="fade">A fired juice that is not registered</button>
+      <button id="unreadable" juice-click="pop(0.2">An unclosed bracket</button>
+      <button id="nothing" juice-click="wibble">A name that does not exist</button>
+      <button id="undefined" juice-click="celebrate">A blend that is not defined</button>
+      <button id="setting" juice-click="pop(ammount:0.3)">A misspelt setting</button>
+      <button id="blend-setting" juice-click="mine(ammount:0.3)">A misspelt setting, given to a blend</button>
+      <div id="argument" juice-drag="x, finnish:0.6">A misspelt argument</div>
+      <button id="target" juice-click="pop(target:#nowhere)">A target that is not there</button>
+      <button id="played" juice-pop>A fired juice as an attribute</button>
+      <button id="stays" juice-click="press">An attached juice, fired</button>
+    </section>
+    <section id="right">
+      <button juice-press juice-press-end="pop" juice-click="pop(0.2, target:self) | shake(4..7, 300ms)">Blends and steps</button>
+      <button juice-hover="lift" juice-hover-end="pop" juice-focus="lift" data-juice-seen data-juice-pressed>Holds, and states the library writes</button>
+      <button juice-click="mine(amount:0.2, repeat-delay:0.2s)">A setting one juice of a blend reads</button>
+      <button juice-click="pop(ease:spring(281, 0.66), target:'within:.a, .b')"><i class="b">Brackets inside brackets, and a quoted comma</i></button>
+      <button juice-on-cart-added="pop" juice-click="">An event, and a click left blank</button>
+      <div juice-drag="x, finish:0.6, coast:100" juice-snap="0 1" juice-at="0" juice-channel="screen">A drag with its companions</div>
+      <p juice-intensity="0.5" juice-off juice-threshold="0.5" juice-text="+5" juice-to="10">The other attributes</p>
+      <p juice-mine="1" juice-click="own(anything:1)">A site's own juices</p>
+    </section>
+    <script type="module" src="./inspect.ts"></script>
+  </body>
+</html>
