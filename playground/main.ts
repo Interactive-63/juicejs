@@ -1,10 +1,11 @@
-// The playground's script: the retargetable box, one row per spring feel role with sliders that tune it, one row
+// The playground's script: the retargetable box, one run lane per spring feel role (the tuning panel sets the roles), one row
 // per fired juice whose inputs rewrite its attribute, the little the Intent and Motion specimens need (Intent's
 // second half included), the box and wiggle kept moving for the time juices, the sound switch, the live particle
 // count and the figure's up and down for the audio, particle and text juices, the ten named blends and the flow
 // juices on a chip, and the binder over the whole page.
-import { blend, config, define, feel, play, sounds, use, type FiredDef } from '../src/index.js'
+import { blend, config, define, play, sounds, use, type FiredDef } from '../src/index.js'
 import { bind } from '../src/dom/index.js'
+import { tune } from '../src/dev/index.js'
 import { appearance, audio, blends, flow, haptics, particles, screen, text, timing, transform } from '../src/feedback/index.js'
 import { particles as liveParticles } from '../src/feedback/juices/particles/emit.js'
 import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../src/intent/index.js'
@@ -17,8 +18,6 @@ const ROLES: SpringRole[] = ['press', 'snap', 'travel', 'open', 'follow']
 const MOVE_DISTANCE_PX = 240
 const THROW_SPEED = 2000
 const ROLE_DISTANCE_PX = 200
-const RESPONSE_RANGE = { min: 50, max: 1500, step: 1 }
-const BOUNCE_RANGE = { min: -1, max: 0.9, step: 0.01 }
 
 const box = document.querySelector<HTMLElement>('#move-box')!
 document.querySelector('#move-go')!.addEventListener('click', () => move(box).to({ x: MOVE_DISTANCE_PX }))
@@ -27,31 +26,19 @@ document
   .querySelector('#move-throw')!
   .addEventListener('click', () => move(box).to({ x: MOVE_DISTANCE_PX }, { velocity: { x: THROW_SPEED } }))
 
+// The Tune button opens the tuning panel over the page and closes it again.
+const tuneButton = document.querySelector<HTMLButtonElement>('#tune')!
+let closeTune: (() => void) | undefined
+tuneButton.addEventListener('click', () => {
+  if (closeTune) closeTune()
+  closeTune = closeTune ? undefined : tune()
+  tuneButton.setAttribute('aria-pressed', String(!!closeTune))
+})
+
 const rows = document.querySelector('#role-rows')!
-const readout = document.querySelector('#feel-readout')!
 const runs: (() => void)[] = []
 
-// Writes the five spring roles as they stand, one "role: response bounce" line each, ready to copy.
-function showFeel(): void {
-  readout.textContent = ROLES.map((role) => `${role}: ${feel()[role].response} ${feel()[role].bounce}`).join('\n')
-}
-
-// A labelled slider with its number beside it, calling onInput with the new value.
-function slider(label: string, range: typeof RESPONSE_RANGE, value: number, onInput: (value: number) => void): HTMLElement {
-  const wrap = document.createElement('label')
-  const input = document.createElement('input')
-  const output = document.createElement('output')
-  Object.assign(input, { type: 'range', ...range, value: String(value) })
-  output.textContent = String(value)
-  input.addEventListener('input', () => {
-    output.textContent = input.value
-    onInput(Number(input.value))
-  })
-  wrap.append(label, input, output)
-  return wrap
-}
-
-// One row: a run button, a box on a track that travels on the role's spring, and the role's two sliders.
+// One row: a run button and a box on a track that travels on the role's spring.
 function addRow(role: SpringRole): void {
   const row = document.createElement('div')
   row.className = 'role'
@@ -63,18 +50,7 @@ function addRow(role: SpringRole): void {
   const roleBox = document.createElement('div')
   roleBox.className = `box role-${role}`
   track.append(roleBox)
-  const controls = document.createElement('div')
-  controls.append(
-    slider('Response', RESPONSE_RANGE, feel()[role].response, (response) => {
-      feel({ [role]: { ...feel()[role], response } })
-      showFeel()
-    }),
-    slider('Bounce', BOUNCE_RANGE, feel()[role].bounce, (bounce) => {
-      feel({ [role]: { ...feel()[role], bounce } })
-      showFeel()
-    }),
-  )
-  row.append(run, controls, track)
+  row.append(run, track)
   rows.append(row)
 
   // Each run sends the box to the other end of its track.
@@ -89,7 +65,6 @@ function addRow(role: SpringRole): void {
 
 ROLES.forEach(addRow)
 document.querySelector('#run-all')!.addEventListener('click', () => runs.forEach((run) => run()))
-showFeel()
 
 const TRAVEL_DISTANCE_PX = 200
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
@@ -187,12 +162,6 @@ document.querySelector('#when-dispatch')!.addEventListener('click', () => docume
 
 // How long slide to confirm shows it is done before going back, as in the feel reference.
 const SLIDE_DONE_MS = 1600
-// The Intent roles the section tunes: [role, min, max, step].
-const INTENT_ROLES: ['coast' | 'give' | 'lean', number, number, number][] = [
-  ['coast', 0, 600, 5],
-  ['give', 0.1, 2, 0.01],
-  ['lean', 0, 15, 0.5],
-]
 
 use(press, drag, edge, near, magnetic, tilt, travelJuice, open, become, smooth, follow, reorder, hold, intent, linger, toward, quiet, patience)
 
@@ -219,24 +188,14 @@ slideKnob.addEventListener('juice:snap', (event) => {
   if ((event as CustomEvent<{ at: string }>).detail.at == 'end') setTimeout(() => slideKnob.setAttribute('juice-at', 'start'), SLIDE_DONE_MS)
 })
 
-// Writes the Intent roles as they stand, with the three specimens' attributes, ready to copy.
+// Writes the three specimens' attributes, ready to copy.
 const intentReadout = document.querySelector('#intent-readout')!
 function showIntent(): void {
-  const roles = INTENT_ROLES.map(([role]) => `${role}: ${feel()[role]}`)
   const specimens = ['#slide-knob', '#toggle-knob', '#throw-card'].map((selector) => {
     const el = document.querySelector(selector)!
     return ['juice-drag', 'juice-snap', 'juice-at'].filter((name) => el.hasAttribute(name)).map((name) => `${name}="${el.getAttribute(name)}"`).join(' ')
   })
-  intentReadout.textContent = [...roles, '', ...specimens].join('\n')
-}
-const intentRoles = document.querySelector('#intent-roles')!
-for (const [role, min, max, step] of INTENT_ROLES) {
-  intentRoles.append(
-    slider(role, { min, max, step }, feel()[role], (value) => {
-      feel({ [role]: value })
-      showIntent()
-    }),
-  )
+  intentReadout.textContent = specimens.join('\n')
 }
 showIntent()
 
@@ -581,13 +540,6 @@ noteSelect.addEventListener('change', rewriteSights)
 waveSelect.addEventListener('change', rewriteSights)
 
 document.querySelector<HTMLInputElement>('#apt-sound')!.addEventListener('change', (event) => config({ sound: (event.target as HTMLInputElement).checked }))
-for (const role of ['volume', 'pitch'] as const) {
-  const input = document.querySelector<HTMLInputElement>(`#apt-${role}`)!
-  input.addEventListener('input', () => {
-    document.querySelector(`#apt-${role}-value`)!.textContent = input.value
-    feel({ [role]: Number(input.value) })
-  })
-}
 
 // Shows how many particles are on the page whenever it changes.
 const particleCount = document.querySelector('#apt-live')!

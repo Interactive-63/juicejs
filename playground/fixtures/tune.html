@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- A page for the tuning panel's browser tests: a pressed button, a button and an element that play named blends, with a probe juice that records each play. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Juice JS tuning panel fixture</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { margin: 0; font: 14px/1.4 system-ui, sans-serif; }
+      main > * { margin: 12px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <button id="pressed" juice-press>Pressed</button>
+      <button id="bare" juice-click="tap">Bare</button>
+      <div id="args" juice-click="enter(y:0, x:-16)">Given arguments</div>
+    </main>
+    <script type="module" src="./tune.ts"></script>
+  </body>
+</html>

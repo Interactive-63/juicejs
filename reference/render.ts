@@ -203,7 +203,7 @@ export function reference(): string {
     ...code('html', FIRST),
     'A juice that is not registered does nothing. A blend plays the juices it has and skips the rest, with a warning while developing, so register every group your blends use.',
     '',
-    'With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check: use it while making a page, and never for visitors.',
+    'With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check, and `juice.tune()` opens the tuning panel: use it while making a page, and never for visitors.',
     '',
     ...code('html', SCRIPT),
     'From script:',

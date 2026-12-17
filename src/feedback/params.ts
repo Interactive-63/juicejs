@@ -21,8 +21,8 @@ export type Params = Record<string, any> & {
   mode: Mode
 }
 
-// The shared settings' defaults. Duration and ease have none: each juice gives its own.
-const SHARED: Shared = {
+// The shared settings' defaults. Duration and ease have none: each juice gives its own. The tuning panel reads them too.
+export const SHARED: Shared = {
   delay: 0,
   repeat: 0,
   repeatDelay: 0,

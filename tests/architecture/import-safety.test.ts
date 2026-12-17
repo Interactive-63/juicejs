@@ -17,6 +17,7 @@ it('imports juicejs, juicejs/motion, juicejs/feedback, juicejs/dom, juicejs/inte
   const box = await import('../../src/box/index.js')
   const dev = await import('../../src/dev/index.js')
   expect(typeof dev.inspect).toBe('function')
+  expect(typeof dev.tune).toBe('function')
   expect(typeof box.box).toBe('function')
   expect(feedback.flow.map((juice) => juice.name)).toEqual(['event', 'toggleClass', 'setVar', 'call'])
   expect(Object.keys(feedback.blends)).toHaveLength(10)

@@ -4,7 +4,7 @@
 import { config } from '../core/config.js'
 import { defs, lookup, type AttachedDef, type Blend, type Overrides } from '../core/registry.js'
 import { warn } from '../core/warn.js'
-import { blend } from '../feedback/blend.js'
+import { attributeBlends, blend } from '../feedback/blend.js'
 import { attach } from '../motion/attach.js'
 import { parseArgs } from './parse.js'
 
@@ -16,17 +16,15 @@ const WATCHED = ['off', 'load', 'inview', 'enter', 'leave']
 const POINTERS = ['mouse', 'pen']
 const DISABLED = ':disabled,[aria-disabled="true"]'
 
-// Blends by attribute value, so a value is read once and an interrupt policy holds across firings.
-const blends = new Map<string, Blend>()
 const roots = new Map<Node, () => void>()
 
 // Does nothing: the unbind for a root that was not bound.
 const none = () => {}
 
-// The blend for an attribute value.
-function blendOf(value: string): Blend {
-  let found = blends.get(value)
-  if (!found) blends.set(value, (found = blend(value)))
+// The blend for an attribute value. Exported for the unit tests; juicejs/dom does not re-export it.
+export function blendOf(value: string): Blend {
+  let found = attributeBlends.get(value)
+  if (!found) attributeBlends.set(value, (found = blend(value)))
   return found
 }
 

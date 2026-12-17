@@ -425,5 +425,6 @@ export const FUNCTIONS: Record<string, Record<string, [call: string, does: strin
   'juicejs/dev': {
     inspect: ['inspect(root?)', 'checks every juice attribute on the page, and warns of each that will not work'],
     report: ['report(spring) or report(blend)', 'how long a spring takes, how far it goes past, and when'],
+    tune: ['tune()', 'opens the tuning panel: every feel role and named blend with sliders, a play button and the result as setup code; returns a function that closes it'],
   },
 }

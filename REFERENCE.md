@@ -32,7 +32,7 @@ Then write attributes:
 
 A juice that is not registered does nothing. A blend plays the juices it has and skips the rest, with a warning while developing, so register every group your blends use.
 
-With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check: use it while making a page, and never for visitors.
+With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check, and `juice.tune()` opens the tuning panel: use it while making a page, and never for visitors.
 
 ```html
 <script src="juice.js"></script>
@@ -944,3 +944,4 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 
 - `inspect(root?)`: checks every juice attribute on the page, and warns of each that will not work.
 - `report(spring) or report(blend)`: how long a spring takes, how far it goes past, and when.
+- `tune()`: opens the tuning panel: every feel role and named blend with sliders, a play button and the result as setup code; returns a function that closes it.
