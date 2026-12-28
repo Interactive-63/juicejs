@@ -1,6 +1,6 @@
 {
   "name": "juicejs",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Easy ways to add movement and motion to frontend design.",
   "private": true,
   "type": "module",

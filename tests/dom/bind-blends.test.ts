@@ -47,6 +47,7 @@ describe('a bound element clicked before and after define() anew', () => {
       parentElement: parent ?? null,
       attributes: Object.keys(attributes).map((name) => ({ name })),
       getAttribute: (name: string) => attributes[name] ?? null,
+      getAttributeNames: () => Object.keys(attributes),
       hasAttribute: (name: string) => name in attributes,
       closest: () => null,
       matches: () => false,

@@ -267,6 +267,33 @@ test('juice-off stops every "when" beneath it, and adding or removing it detache
   expect(await page.evaluate(() => window.juiceBinder.attached.length)).toBe(2)
 })
 
+test('a juice attribute added to an element that had none attaches, watches, listens and plays load', async ({ page }) => {
+  await open(page, `<div id="s">s</div><div id="seen" class="block"></div><div id="late">late</div>`)
+  await page.evaluate(() => {
+    document.querySelector('#s')!.setAttribute('juice-stay', '')
+    document.querySelector('#seen')!.setAttribute('data-juice-enter', 'probe(in)')
+    const late = document.querySelector('#late')!
+    late.setAttribute('juice-on-ping', 'probe(ping)')
+    late.setAttribute('juice-load', 'probe(load)')
+  })
+  await expect.poll(async () => (await notes(page)).sort()).toEqual(['late:load', 'seen:in'])
+  await page.evaluate(() => document.querySelector('#late')!.dispatchEvent(new CustomEvent('ping')))
+  expect((await notes(page)).at(-1)).toBe('late:ping')
+  expect(await page.evaluate(() => window.juiceBinder.attached.map((juice) => juice.id))).toEqual(['s'])
+})
+
+test('removing the last juice attribute detaches what was attached', async ({ page }) => {
+  await open(page, `<div id="s" juice-stay></div>`)
+  await page.evaluate(() => {
+    const stay = document.querySelector('#s')!
+    // The probe's state shares its juice's name, so it goes too: nothing of either prefix is left.
+    stay.removeAttribute('data-juice-stay')
+    stay.removeAttribute('juice-stay')
+  })
+  await settle(page)
+  expect(await page.evaluate(() => window.juiceBinder.detached)).toEqual(['s'])
+})
+
 test('juice-intensity from the nearest ancestor reaches the play', async ({ page }) => {
   await open(
     page,

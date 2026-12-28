@@ -61,6 +61,8 @@ export function bind(root: Document | Element = document): () => void {
   const read = (el: Element, name: string) => el.getAttribute(short + name) ?? el.getAttribute(long + name)
   // A selector for either form of an attribute.
   const either = (name: string) => `[${short}${name}],[${long}${name}]`
+  // Whether an attribute name is a juice's, in either form.
+  const juiced = (name: string) => name.startsWith(short) || name.startsWith(long)
   const isOff = (el: Element) => !!el.closest(either('off'))
   // Whether an element gives no click or hover: switched off, disabled or inert.
   const blocked = (el: Element) => isOff(el) || el.matches(DISABLED) || !!el.closest('[inert]')
@@ -172,7 +174,8 @@ export function bind(root: Document | Element = document): () => void {
   // watched, events are listened for, and attached juices are attached, attached again with new arguments or
   // detached. juice-off leaves nothing attached.
   function refresh(el: Element): void {
-    if (!el.isConnected) return
+    // Most of a page carries no juice and holds none, so it is left before any lookup that climbs the tree.
+    if (!el.isConnected || (!attached.has(el) && !el.getAttributeNames().some(juiced))) return
     const off = isOff(el)
     if (!loaded.has(el) && read(el, 'load') != null) {
       loaded.add(el)
