@@ -1,0 +1,170 @@
+{
+  "format": "svg-tempo-project",
+  "formatVersion": 1,
+  "project": {
+    "schemaVersion": 1,
+    "id": "proj_5xobtjub",
+    "name": "juice-js-badge",
+    "createdAt": "2026-12-29T06:21:00.058Z",
+    "updatedAt": "2026-12-29T06:21:00.058Z",
+    "svg": {
+      "source": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1000 1000\"><path id=\"droplet\" fill=\"#C93A14\" d=\"M500 0A500 500 0 0 1 500 1000H120Q0 1000 0 880V500A500 500 0 0 1 500 0Z\" data-st-id=\"e1\"/><path id=\"J\" fill=\"#FFFAEC\" d=\"M587 190C549 190 512 190 475 190C422 191 374 214 375 274C375 330 419 355 470 356C543 357 540 352 533 426C528 473 531 623 459 618C414 614 431 514 343 515C293 515 256 559 263 608C278 731 397 810 516 778C696 729 688 537 703 388C712 301 744 191 615 190C605 190 596 190 587 190Z\" data-st-id=\"e2\"/></svg>",
+      "viewBox": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 1000
+      },
+      "fileName": "badge.svg",
+      "importOptions": {
+        "clean": true,
+        "simplify": true,
+        "expandUse": true
+      }
+    },
+    "elements": {
+      "e1": {
+        "id": "e1",
+        "tag": "path",
+        "label": "droplet",
+        "parentId": null,
+        "childIds": [],
+        "origin": {
+          "x": 50,
+          "y": 50
+        },
+        "excludeFromExport": false,
+        "hiddenInEditor": false
+      },
+      "e2": {
+        "id": "e2",
+        "tag": "path",
+        "label": "J",
+        "parentId": null,
+        "childIds": [],
+        "origin": {
+          "x": 50,
+          "y": 50
+        },
+        "excludeFromExport": false,
+        "hiddenInEditor": false
+      }
+    },
+    "rootIds": [
+      "e1",
+      "e2"
+    ],
+    "tracks": [
+      {
+        "id": "tr_tnd3rute",
+        "elementId": "e2",
+        "property": "morph",
+        "keyframes": [
+          {
+            "id": "kf_yhp8euja",
+            "time": 0,
+            "value": {
+              "d": "M587 190C549 190 512 190 475 190C422 191 374 214 375 274C375 330 419 355 470 356C543 357 540 352 533 426C528 473 531 623 459 618C414 614 431 514 343 515C293 515 256 559 263 608C278 731 397 810 516 778C696 729 688 537 703 388C712 301 744 191 615 190C605 190 596 190 587 190Z",
+              "align": {
+                "shift": 0,
+                "reverse": false
+              }
+            },
+            "easing": {
+              "type": "linear"
+            }
+          },
+          {
+            "id": "kf_jyl23kh1",
+            "time": 100,
+            "value": {
+              "d": "M573 142C537 144 500 145 464 147C408 149 367 179 369 241C371 298 409 325 463 324C540 323 530 321 525 397C522 441 526 607 457 604C413 602 433 496 345 500C291 502 263 554 270 603C288 727 387 812 512 772C689 712 677 494 687 348C694 265 731 138 600 141C591 142 582 142 573 142Z",
+              "align": {
+                "shift": 0,
+                "reverse": false
+              }
+            },
+            "easing": {
+              "type": "linear"
+            }
+          },
+          {
+            "id": "kf_t4c0rmar",
+            "time": 410,
+            "value": {
+              "d": "M644 390C602 383 560 376 518 370C481 364 404 359 398 411C391 461 463 482 500 488C554 496 585 484 569 550C555 606 549 689 469 674C422 665 426 592 338 578C303 572 230 579 232 628C235 747 435 800 529 800C723 799 737 715 770 553C790 453 794 414 676 395C666 393 655 391 644 390Z",
+              "align": {
+                "shift": 0,
+                "reverse": false
+              }
+            },
+            "easing": {
+              "type": "linear"
+            }
+          },
+          {
+            "id": "kf_fpybr0sa",
+            "time": 600,
+            "value": {
+              "d": "M587 190C549 190 512 190 475 190C422 191 374 214 375 274C375 330 419 355 470 356C543 357 540 352 533 426C528 473 531 623 459 618C414 614 431 514 343 515C293 515 256 559 263 608C278 731 397 810 516 778C696 729 688 537 703 388C712 301 744 191 615 190C605 190 596 190 587 190Z",
+              "align": {
+                "shift": 0,
+                "reverse": false
+              }
+            },
+            "easing": {
+              "type": "linear"
+            }
+          }
+        ],
+        "enabled": true
+      }
+    ],
+    "behaviours": [],
+    "interactions": [],
+    "scene": {
+      "duration": 600,
+      "delay": 0,
+      "iterations": 1,
+      "direction": "normal",
+      "fillMode": "both",
+      "trigger": {
+        "type": "none"
+      },
+      "reducedMotion": "final-frame"
+    },
+    "export": {
+      "codeType": "css-js",
+      "format": "embed-snippet",
+      "media": {
+        "width": 720,
+        "fps": 30,
+        "loop": true,
+        "plays": 1
+      },
+      "runtimeDelivery": "inline",
+      "sceneName": "juice-js-badge",
+      "prefixIds": true,
+      "minify": false,
+      "responsive": true,
+      "accessibleTitle": "Juice JS"
+    },
+    "markers": [
+      {
+        "id": "mk_7i04zkz2",
+        "name": "in",
+        "time": 0
+      },
+      {
+        "id": "mk_ve6vmwy9",
+        "name": "J",
+        "time": 160
+      },
+      {
+        "id": "mk_xc25348y",
+        "name": "J flat",
+        "time": 410
+      }
+    ]
+  }
+}
