@@ -32,16 +32,13 @@ export const setVar: FiredDef<SetVarParams> = {
       el.style.setProperty(name, String(p.value))
       if (p.duration) {
         // Puts the replaced inline value back, or removes the property and an emptied style attribute.
-        const back = () => {
+        return ctx.timer(p.duration as number, () => {
           if (before) el.style.setProperty(name, before)
           else {
             el.style.removeProperty(name)
             if (!el.getAttribute('style')) el.removeAttribute('style')
           }
-        }
-        const wait = ctx.timer(p.duration as number)
-        wait.finished.then(back, back)
-        return wait
+        })
       }
     }
     return ctx.delay ? ctx.after(start) : start()

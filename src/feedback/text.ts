@@ -58,5 +58,6 @@ export function tick(ms: number, frame: (share: number) => void, end?: () => voi
     pause: () => void (paused = true),
     play: () => void (paused = false),
     playbackRate: 1,
+    solo: true,
   }
 }

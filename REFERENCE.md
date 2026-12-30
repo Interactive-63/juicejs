@@ -110,7 +110,7 @@ An attached juice is an attribute of its own (`juice-travel`) and stays on its e
 | `floatText` | fired | Floats a word up and away |
 | `countUp` | fired | Counts a number to its new value. The element must hold only text |
 | `scramble` | fired | Uncovers the text through changing letters. The element must hold only text |
-| `roll` | fired | Rolls each digit that changes. The element must hold only text |
+| `roll` | fired | Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. The element must hold only text |
 | `freeze` | fired | Holds Juice JS's own movement still for a moment. The page's CSS animations carry on |
 | `timeScale` | fired | Slows Juice JS's own movement for a while |
 | `shift` | fired | Moves the element and brings it back |
@@ -631,7 +631,7 @@ Uncovers the text through changing letters. The element must hold only text. `sc
 
 #### roll
 
-Rolls each digit that changes. The element must hold only text. `roll(to)`. Starts at `stagger` 40, `ease` spring(482, 0.18). Reduced motion: at a fraction of its strength.
+Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. The element must hold only text. `roll(to)`. Starts at `stagger` 40, `ease` spring(482, 0.18). Reduced motion: at a fraction of its strength.
 
 | Setting | Default |  |
 | --- | --- | --- |
@@ -906,7 +906,7 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 
 - `use(...juices)`: registers juices, so attributes and blends can name them.
 - `define(name, blend, options?) or define(blends)`: names a blend, or a set of them.
-- `blend(blend, options?)`: a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt` (`restart`, `stack` or `ignore`).
+- `blend(blend, options?)`: a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt`, what playing it again does to the last play: `settle` (the default) hurries it home underneath so nothing snaps, `restart` cuts it off, `stack` leaves it be, `ignore` keeps it and drops the new one.
 - `play(blend, el?, overrides?)`: plays a blend once and returns its run: `.finished`, `.stop()`, `.finish()`, `.pause()`, `.play()`, `.playbackRate`.
 - `attach(el, name, settings?)`: puts an attached juice on an element; returns a function that takes it off.
 - `feel(changes?)`: changes the feel set, and returns it.

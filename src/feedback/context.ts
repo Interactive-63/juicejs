@@ -29,11 +29,12 @@ export function wait(handle: Handle): Promise<unknown> {
   return handle.finished.then(noop, noop)
 }
 
-// A played animation with no target: a wait that obeys rate, pause and cancel, and has finished.
+// A played animation with no target: a wait that obeys rate, pause and cancel, and has finished. Another play
+// drops it, so nothing still to come lands late.
 export function timer(ms: number): Animation {
   const animation = new Animation(new KeyframeEffect(null, null, ms))
   animation.play()
-  return animation
+  return Object.assign(animation, { solo: true })
 }
 
 // The context for one target of a juice's play.
@@ -66,8 +67,21 @@ export function context(base: Base, p: Params, el: object, index: number): PlayC
       return animation
     },
 
-    // A wait the run controls.
-    timer: (ms) => base.add(timer(ms)),
+    // A wait the run controls. Cancelling it calls `end` there and then: the browser reports a cancel late, after
+    // the play that caused it has begun.
+    timer(ms, end = noop) {
+      const animation = timer(ms)
+      const once = () => {
+        end()
+        end = noop
+      }
+      animation.cancel = () => {
+        once()
+        Animation.prototype.cancel.call(animation)
+      }
+      animation.finished.then(once, once)
+      return base.add(animation)
+    },
 
     // Calls fn once the delay has passed. One handle covers the wait and whatever fn starts.
     after(fn) {

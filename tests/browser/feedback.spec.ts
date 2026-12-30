@@ -4,6 +4,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const BOX_TOLERANCE_PX = 0.05
+// The most runs of a short blend that can still be settling when it is played on every frame: each play doubles
+// the pace of those before it, so one is home within about five.
+const SETTLING_RUNS = 6
 const NINE = ['shift', 'rotate', 'scale', 'pop', 'punch', 'squash', 'shake', 'wiggle', 'lift']
 
 // Opens the fixture page once the library is on the window.
@@ -82,7 +85,7 @@ test('shift, rotate and scale held at their peaks stack on a plain box, an autho
   }
 })
 
-test('fifty plays of one blend inside a second leave one run of animations, and nothing once it ends', async ({ page }) => {
+test('fifty plays of one blend inside a second leave a handful of runs, and nothing once they end', async ({ page }) => {
   await open(page)
   const result = await page.evaluate(async () => {
     const { blend, makeBox, frames } = window.juiceFeedback
@@ -98,9 +101,34 @@ test('fifty plays of one blend inside a second leave one run of animations, and 
     await frames(1)
     return { during, after: el.getAnimations().length, style: el.getAttribute('style') }
   })
-  expect(result.during).toBe(2)
+  expect(result.during).toBeLessThanOrEqual(2 * SETTLING_RUNS)
   expect(result.after).toBe(0)
   expect(result.style).toBeNull()
+})
+
+test('a second play part way through never snaps: the box goes on from where it was, where restart jumps', async ({ page }) => {
+  await open(page)
+  const result = await page.evaluate(async () => {
+    const { blend, makeBox, boxOf, frames } = window.juiceFeedback
+    // How far the box moves in the moment a juice is played again, a few frames into its first play.
+    const jump = async (type: string, interrupt?: 'restart') => {
+      const el = makeBox()
+      const tap = blend([{ type, duration: 600, attack: 60 }], { interrupt })
+      tap.play(el)
+      await frames(6)
+      const before = boxOf(el)
+      tap.play(el)
+      const after = boxOf(el)
+      tap.stop(el)
+      el.remove()
+      return Math.max(...before.map((side, i) => Math.abs(side - after[i]!)))
+    }
+    const settled: [string, number][] = []
+    for (const type of ['shift', 'rotate', 'scale', 'pop', 'punch', 'squash', 'shake', 'wiggle', 'lift']) settled.push([type, await jump(type)])
+    return { settled, cut: await jump('pop', 'restart') }
+  })
+  for (const [type, jump] of result.settled) expect.soft(jump, type).toBeLessThanOrEqual(BOX_TOLERANCE_PX)
+  expect(result.cut).toBeGreaterThan(1)
 })
 
 test('hold then release returns to the authored box with nothing left; a release during the rise turns round', async ({ page }) => {

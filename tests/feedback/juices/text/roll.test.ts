@@ -127,6 +127,37 @@ it('writes the final value as plain text when stopped part way, and nothing more
   expect(el.textContent).toBe('1,301')
 })
 
+it('asked for another part way, waits for the digits to land and rolls on from there, the newest alone', async () => {
+  const el = fakeTextElement('10')
+  const first = fire(el, { to: '11' })
+  const second = fire(el, { to: '14' })
+  const third = fire(el, { to: '12' })
+  expect(pieces(el as never)).toEqual(['1', ['1', '0']])
+  first.played.at(-1)!.land()
+  await second.handle!.finished
+  expect([second.played.length, pieces(el as never)]).toEqual([0, ['1', ['2', '1']]])
+  third.played.at(-1)!.land()
+  await third.handle!.finished
+  expect(el.nodes).toEqual(['12'])
+})
+
+it('asked for the same text part way, changes nothing, and stopped while it waits shows its own text', async () => {
+  const el = fakeTextElement('10')
+  const first = fire(el, { to: '11' })
+  const same = fire(el, { to: '11' })
+  first.played.at(-1)!.land()
+  await same.handle!.finished
+  expect([same.played.length, el.nodes]).toEqual([0, ['11']])
+
+  const running = fire(el, { to: '12' })
+  const waiting = fire(el, { to: '15' })
+  waiting.handle!.cancel()
+  expect(el.nodes).toEqual(['15'])
+  running.played.at(-1)!.land()
+  await waiting.handle!.finished
+  expect([waiting.played.length, el.nodes, el.hasAttribute('aria-label')]).toEqual([0, ['15'], false])
+})
+
 it('reads juice-to, writes the final value at once under reduced motion, and keeps a label of its own', () => {
   const el = fakeTextElement('1,299')
   el.setAttribute('juice-to', '1,300')

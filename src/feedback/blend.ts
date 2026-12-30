@@ -16,7 +16,7 @@ import {
   type Run,
 } from '../core/registry.js'
 import { resolveTargets } from '../core/targets.js'
-import { track, turn } from '../core/time.js'
+import { hurry, track, turn } from '../core/time.js'
 import { warn } from '../core/warn.js'
 import { context, noop, rests, timer, wait } from './context.js'
 import { flash, now } from './limiter.js'
@@ -25,9 +25,12 @@ import { num, params } from './params.js'
 interface Entry {
   el?: object
   run: Run
+  /** When it started, on the document's timeline. */
+  at: number
   /** The run has ended, so no interrupt policy applies to it. */
   done?: boolean
-  release(): void
+  /** Undoes the run's hold, or, for another play on top of it, sends the whole of it home. */
+  release(another?: boolean): void
 }
 
 // Each defined name's blend, with the options it was defined with.
@@ -75,6 +78,9 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
       done()
     }
 
+    // Forgets the run's hold on its element, if it has it.
+    const letGo = () => held.get(entry.el!) == entry && held.delete(entry.el!)
+
     // Takes in a handle the run made: time controls it, and it follows the run's pause, rate, finish and
     // cancel, including ones given before it existed.
     const add = (handle: Handle): Handle => {
@@ -98,7 +104,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
         state = 2
         each([...live, ...played.keys()], (h) => h.cancel())
         played.clear()
-        if (held.get(entry.el!) == entry) held.delete(entry.el!)
+        letGo()
         end()
       },
       stop: () => run.cancel(),
@@ -126,13 +132,18 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
       },
     }
 
+    const at = now()
     const entry: Entry = {
       run,
+      at,
       // Undoes a hold. Nothing further starts; a repeating juice ends its iteration; anything reversible
-      // turns round from where it is. Each is cleared once it is back, so no fill remains.
-      release() {
+      // turns round from where it is. Each is cleared once it is back, so no fill remains. For another play the
+      // rest runs on to its end faster, so nothing snaps, and only what cannot share the element is cancelled.
+      release(another) {
         state ||= 1
-        runs.delete(entry)
+        letGo()
+        if (another) each(live, (h) => played.has(h) || (h.solo ? h.cancel() : hurry(h)))
+        else runs.delete(entry)
         each(played.keys(), (h) => {
           const loops = played.get(h)
           if (!loops && h.reverse) turn(h)
@@ -145,7 +156,6 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
     try {
       const el = (entry.el = origin ?? document.documentElement)
       const o: Overrides = { ...options, ...overrides, intensity: (options.intensity ?? 1) * (overrides.intensity ?? 1) }
-      const at = now()
       const rand = subRandom()
       const isReduced = reduced()
       const times = started.get(el) ?? []
@@ -158,7 +168,10 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
       const busy = [...runs].filter((other) => other.el == el && !other.done)
       if (busy[0]) {
         if (o.interrupt == 'ignore') return busy.pop()!.run
-        if (o.interrupt != 'stack') busy.forEach((other) => other.run.cancel())
+        // One from this same frame has shown nothing yet, so it goes, and a play fired many times over stays one run.
+        if (o.interrupt != 'stack') {
+          busy.forEach((other) => (o.interrupt == 'restart' || other.at == at ? other.run.cancel() : other.release(true)))
+        }
       }
       times[spec.length] = at
       started.set(el, times)
@@ -241,11 +254,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
     // Plays and keeps the peak until release. An element already held keeps its hold.
     hold: (el, overrides) => held.get(el)?.run ?? start(el, overrides, true),
     // Undoes the hold on an element, if there is one.
-    release(el) {
-      const entry = held.get(el)
-      held.delete(el)
-      entry?.release()
-    },
+    release: (el) => held.get(el)?.release(),
     // Cancels the runs on an element, or on every element.
     stop: (el) => runs.forEach((entry) => (el == null || entry.el == el) && entry.run.cancel()),
     // Jumps the runs on an element, or on every element, to their end.

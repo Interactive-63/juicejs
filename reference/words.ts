@@ -117,7 +117,7 @@ export const FIRED: Record<string, JuiceWords> = {
     },
   },
   scramble: { does: `Uncovers the text through changing letters. ${TEXT_ONLY}`, settings: { chars: 'the letters shown meanwhile' } },
-  roll: { does: `Rolls each digit that changes. ${TEXT_ONLY}`, settings: { to: "the new text as it should read (`'1,250'`); the element's `juice-to` if not given" } },
+  roll: { does: `Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. ${TEXT_ONLY}`, settings: { to: "the new text as it should read (`'1,250'`); the element's `juice-to` if not given" } },
 
   // Flow.
   event: { does: 'Sends an event, which `juice-on-<name>` can hear', settings: { name: "the event's name", detail: 'from script only: what it carries' } },
@@ -392,7 +392,7 @@ export const FUNCTIONS: Record<string, Record<string, [call: string, does: strin
   juicejs: {
     use: ['use(...juices)', 'registers juices, so attributes and blends can name them'],
     define: ['define(name, blend, options?) or define(blends)', 'names a blend, or a set of them'],
-    blend: ['blend(blend, options?)', 'a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt` (`restart`, `stack` or `ignore`)'],
+    blend: ['blend(blend, options?)', 'a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt`, what playing it again does to the last play: `settle` (the default) hurries it home underneath so nothing snaps, `restart` cuts it off, `stack` leaves it be, `ignore` keeps it and drops the new one'],
     play: ['play(blend, el?, overrides?)', 'plays a blend once and returns its run: `.finished`, `.stop()`, `.finish()`, `.pause()`, `.play()`, `.playbackRate`'],
     attach: ['attach(el, name, settings?)', 'puts an attached juice on an element; returns a function that takes it off'],
     feel: ['feel(changes?)', 'changes the feel set, and returns it'],

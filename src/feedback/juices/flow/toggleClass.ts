@@ -32,11 +32,7 @@ export const toggleClass: FiredDef<ToggleClassParams> = {
       if (off) return
       if (!ctx.hold && !p.duration) return void list.toggle(p.class)
       list.add(p.class)
-      if (!ctx.hold) {
-        const wait = ctx.timer(p.duration as number)
-        wait.finished.then(remove, remove)
-        return wait
-      }
+      if (!ctx.hold) return ctx.timer(p.duration as number, remove)
     }
     const handle = ctx.delay ? ctx.after(start) : start()
     if (!ctx.hold) return handle

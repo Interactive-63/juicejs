@@ -44,7 +44,8 @@ export type BlendSpec = JuiceSpec[]
 export interface BlendOptions {
   /** Multiplies every juice. */
   intensity?: number
-  interrupt?: 'restart' | 'stack' | 'ignore'
+  /** What a play does to the last one still running on the element: `settle`, the default, hurries it home underneath. */
+  interrupt?: 'settle' | 'restart' | 'stack' | 'ignore'
   /** ms for the whole blend. */
   cooldown?: number
   /** Applied under each juice's own settings. */
@@ -61,6 +62,8 @@ export interface Handle {
   play(): void
   playbackRate: number
   reverse?(): void
+  /** Set where two cannot run at once, as with text being written. Another play then cancels it under `settle`. */
+  solo?: boolean
 }
 
 /** Every handle one play of a blend produced. stop is cancel. */
@@ -95,7 +98,8 @@ export interface PlayContext<T extends object = Element> {
   /** Animates the target, or `node` in its place: a node the juice made, such as a layer of the overlay. */
   animate(keyframes: Keyframe[], options?: KeyframeAnimationOptions, node?: Element): Animation
   after(fn: () => Handle | void): Handle
-  timer(ms: number): Handle
+  /** A wait the run controls. `end` is called once when it ends, and at once when it is cancelled. */
+  timer(ms: number, end?: () => void): Handle
 }
 
 /** A juice that is fired by a "when" and ends. */

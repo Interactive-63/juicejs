@@ -12,6 +12,11 @@ const DRAG_PX = 40
 const STILL_MS = 120
 // How long an attached juice is given to come to rest after it is used.
 const REST_MS = 400
+// The most runs of one juice that can still be settling when it is fired on every frame: each firing doubles the
+// pace of those before it.
+const SETTLING_RUNS = 6
+// config.maxParticles as the library ships it.
+const MAX_PARTICLES = 400
 // The attached juices' checks each use every one of the eighteen, twice for reduced motion.
 const LONG_TEST_MS = 120000
 
@@ -68,12 +73,12 @@ test('every fired juice leaves the element as authored, and what it adds is hidd
   expect(await problems(page, errors)).toEqual([])
 })
 
-test("fifty firings of every fired juice in a second leave one run's animations, and nothing afterwards", async ({ page }) => {
+test('fifty firings of every fired juice in a second leave a handful of runs, and nothing afterwards', async ({ page }) => {
   const errors = await open(page)
   for (const row of FIRED.filter((r) => inTable(r, 6))) {
     const result = await page.evaluate((name) => window.juicePass.firedFifty(name), row.juice)
-    expect.soft(result.during.animations, `${row.juice}: animations of one run`).toBeLessThanOrEqual(result.one.animations)
-    expect.soft(result.during.particles, `${row.juice}: particles of one run`).toBeLessThanOrEqual(result.one.particles)
+    expect.soft(result.during.animations, `${row.juice}: animations still settling`).toBeLessThanOrEqual(result.one.animations * SETTLING_RUNS)
+    expect.soft(result.during.particles, `${row.juice}: particles within the cap`).toBeLessThanOrEqual(MAX_PARTICLES)
     expect.soft(result.gone, `${row.juice}: nothing once the last run ends`).toBe(true)
   }
   expect(await problems(page, errors)).toEqual([])

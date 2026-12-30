@@ -116,5 +116,6 @@ export function ready(start: Start, name?: string): Handle | undefined {
     pause: noop,
     play: noop,
     playbackRate: 1,
+    solo: true,
   }
 }

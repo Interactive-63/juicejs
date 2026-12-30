@@ -42,8 +42,7 @@ export const floatText: FiredDef<FloatTextParams> = {
       node,
     )
     const drop = () => node.remove()
-    animation.addEventListener('finish', drop)
-    animation.addEventListener('cancel', drop)
+    animation.finished.then(drop, drop)
     return animation
   },
 }

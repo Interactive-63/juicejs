@@ -29,6 +29,18 @@ it('toggles the class at a duration of 0', () => {
   expect(el.classes.has('on')).toBe(false)
 })
 
+it('played again before its duration ends, keeps the class on until the last one ends', async () => {
+  const el = fakeFlowElement()
+  const timed = lib.blend([{ type: 'toggleClass', class: 'on', duration: 100 }])
+  timed.play(el)
+  await timeline.advance(60)
+  timed.play(el)
+  await timeline.advance(60)
+  expect(el.classes.has('on')).toBe(true)
+  await timeline.advance(40)
+  expect(el.classes.has('on')).toBe(false)
+})
+
 it('adds the class for its duration, and a cancel removes it early', async () => {
   const el = fakeFlowElement()
   lib.play([{ type: 'toggleClass', class: 'on', duration: 100 }], el)

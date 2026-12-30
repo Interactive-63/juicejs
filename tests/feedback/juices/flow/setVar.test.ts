@@ -42,6 +42,18 @@ it('puts back the earlier inline value when its duration ends, and when cancelle
   expect(el.style.getPropertyValue('--accent')).toBe('blue')
 })
 
+it('played again before its duration ends, holds the value until the last one ends and then puts back the first', async () => {
+  const el = fakeFlowElement()
+  const timed = lib.blend([{ type: 'setVar', name: 'accent', value: 'red', duration: 100 }])
+  timed.play(el)
+  await timeline.advance(60)
+  timed.play(el)
+  await timeline.advance(60)
+  expect(el.style.getPropertyValue('--accent')).toBe('red')
+  await timeline.advance(40)
+  expect(el.style.getPropertyValue('--accent')).toBe('')
+})
+
 it('removes the property and an empty style attribute when there was no earlier value', async () => {
   const el = fakeFlowElement()
   el.attributes.set('style', '')

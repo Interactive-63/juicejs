@@ -1,5 +1,5 @@
 // Roll: a figure rolls digit by digit to its new value, the way the number changed, the smallest place first.
-import type { FiredDef } from '../../../core/registry.js'
+import type { FiredDef, Handle } from '../../../core/registry.js'
 import { warn } from '../../../core/warn.js'
 import { attr, label, numberIn, onlyText } from '../../text.js'
 
@@ -10,8 +10,16 @@ interface RollParams {
 
 const DIGIT = /\d/
 
+// The roll each element is on, with the play asked for next, the newest if several were.
+const rolling = new WeakMap<object, Handle & { next?: object }>()
+
 // The answer to a pause that needs none.
 function noop(): void {}
+
+// The handle for a roll, which ends by writing its text and can be neither held nor sped up as a whole.
+function handleOf(finished: Promise<unknown>, end: () => void): Handle {
+  return { finished, cancel: end, finish: end, pause: noop, play: noop, playbackRate: 1 }
+}
 
 // A column for one changing digit: an inline block clipped to its own box, so the line's baseline does not
 // move, holding the new digit in flow with the digits on the way to it stacked above (rolling up) or below
@@ -41,10 +49,23 @@ export const roll: FiredDef<RollParams> = {
   // no old digit rolling from 0; any other change swaps at once. The smallest place starts first, `stagger`
   // apart. Readers hear the final text through a label for the run, and when the last digit lands, or the
   // run is stopped or finished, the element holds the final text as plain text. Under reduced motion it
-  // writes the final text at once.
+  // writes the final text at once. One asked for part way through another waits for the digits to land and rolls
+  // on from there, the newest alone if several wait.
   play(ctx, p) {
     const el = ctx.el
     const next = String(p.to ?? attr(el, 'to') ?? '')
+    const last = rolling.get(el)
+    if (last && next) {
+      last.next = ctx
+      // Rolling to the text already there does nothing, which covers the same text again and a roll stopped here.
+      return handleOf(
+        last.finished.then(() => last.next == ctx && (roll.play(ctx, { ...p, to: next }) as Handle)?.finished),
+        () => {
+          last.cancel()
+          el.textContent = next
+        },
+      )
+    }
     if (!next || !onlyText(el)) {
       if (process.env.NODE_ENV !== 'production') {
         warn('roll needs text to roll to (to, or juice-to on the element) and an element holding only text, so it is skipped.', el)
@@ -76,11 +97,10 @@ export const roll: FiredDef<RollParams> = {
     }
     const unlabel = label(el, next)
     el.replaceChildren(...nodes)
-    let live = true
-    // Writes the final text back as plain text, once.
+    // Writes the final text back as plain text, once: a roll that has ended is no longer the element's.
     const done = () => {
-      if (live) {
-        live = false
+      if (rolling.get(el) == handle) {
+        rolling.delete(el)
         el.textContent = next
         unlabel()
       }
@@ -88,13 +108,8 @@ export const roll: FiredDef<RollParams> = {
     const animations = strips.map(([strip, lines], order) =>
       ctx.animate([{ transform: `translateY(${lines * 100}%)` }, {}], { delay: ctx.delay + order * (p.stagger as number), fill: 'backwards' }, strip),
     )
-    return {
-      finished: animations.at(-1)!.finished.then(done, done),
-      cancel: done,
-      finish: done,
-      pause: noop,
-      play: noop,
-      playbackRate: 1,
-    }
+    const handle = handleOf(animations.at(-1)!.finished.then(done, done), done)
+    rolling.set(el, handle)
+    return handle
   },
 }

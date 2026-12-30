@@ -4,8 +4,11 @@ import { rate, setRate } from './rate.js'
 import type { Handle } from './registry.js'
 import { warn } from './warn.js'
 
-// Each running handle and its direction: 1 forwards, -1 once turned round.
+// Each running handle and its direction: 1 forwards, -1 once turned round, further from 0 once hurried.
 const live = new Map<Handle, number>()
+
+// How much faster a handle goes each time it is hurried.
+const HURRY = 2
 
 let restore = 1
 let frozenFor = 0
@@ -34,6 +37,11 @@ export function turn(handle: Handle): void {
   const direction = live.get(handle) ?? 1
   handle.reverse!()
   track(handle, -direction)
+}
+
+// Speeds a handle up the way it is going, still under time's control.
+export function hurry(handle: Handle): void {
+  track(handle, (live.get(handle) ?? 1) * HURRY)
 }
 
 // The rate time runs at once no freeze holds it: the rate a freeze returns to, or the current one.

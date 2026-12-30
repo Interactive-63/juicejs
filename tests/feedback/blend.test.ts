@@ -97,8 +97,9 @@ describe('define, blend and play', () => {
 describe('interrupt policy and cooldowns', () => {
   it('restart cancels the live run, stack leaves it, ignore returns it', () => {
     const el = fakeTarget()
-    const restart = lib.blend([{ type: 'slide' }])
+    const restart = lib.blend([{ type: 'slide' }], { interrupt: 'restart' })
     restart.play(el)
+    timeline.now += 20
     restart.play(el)
     expect(animationsOn(el).map((a) => a.playState)).toEqual(['idle', 'running'])
 
@@ -113,6 +114,104 @@ describe('interrupt policy and cooldowns', () => {
     const first = ignore.play(third)
     expect(ignore.play(third)).toBe(first)
     expect(animationsOn(third)).toHaveLength(1)
+  })
+
+  it('settles by default: each new play doubles the pace of those before it, which run on to their ends', async () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }])
+    const first = b.play(el)
+    await timeline.advance(20)
+    b.play(el)
+    expect(animationsOn(el).map((a) => [a.playState, a.playbackRate])).toEqual([['running', 2], ['running', 1]])
+    await timeline.advance(10)
+    b.play(el)
+    expect(animationsOn(el).map((a) => a.playbackRate)).toEqual([4, 2, 1])
+    await timeline.advance(15)
+    expect(animationsOn(el).map((a) => a.playState)).toEqual(['finished', 'running', 'running'])
+    expect(await settled(first.finished)).toBe(true)
+  })
+
+  it('a hurried run still slows and holds with time', async () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }])
+    b.play(el)
+    await timeline.advance(20)
+    b.play(el)
+    lib.time.scale(0.5)
+    expect(animationsOn(el).map((a) => a.playbackRate)).toEqual([1, 0.5])
+    lib.time.scale(0)
+    expect(animationsOn(el).map((a) => a.playbackRate)).toEqual([0, 0])
+    lib.time.scale(1)
+    expect(animationsOn(el).map((a) => a.playbackRate)).toEqual([2, 1])
+  })
+
+  it('plays from the same frame leave one run, since nothing of the earlier ones has shown', () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }])
+    for (let i = 0; i < 50; i++) b.play(el)
+    expect(animationsOn(el).filter((a) => a.playState == 'running')).toHaveLength(1)
+  })
+
+  it('a settling run starts nothing more: no later step, no repeat, and nothing still waiting', async () => {
+    const steps = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }, { type: 'pause' }, { type: 'ping' }])
+    b.play(steps)
+    await timeline.advance(20)
+    b.play(steps)
+    await timeline.advance(100)
+    expect(ping.plays).toHaveLength(1)
+
+    const loops = fakeTarget()
+    const forever = lib.blend([{ type: 'slide', repeat: Infinity }])
+    const run = forever.play(loops)
+    await timeline.advance(20)
+    forever.play(loops)
+    await timeline.advance(40)
+    expect(await settled(run.finished)).toBe(true)
+    forever.stop(loops)
+    expect(loops.getAnimations()).toHaveLength(0)
+  })
+
+  it('a settling run is still stopped with the rest of the blend', async () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }])
+    b.play(el)
+    await timeline.advance(20)
+    b.play(el)
+    b.stop(el)
+    expect(animationsOn(el).map((a) => a.playState)).toEqual(['idle', 'idle'])
+  })
+
+  it('a solo handle is cancelled by the next play', async () => {
+    const cancel = vi.fn()
+    lib.use(oneShotJuice('write', { play: () => ({ finished: new Promise(() => {}), cancel, finish() {}, pause() {}, play() {}, playbackRate: 1, solo: true }) }).def)
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'write' }, { type: 'slide' }])
+    b.play(el)
+    await timeline.advance(20)
+    b.play(el)
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(animationsOn(el)[0]!.playState).toBe('running')
+  })
+
+  it('a peak on its way to being kept turns round for the next play, so two never add up', async () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide', mode: 'to' }])
+    b.play(el)
+    await timeline.advance(40)
+    b.play(el)
+    expect(animationsOn(el).map((a) => a.playbackRate)).toEqual([-1, 1])
+    await timeline.advance(100)
+    expect(el.getAnimations()).toHaveLength(1)
+  })
+
+  it('a play during the rise of a hold lets the hold go, so it can be held again', async () => {
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'slide' }])
+    const held = b.hold(el)
+    await timeline.advance(20)
+    b.play(el)
+    expect(b.hold(el)).not.toBe(held)
   })
 
   it('returns an already-finished run inside the blend cooldown, measured on the animation timeline', async () => {
