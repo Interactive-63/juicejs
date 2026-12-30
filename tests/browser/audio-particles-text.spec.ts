@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 const HELD_MS = 300
 const PX_TOLERANCE = 1.5
+// Browsers round a width to a fraction of a pixel, once for each column of a roll.
+const ROLL_TOLERANCE = 0.5
 const MANY = 50
 // Node's Buffer, which a fulfilled route's body takes; the suite carries no Node types, so it is named here.
 const NodeBuffer = (globalThis as unknown as { Buffer: { from(bytes: number[]): string } }).Buffer
@@ -225,10 +227,50 @@ test('countUp, scramble and roll end as plain text on the exact value with no ad
   expect(result.afterCount).toEqual({ text: '1,250', children: 0, label: null })
   expect(result.scrambledLabel).toBe('1,250')
   expect(result.afterScramble).toEqual({ text: '1,250', children: 0, label: null })
-  expect([result.columns, result.midLabel]).toEqual([3, '1,300'])
+  expect([result.columns, result.midLabel]).toEqual([1, '1,300'])
   expect(result.mid.height).toBeLessThanOrEqual(result.before.height + 0.01)
   expect(result.mid.baseline).toBeLessThanOrEqual(result.before.baseline + 0.01)
   expect(result.afterRoll).toEqual({ text: '1,300', children: 0, label: null })
+  expect(errors).toEqual([])
+})
+
+// A roll's columns measure the old and new text a character at a time, so both ends land where plain text does.
+test('roll starts just where the old text is and ends just where the new one is, whatever the widths, under a turn and in a page read from the right', async ({ page }) => {
+  const { errors } = await open(page)
+  const found = await page.evaluate(() => {
+    const { play, seek } = window.juiceMore
+    const figure = document.querySelector<HTMLElement>('#figure')!
+    const line = figure.parentElement!
+    // The box in the page, which moves if the text's width, height or place does.
+    const box = () => (({ left, right, top, bottom }) => [left, right, top, bottom])(figure.getBoundingClientRect())
+    // How far apart two boxes are at their furthest edge.
+    const apart = (a: number[], b: number[]) => Math.max(...a.map((edge, i) => Math.abs(edge - b[i]!)))
+    const off: Record<string, number[]> = {}
+    for (const look of ['', 'display:inline-block;rotate:5deg;scale:.8 1.2', 'letter-spacing:.1em']) {
+      for (const dir of ['ltr', 'rtl']) {
+        for (const [old, next] of [['1,250', '3,847'], ['999', '1,000'], ['1,000', '999'], ['$71.10', '$148.75']] as const) {
+          line.dir = dir
+          figure.style.cssText = `font:40px Georgia,serif;${look}`
+          figure.textContent = next
+          const ends = box()
+          figure.textContent = old
+          const starts = box()
+          const rolled = play([{ type: 'roll', to: next }], figure)
+          const animations = figure.getAnimations({ subtree: true })
+          seek(animations, 0)
+          const first = apart(box(), starts)
+          for (const animation of animations) animation.currentTime = Number(animation.effect!.getComputedTiming().endTime) - 0.01
+          off[`${old} to ${next}, ${dir}, ${look || 'plain'}`] = [first, apart(box(), ends)]
+          rolled.finish()
+        }
+      }
+    }
+    return off
+  })
+  for (const [name, [first, last]] of Object.entries(found)) {
+    expect(first, `${name}: first frame`).toBeLessThanOrEqual(ROLL_TOLERANCE)
+    expect(last, `${name}: last frame`).toBeLessThanOrEqual(ROLL_TOLERANCE)
+  }
   expect(errors).toEqual([])
 })
 

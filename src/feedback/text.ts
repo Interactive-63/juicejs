@@ -16,6 +16,15 @@ export function onlyText(el: Element): boolean {
   return !el.childElementCount
 }
 
+// A span hidden from readers, with a style and what goes in it.
+export function span(style: string, ...inside: (Node | string)[]): HTMLElement {
+  const node = document.createElement('span')
+  node.setAttribute('aria-hidden', 'true')
+  node.style.cssText = style
+  node.append(...inside)
+  return node
+}
+
 // The number written in some text, keeping only its digits, points and minus signs: `1,250` reads as 1250.
 // NaN when there is none.
 export function numberIn(text: string | null): number {

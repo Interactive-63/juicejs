@@ -47,7 +47,7 @@ export default [
   { name: 'Audio juices', path: 'dist/audio.js', limit: '1254 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Haptics juices', path: 'dist/haptics.js', limit: '206 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Particles juices', path: 'dist/particles.js', limit: '1835 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
-  { name: 'Text juices', path: 'dist/text.js', limit: '1897 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
+  { name: 'Text juices', path: 'dist/text.js', limit: '2075 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Flow juices', path: 'dist/flow.js', limit: '768 B', gzip: true, modifyRolldownConfig: without(CORE, RUNTIME, TRANSFORM) },
   { name: 'Named blends', path: 'dist/blends.js', limit: '436 B', gzip: true, modifyRolldownConfig: without(CORE) },
   { name: 'Juice Box', path: 'dist/box.js', limit: '773 B', gzip: true, modifyRolldownConfig: without(CORE) },

@@ -2,7 +2,7 @@
 import { config } from '../../../core/config.js'
 import type { FiredDef, Num } from '../../../core/registry.js'
 import { emitPoint } from '../../point.js'
-import { attr } from '../../text.js'
+import { attr, span } from '../../text.js'
 
 interface FloatTextParams {
   /** By default the element's juice-text, else +1. */
@@ -30,11 +30,11 @@ export const floatText: FiredDef<FloatTextParams> = {
   play(ctx, p) {
     const [x, y] = emitPoint(ctx, p.at)
     const { font, color } = getComputedStyle(ctx.el)
-    const node = document.createElement('span')
+    const node = span(
+      `position:fixed;left:${x}px;top:${y}px;translate:-50% -50%;opacity:0;pointer-events:none;z-index:${config().zIndex};font:${font};color:${color}`,
+      String(p.text ?? attr(ctx.el, 'text') ?? FALLBACK_TEXT),
+    )
     node.className = 'juice-float'
-    node.textContent = String(p.text ?? attr(ctx.el, 'text') ?? FALLBACK_TEXT)
-    node.setAttribute('aria-hidden', 'true')
-    node.style.cssText = `position:fixed;left:${x}px;top:${y}px;translate:-50% -50%;opacity:0;pointer-events:none;z-index:${config().zIndex};font:${font};color:${color}`
     document.body.append(node)
     const animation = ctx.animate(
       [{ opacity: 1 }, { opacity: 0, transform: `translate(${p.drift}px,${-p.rise}px)` }],

@@ -1,13 +1,13 @@
-// roll: a column for each digit that changes, rolling up for a rise and down for a fall, through a carry and
-// into a new place; unchanged digits and other characters as plain text; the smallest place first, `stagger`
-// apart; plain text and no label once the last digit lands or the run is stopped; the reduced write; and
-// nothing on an element with children.
+// roll: a column for each character, a changed digit rolling up for a rise and down for a fall, through a carry;
+// a place gained or lost, and a sign in front that stays put; each place starting at its old width and ending at
+// its new one; the smallest place first, `stagger` apart; plain text and no label once the last digit lands or
+// the run is stopped; the reduced write; and nothing on an element with children.
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { mulberry32 } from '../../../../src/core/random.js'
 import type { Handle } from '../../../../src/core/registry.js'
 import { roll } from '../../../../src/feedback/juices/text/roll.js'
 import { params } from '../../../../src/feedback/params.js'
-import { fakeTextDocument, fakeTextElement, removeTextFakes, type FakeElement } from '../../../helpers/fake-text.js'
+import { fakeTextDocument, fakeTextElement, fakeWidth, removeTextFakes, type FakeElement } from '../../../helpers/fake-text.js'
 
 /** One animation the juice asked for, ended by the test. */
 interface Played {
@@ -41,18 +41,38 @@ function fire(el: Element, spec: object, { reduced = false, delay = 0 } = {}): {
   return { handle: roll.play(ctx as never, p as never) as Handle | undefined, played }
 }
 
-// The element's pieces: plain text as itself, a column as [new digit, the digits on the way].
+// The columns a rolling element is in, left to right.
+function columns(el: FakeElement): FakeElement[] {
+  return (el.nodes[0] as FakeElement).nodes as FakeElement[]
+}
+
+// The element's characters, left to right: one that stays as itself, and one that rolls as [new character, the
+// ones it passes from top to bottom]. A place one of the two texts lacks is a dash.
 function pieces(el: FakeElement): (string | [string, string])[] {
-  return el.nodes.map((node) => {
-    if (typeof node == 'string') return node
-    const strip = node.nodes[0] as FakeElement
-    return [strip.nodes[0] as string, (strip.nodes[1] as FakeElement).textContent]
+  return columns(el).map((column) => {
+    const [now, passed] = (column.nodes[0] as FakeElement).nodes as [string, FakeElement]
+    const seen = (text: string) => text.replace('\u200b', '-')
+    return passed.textContent ? [seen(now), seen(passed.textContent).trim()] : seen(now)
   })
 }
 
-// The distance each animation starts from, in lines: positive rolls up.
+// The strips that roll, the first to start first.
+function rolls(played: Played[]): Played[] {
+  return played.filter(({ keyframes }) => ![undefined, 'translateY(0%)'].includes(keyframes[0]!.transform as string))
+}
+
+// The distance each strip starts from, in lines: positive rolls up.
 function lines(played: Played[]): number[] {
-  return played.map(({ keyframes }) => Number(/translateY\((-?\d+)%\)/.exec(String(keyframes[0]!.transform))![1]) / 100)
+  return rolls(played).map(({ keyframes }) => Number(/translateY\((-?\d+)%\)/.exec(String(keyframes[0]!.transform))![1]) / 100)
+}
+
+// The widths the columns start from and the ones they end on, left to right, in px.
+function widths(el: FakeElement, played: Played[]): { first: number[]; last: number[] } {
+  const all = columns(el)
+  return {
+    first: all.map((column) => parseFloat(String(played.find(({ node, keyframes }) => node == column && keyframes[0]!.width)!.keyframes[0]!.width))),
+    last: all.map((column) => Number(/width:([\d.]+)px/.exec(column.style.cssText)![1])),
+  }
 }
 
 it('rolls up for a rise: each changing digit through every one between, stacked above it', () => {
@@ -60,10 +80,8 @@ it('rolls up for a rise: each changing digit through every one between, stacked 
   const { played } = fire(el, { to: '1,290' })
   expect(pieces(el as never)).toEqual(['1', ',', '2', ['9', '8'], ['0', '4\n5\n6\n7\n8\n9']])
   expect(lines(played)).toEqual([6, 1])
-  const column = el.nodes[3] as FakeElement
-  expect(column.getAttribute('aria-hidden')).toBe('true')
-  expect(column.style.cssText).toContain('clip-path:inset(0)')
-  expect((column.nodes[0] as FakeElement).nodes[1]).toMatchObject({ style: { cssText: expect.stringContaining('bottom:100%') } })
+  expect((el.nodes[0] as FakeElement).getAttribute('aria-hidden')).toBe('true')
+  expect((columns(el)[3]!.nodes[0] as FakeElement).nodes[1]).toMatchObject({ style: { cssText: expect.stringContaining('bottom:100%') } })
 })
 
 it('rolls down for a fall, the digits on the way stacked below', () => {
@@ -71,7 +89,7 @@ it('rolls down for a fall, the digits on the way stacked below', () => {
   const { played } = fire(el, { to: '1,284' })
   expect(pieces(el as never)).toEqual(['1', ',', '2', ['8', '9'], ['4', '5\n6\n7\n8\n9\n0']])
   expect(lines(played)).toEqual([-6, -1])
-  expect(((el.nodes[3] as FakeElement).nodes[0] as FakeElement).nodes[1]).toMatchObject({
+  expect((columns(el)[3]!.nodes[0] as FakeElement).nodes[1]).toMatchObject({
     style: { cssText: expect.stringContaining('top:100%') },
   })
 })
@@ -83,25 +101,43 @@ it('carries: 1,299 to 1,300 rolls three places up by one', () => {
   expect(lines(played)).toEqual([1, 1, 1])
 })
 
-it('rolls a new place from 0 and lets the new comma appear at once: 999 to 1,000', () => {
-  const el = fakeTextElement('999')
-  const { played } = fire(el, { to: '1,000' })
-  expect(pieces(el as never)).toEqual([['1', '0'], ',', ['0', '9'], ['0', '9'], ['0', '9']])
-  expect(lines(played)).toEqual([1, 1, 1, 1])
+it('rolls a new place and its comma in from nothing, and a lost one away to it', () => {
+  const up = fakeTextElement('999')
+  expect(lines(fire(up, { to: '1,000' }).played)).toEqual([1, 1, 1, 1, 1])
+  expect(pieces(up)).toEqual([['1', '-'], [',', '-'], ['0', '9'], ['0', '9'], ['0', '9']])
+  const down = fakeTextElement('1,000')
+  expect(lines(fire(down, { to: '999' }).played)).toEqual([-1, -1, -1, -1, -1])
+  expect(pieces(down)).toEqual([['-', '1'], ['-', ','], ['9', '0'], ['9', '0'], ['9', '0']])
 })
 
-it('leaves an unchanged digit as plain text', () => {
-  const el = fakeTextElement('1,284')
-  fire(el, { to: '1,294' })
-  expect(pieces(el as never)).toEqual(['1', ',', '2', ['9', '8'], '4'])
+it('keeps words and signs in front where they are when the figure gains a place', () => {
+  const el = fakeTextElement('$9.50')
+  fire(el, { to: '$12.50' })
+  expect(pieces(el)).toEqual(['$', ['1', '-'], ['2', '9\n0\n1'], '.', '5', '0'])
+})
+
+it.each([
+  ['1,250', '3,847'],
+  ['999', '1,000'],
+  ['1,000', '999'],
+  ['$71.10', '$148.75'],
+])('starts as wide as the old text and ends as wide as the new, place by place: %s to %s', (old, next) => {
+  const el = fakeTextElement(old)
+  const { first, last } = widths(el, fire(el, { to: next }).played)
+  const read = (all: number[]) => all.filter(Boolean)
+  expect(read(first)).toEqual([...old].map(fakeWidth))
+  expect(read(last)).toEqual([...next].map(fakeWidth))
 })
 
 it('starts the smallest place first, stagger apart, after any delay, filling backwards on its ease', () => {
   const el = fakeTextElement('1,299')
   const { played } = fire(el, { to: '1,300', stagger: 50 }, { delay: 100 })
-  expect(played.map(({ options }) => options.delay)).toEqual([100, 150, 200])
+  expect(rolls(played).map(({ options }) => options.delay)).toEqual([100, 150, 200])
   expect(played.every(({ options }) => options.fill == 'backwards')).toBe(true)
-  expect(played.map(({ node }) => node)).toEqual((el.nodes.slice(2) as FakeElement[]).reverse().map((column) => column.nodes[0]))
+  const changed = columns(el).slice(2).reverse()
+  expect(rolls(played).map(({ node }) => node)).toEqual(changed.map((column) => column.nodes[0]))
+  // A place changes width in step with its own digit.
+  expect(changed.map((column) => played.find(({ node }) => node == column)!.options.delay)).toEqual([100, 150, 200])
 })
 
 it('labels the element with the final text for the run, and once the last digit lands leaves plain text and no label', async () => {
@@ -110,7 +146,7 @@ it('labels the element with the final text for the run, and once the last digit 
   expect(el.getAttribute('aria-label')).toBe('1,300')
   played[0]!.land()
   await Promise.resolve()
-  expect(el.childElementCount).toBe(3)
+  expect(el.childElementCount).toBe(1)
   played.at(-1)!.land()
   await handle!.finished
   expect([el.nodes, el.hasAttribute('aria-label')]).toEqual([['1,300'], false])
