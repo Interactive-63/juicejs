@@ -10,6 +10,10 @@
 | `squish.js` | The juice that presses a letter, and `enter()`, which plays the entrance |
 | `source/` | The scripts that draw it |
 
+## Licence
+
+The logo and badge are not covered by the MIT licence that Juice JS has. Everything in this folder is copyright 2026 Interactive 63, all rights reserved.
+
 ## Colours
 
 Burnt red `#C93A14` on cream `#FFECBE`, or cream `#FFFAEC` on burnt red for dark places. In the badge the droplet is red and the "J" is cream.
