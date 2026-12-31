@@ -47,6 +47,14 @@ p {
   padding: 2px 5px 3px;
   border-radius: 7px 8px 7px 3px;
   background: var(--lassi-hover);
+  /* A name goes to the next line whole */
+  white-space: nowrap;
+}
+/* A line of code can be longer than there is room for */
+:is(p, li, td, dd, dt, th) > code.long,
+.calls dt > code,
+.blends td > code {
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 .link {

@@ -271,6 +271,18 @@ dialog::backdrop {
   border-radius: 17px 19px 17px 7px;
   background: var(--yoghurt);
 }
+:where(input[type='checkbox']) {
+  width: 26px;
+  min-height: 26px;
+  margin: 0;
+  accent-color: var(--burnt);
+}
+:where(label:has(input[type='checkbox'])) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+}
 :where(details textarea) {
   display: block;
   width: calc(100% - 28px);

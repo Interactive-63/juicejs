@@ -10,10 +10,10 @@ import { listenToLine } from './line-field'
 import { widen } from './lines'
 import { watchMouse } from './mouse'
 import { arrange, followAddress, here, route } from './opening'
-import { $, foot, PHONE, readyPage, root } from './page'
+import { $, find, foot, PHONE, readyPage, root } from './page'
 import { makePieces } from './pieces'
 import { rehearse } from './rehearsal'
-import { listenToSearch } from './search'
+import { listenToSearch, search } from './search'
 import { seatLogo, seatWords } from './seats'
 import { settle } from './settling'
 import { listenToSwitch } from './show-the-juice'
@@ -29,7 +29,6 @@ answerSplash()
 keepDrawing()
 vary()
 followAddress()
-listenToSearch()
 listenToLine()
 listenToLink()
 listenToSwitch()
@@ -59,8 +58,12 @@ function start(): void {
     enter($('.logo'))
   }
   state.ready = true
-  root.classList.remove('still')
+  // There is nothing to search until the crate is laid out. What was typed before that counts now.
+  listenToSearch()
+  if (find.value) search()
   wake()
+  // Everything stays hidden until that draw has put it in its place, or it shows for a frame piled in the corner.
+  requestAnimationFrame(() => root.classList.remove('still'))
 }
 Promise.all([document.fonts.load('100px Shrikhand'), document.fonts.load('600 20px Gabarito')]).catch(() => {}).then(rehearse).then(() => requestAnimationFrame(start))
 

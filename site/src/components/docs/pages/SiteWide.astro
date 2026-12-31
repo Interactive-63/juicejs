@@ -43,6 +43,10 @@ const others = FEEL.filter((role) => !SPRINGS.includes(role)).map(({ name, value
     </table>
   </div>
   <p>One that plays at a quarter of its strength plays once and never loops. So <code>pulse</code> beats once, and <code>attention</code> is left out because it is a <code>wiggle</code>.</p>
+  <h3>A switch of your own</h3>
+  <p>Not everybody knows their computer has that setting, so you can put a switch on the page too. While it is off the computer’s own setting is still followed.</p>
+  <Example names="calm" />
+  <p>To remember what they chose, keep it in <code>localStorage</code> and call <code>config()</code> with it when the next page loads.</p>
 </Part>
 <Part id="config">
   <Code name="config" />

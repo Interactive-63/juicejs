@@ -179,6 +179,11 @@
   .table:not(.blends) tbody :last-child:is(td) {
     grid-column: 1/-1;
   }
+  /* A default has the rest of the line */
+  .juice .table td:nth-child(2) {
+    width: auto;
+    min-width: 0;
+  }
   .blends td:last-child {
     display: none;
   }

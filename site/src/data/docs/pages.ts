@@ -36,7 +36,7 @@ export const slug = (words: string) => words.toLowerCase().replace(/[^a-z]+/g, '
 export const DOCS: DocsPage[] = [
   {
     id: FIRST, name: 'Where to start', group: LEARN,
-    lede: 'Juice JS gives the parts of a page a finished response with one line of HTML. A button sinks when it is pressed. A list glides into its new order. You write the line and it does the rest.',
+    lede: 'With Juice JS any element can move with one line of HTML. A button sinks when it is pressed. A list glides into its new order. You write the line and it does the rest.',
     parts: [
       { id: 'try-one', name: 'Try one', say: 'Press the button. Then change `pop` to `burst` in the code and press it again.' },
       { id: 'what-for', name: 'What do you want to do?' },

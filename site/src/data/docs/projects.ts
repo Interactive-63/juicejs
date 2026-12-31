@@ -14,8 +14,8 @@ export interface Project {
 
 /** How the library is added, each way: what to write and what to know. */
 export const INSTALL: Record<'tag' | 'npm', [code: string, words: string]> = {
-  tag: ['<script src="juice.js"></script>', 'Take `juice.js` from [the releases on GitHub](https://github.com/Interactive-63/juicejs/releases) and put this before the end of your page. While you build use `juice.dev.js` instead. It is the same script and it says in the console when a line will not work. Not sure whether you want this or npm? You want this.'],
-  npm: ['npm install juicejs', 'npm is the installer that projects with a build step use, such as React and Vite. You choose which juices to load, so visitors only get the ones you use. TypeScript types are included. The set-up file is below.'],
+  tag: ['<script src="juice.js"></script>', 'Take `juice.js` from [the releases on GitHub](https://github.com/Interactive-63/juicejs/releases) and put this before the end of your page. While you build use `juice.dev.js` instead. It is the same script and it says [in the console](#stuck) when a line will not work. Pick this for a plain page, for WordPress or if you have never used npm. There is [a CDN address](#before-you-start) as well.'],
+  npm: ['npm install juicejs', 'Pick this for a project with a build step, such as React or Vite. Type it in a terminal opened in your project’s folder. In VS Code that is Terminal, then New Terminal. You choose which juices to load, so visitors only get the ones you use. TypeScript types are included. The set-up file is below.'],
 }
 
 // The set-up file, the same wherever there is a build.
@@ -126,7 +126,7 @@ import App from './App.jsx'
 createRoot(document.getElementById('root')).render(<App />)`,
       'index.html': null,
     },
-    notes: ['Write `juice-press=""` and never a bare `juice-press`. React drops an attribute that has no value.', 'State can be the value: `juice-open={String(isOpen)}`', 'Put `juice-travel=""` on a list and it follows React’s own changes, as long as each item has its `key`.', 'A re-render starts nothing again, since only an attribute that has changed is read. Strict Mode is fine too.'],
+    notes: ['Write `juice-press=""` and never a bare `juice-press`. React drops an attribute that has no value.', 'State can be the value: `juice-open={String(isOpen)}`', 'Put `juice-travel=""` on a list and it follows React’s own changes, as long as each item has its `key`.', 'A re-render starts nothing again, since only an attribute that has changed is read. Strict Mode is fine too.', 'A list with `juice-reorder` needs a few lines of your own, and so does anything that animates on its way out. [How to do both](#with-your-tools)'],
   },
   'Next.js': {
     root: 'my-app',
@@ -141,7 +141,13 @@ ${IMPORTS}
 ${USING}
 
 export default function Juice() {
-  useEffect(() => bind(), [])
+  useEffect(() => {
+    // While you build, warns about any line that will not work.
+    if (process.env.NODE_ENV !== 'production') {
+      import('juicejs/dev').then(({ inspect }) => inspect())
+    }
+    return bind()
+  }, [])
   return null
 }`,
       'app/layout.js': `import Juice from './juice'
@@ -160,7 +166,7 @@ export default function Layout({ children }) {
   return <button juice-press="" juice-click="tap">Save</button>
 }`,
     },
-    notes: ['Write `juice-press=""` and never a bare `juice-press`. React drops an attribute that has no value.', 'Your pages can stay server components. Only `juice.js` runs in the browser.', 'It is in the layout, so it keeps working as people move between pages.', 'It starts once the page has hydrated, so the server and the browser agree on the HTML.'],
+    notes: ['Write `juice-press=""` and never a bare `juice-press`. React drops an attribute that has no value.', 'Your pages can stay server components. Only `juice.js` runs in the browser.', 'It is in the layout, so it keeps working as people move between pages.', 'It starts once the page has hydrated, so the server and the browser agree on the HTML.', 'The rest of what is said under React holds here too.'],
   },
   Vue: {
     root: 'my-app',
@@ -269,6 +275,6 @@ add_action( 'wp_enqueue_scripts', function () {
 } );`,
       'style.css': null,
     },
-    notes: ['Laravel, Rails, Django and the rest are the same idea. Put `juice.js` where your public files live and add one script tag to the main template.', 'HTML sent later by htmx, Turbo or Livewire is picked up by itself.'],
+    notes: ['Laravel, Rails, Django and the rest are the same idea. Put `juice.js` where your public files live and add one script tag to the main template.', 'HTML sent later by htmx, Turbo or Livewire is picked up by itself.', 'Elementor and caching plugins are fine. [What to know about each](#with-your-tools)'],
   },
 }

@@ -10,11 +10,13 @@ With a bundler, register the juices a site uses once:
 // juice.js, loaded once by every page
 import { define, use } from 'juicejs'
 import { bind } from 'juicejs/dom'
-import { audio, blends, haptics, particles, transform } from 'juicejs/feedback'
+import { appearance, audio, blends, haptics, particles, screen, text, timing, transform } from 'juicejs/feedback'
 import { press } from 'juicejs/intent'
 import { travel } from 'juicejs/motion'
 
-use(...transform, ...audio, ...haptics, ...particles, press, travel)
+// The named blends use all of these.
+use(...transform, ...appearance, ...particles, ...text, ...screen, ...audio, ...haptics, ...timing)
+use(press, travel)
 define(blends)
 bind()
 

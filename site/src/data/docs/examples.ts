@@ -235,6 +235,16 @@ use({
   },
 })`,
   },
+  calm: {
+    html: `<label><input type="checkbox" id="calm"> Less motion</label>
+<button juice-click="pop(0.4)">Pop</button>
+<button juice-click="shake(20)">Shake</button>`,
+    js: `import { config } from 'juicejs'
+
+document.querySelector('#calm').onchange = (event) => {
+  config({ reducedMotion: event.target.checked ? 'on' : 'auto' })
+}`,
+  },
   sound: {
     html: `<button id="on">Turn sound on</button>
 <button juice-click="blip(high)">Blip</button>

@@ -97,6 +97,12 @@ export function rehearse(): Promise<void> {
     .catch((error) => console.warn('The rehearsal stopped early.', error))
     .then(() => {
       paper?.stop()
-      for (const el of [sheet, curtain, sign]) el.remove()
+      sheet.remove()
+      sign.remove()
+      // The paper is wiped on the next frame, so the curtain hides it until the one after.
+      return new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
+        curtain.remove()
+        done()
+      })))
     })
 }

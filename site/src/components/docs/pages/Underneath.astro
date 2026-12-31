@@ -28,6 +28,7 @@ import Table from '../Table.astro'
 </Part>
 <Part id="sizes">
   <Table rows={SIZES} heads={['Part', 'KB', 'What it is for']} />
+  <p>Each part is minified for a live site, gzipped and weighed on its own. A KB here is 1,000 bytes. <code>npm run verify</code> in the repo weighs them again and fails if one has grown past its limit.</p>
 </Part>
 <Part id="speed">
   <Table rows={SPEED} heads={['What', 'Time']} />

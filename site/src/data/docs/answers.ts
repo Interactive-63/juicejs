@@ -127,7 +127,9 @@ export const QUESTIONS: Record<string, Pair[]> = {
     ['Which browsers does it work in?', 'Chrome and Edge from 113, Firefox from 112 and Safari from 17.2, on phones as well as computers. It is tested in the engines behind all three. In an older browser the page still works. A fired juice on a spring, such as `pop`, does not play there and `roll` writes its new number straight away.'],
     ['How big is it?', '{size} KB gzipped with everything in it. With npm your bundler leaves out the kinds you do not import, which is called tree shaking. [See every part](#sizes)'],
     ['Is it ready to use?', 'It is at version {version} and it is tested in all three browser engines. Before 1.0 a name or a setting can still change from one version to the next.'],
-    ['Will an update break my site?', 'Only one you ask for. A `juice.js` on your own site changes when you swap the file and not before. npm keeps you on {minor} until you ask for the version after it. Read what changed on GitHub before you move.'],
+    ['Will an update break my site?', 'Only one you ask for. A `juice.js` on your own site changes when you swap the file and not before. npm keeps you on {minor} until you ask for the version after it. Read [what changed](https://github.com/Interactive-63/juicejs/releases) before you move.'],
+    ['Can I load it from a CDN?', 'Yes. jsDelivr has the file that is in the npm package: `<script src="https://cdn.jsdelivr.net/npm/juicejs@{version}/dist/juice.js"></script>`. Keep the version in the address and it only changes when you change it. The files you import with npm need a bundler and will not run in a browser as they are.'],
+    ['How do I report a bug or a security problem?', '[Open an issue](https://github.com/Interactive-63/juicejs/issues) for a bug, with the line you wrote and what the console says. Send a security problem through [GitHub’s private form](https://github.com/Interactive-63/juicejs/security/advisories/new) so that it can be fixed before everybody can read about it.'],
   ],
   'Using it': [
     ['Can one element have several?', 'Yes. `juice-press juice-hover="lift" juice-click="burst"` all work together. The exception is `drag`, `hold` and `become`, where an element can have one of the three.'],
@@ -137,6 +139,7 @@ export const QUESTIONS: Record<string, Pair[]> = {
     ['Why does it only play once as I scroll?', '`juice-inview` plays the first time only. `juice-enter` plays every time.'],
     ['How do I stop one that goes on forever?', 'On `juice-hover` it stops when the pointer leaves. On anything else start it from your script and keep what `play` gives you: `const run = play(\'pulse\', dot)` and later `run.stop()`.'],
     ['How do I run my own code when one finishes?', '`await play(\'pop\', button).finished`. An attached juice sends an event instead. [Every event](#events)'],
+    ['How do I animate something before it is removed?', 'Play it first and take the element away once it has finished: `await play(\'dismiss\', card).finished` and then `card.remove()`. An element that has already gone has nothing left to play on.'],
     ['Does it hold up my clicks or forms?', 'No. Your own code runs at once, as if the juice were not there. If you want it to wait, wait for `.finished`.'],
     ['Can I change a line while the page is open?', 'Yes. Set the attribute to something else and it is read again. Take it off and the juice goes.'],
     ['What if a line is wrong on the live site?', 'That line does nothing and everything else carries on. A mistake in a juice never stops your own code. `juice.js` says nothing about it, so use `juice.dev.js` while you build. [Mistakes and tidying up](#tidying-up)'],
@@ -146,6 +149,10 @@ export const QUESTIONS: Record<string, Pair[]> = {
   ],
   'With your tools': [
     ['Does it work with React, Vue, Svelte and the rest?', 'Yes. [Get started](#set-up) has the files for eight kinds of project.'],
+    ['How do I use `reorder` in React?', 'Let your state do the moving. Otherwise the page has the new order while your state has the old one. Listen for `juice:reorder` on the list, call `event.preventDefault()` and move the item in your state from `event.detail.from` to `event.detail.to`. The rows still glide into place.'],
+    ['How does something leave in React?', 'Play its exit before you change the state: `await play(\'dismiss\', ref.current).finished` and then `setOpen(false)`. React takes an element away at once, so a juice cannot play after that.'],
+    ['Does it work with Elementor?', 'Yes. In Elementor Pro look for Attributes in the settings of a section or a widget. The older editor takes it as `juice-click|tap` and the newer one has a box for the name and one for the value. It goes on the box around a widget and that whole box moves. To move only a button, write the button in an HTML widget.'],
+    ['Does it work with caching plugins?', 'Yes. A `juice.js` that arrives late still reads the page. Some plugins hold scripts back until a visitor first moves or taps, as WP Rocket can. Nothing plays before that, and what is already on the screen makes its entrance late. Leave `juice.js` out of the delay if that matters.'],
     ['Does it work with Tailwind?', 'Yes. One thing to watch: Tailwind 4 places things with `translate`, `rotate` and `scale`, and an attached juice moves its element with those too. If an element has a class like `-translate-x-1/2`, put `juice-press` on an element inside it.'],
     ['Does it have TypeScript types?', 'Yes, they come with it. JSX takes the attributes as they are because they have a hyphen in them. For a juice of your own the types are `FiredDef` and `AttachedDef`.'],
     ['Can it be imported on a server?', 'Yes. It does nothing until `bind()` runs in the browser. Run that after the page has hydrated, as the Next.js files do, and the HTML still matches.'],
@@ -156,7 +163,7 @@ export const QUESTIONS: Record<string, Pair[]> = {
     ['Can an AI assistant write it for me?', 'Yes. [Get started](#assistant) has the words to give it.'],
   ],
   'For your visitors': [
-    ['What about people who get sick or dizzy from movement?', 'They have a setting for it on their computer or phone and Juice JS follows it. The big movements are left out, the small ones shrink and `pulse` and `attention` stop looping. [See what changes](#less-motion)'],
+    ['What about people who get sick or dizzy from movement?', 'They have a setting for it on their computer or phone and Juice JS follows it. The big movements are left out, the small ones shrink and `pulse` and `attention` stop looping. You can give them a switch on your own page as well. [See what changes](#less-motion)'],
     ['Can a visitor stop something that loops?', 'Only if you give them a way to. The accessibility rules (WCAG 2.2.2) ask for one when something moves by itself for more than five seconds beside other things. A button that calls `run.stop()` is enough.'],
     ['Does it work with a keyboard?', 'Yes. A press, a drag, a hold and a reorder all have keys and each juice lists its own. Use a real `<button>` so that it can be reached.'],
     ['What does a screen reader hear?', 'The same page. Particles are hidden from it. Text that rolls or scrambles is read as what it ends on.'],
@@ -169,7 +176,7 @@ export const QUESTIONS: Record<string, Pair[]> = {
 
 // What to check when a line does nothing, the likeliest first.
 export const STUCK: Pair[] = [
-  ['Look in the console', 'While you build, use `juice.dev.js` in place of `juice.js`. With npm, call `inspect()` from `juicejs/dev`. Either one names the line that will not work and says how to fix it.'],
+  ['Look in the console', 'It is where a browser writes down what went wrong. Press F12 and pick Console. On a Mac press Command, Option and J in Chrome. While you build, use `juice.dev.js` in place of `juice.js`. With npm, call `inspect()` from `juicejs/dev`. Either one names the line that will not work and says how to fix it.'],
   ['Was it registered?', 'With npm a juice does nothing until it is in `use()`, and a blend leaves out any that are missing. [What to import](#imports). The script tag has them all.'],
   ['Was the page read?', 'With npm, call `bind()` once, after `use()`. The script tag does it for you.'],
   ['Does your computer ask for less motion?', 'Then some juices play smaller and some not at all. Check that setting first.'],

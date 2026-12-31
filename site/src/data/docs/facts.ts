@@ -57,8 +57,8 @@ export const FACTS: Record<string, Fact> = Object.fromEntries(juices.map(({ name
 
 /** When a fired juice plays, by attribute. */
 export const WHENS = whens
-/** The settings every fired juice takes. */
-export const SHARED = coded(words.SHARED)
+/** The settings every fired juice takes. The reference has its targets under a heading of its own. */
+export const SHARED = coded({ ...words.SHARED, target: words.SHARED.target!.replace('(see Targets)', '([every target](#elsewhere))') })
 /** The attributes that are not a juice and not a moment. */
 export const OTHER = coded(words.ATTRIBUTES, 'juice-')
 /** What a `target` can be. */
