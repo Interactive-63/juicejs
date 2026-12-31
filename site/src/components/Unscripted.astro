@@ -3,6 +3,7 @@
 // page it is.
 import mark from '../../../logo/juice-js-logo.svg?url'
 import { addressOf, HOME, titleOf } from '../data/address'
+import { placeOf } from '../data/docs/pages'
 import { juices, type Juice } from '../data/juices'
 import { attributeOf, LINES, startsAt, write } from '../data/lines'
 
@@ -30,6 +31,7 @@ function whole(def: Juice): string {
           <p>{juice.words[0]}</p>
           <p class="detail">{juice.words[1]}</p>
           <p><code>{whole(juice)}</code></p>
+          <p><a href={placeOf(`juice-${juice.name}`)}>See it in Docs</a></p>
         </>
       ) : (
         <ul>

@@ -14,7 +14,7 @@ export interface Project {
 
 /** How the library is added, each way: what to write and what to know. */
 export const INSTALL: Record<'tag' | 'npm', [code: string, words: string]> = {
-  tag: ['<script src="juice.js"></script>', 'Take `juice.js` from [the releases on GitHub](https://github.com/Interactive-63/juicejs/releases) and put this before the end of your page. While you build use `juice.dev.js` instead. It is the same script and it says [in the console](#stuck) when a line will not work. Pick this for a plain page, for WordPress or if you have never used npm. There is [a CDN address](#before-you-start) as well.'],
+  tag: ['<script src="juice.js"></script>', 'Download `juice.js` from [the newest release on GitHub](https://github.com/Interactive-63/juicejs/releases/latest) and put it in the same folder as your page. Then add this line before the end of the page. While you build use `juice.dev.js` instead. It is the same script and it says [in the console](#stuck) when a line will not work. Pick this for a plain page, for WordPress or if you have never used npm. There is [a CDN address](#before-you-start) as well.'],
   npm: ['npm install juicejs', 'Pick this for a project with a build step, such as React or Vite. Type it in a terminal opened in your project’s folder. In VS Code that is Terminal, then New Terminal. You choose which juices to load, so visitors only get the ones you use. TypeScript types are included. The set-up file is below.'],
 }
 
@@ -275,6 +275,6 @@ add_action( 'wp_enqueue_scripts', function () {
 } );`,
       'style.css': null,
     },
-    notes: ['Laravel, Rails, Django and the rest are the same idea. Put `juice.js` where your public files live and add one script tag to the main template.', 'HTML sent later by htmx, Turbo or Livewire is picked up by itself.', 'Elementor and caching plugins are fine. [What to know about each](#with-your-tools)'],
+    notes: ['Laravel, Rails, Django and the rest are the same idea. Put `juice.js` where your public files live and add one script tag to the main template.', 'While you build, put `juice.dev.js` in the same folder and load that instead. It says [in the console](#stuck) when a line will not work.', 'HTML sent later by htmx, Turbo or Livewire is picked up by itself.', 'Elementor and caching plugins are fine. [What to know about each](#with-your-tools)'],
   },
 }

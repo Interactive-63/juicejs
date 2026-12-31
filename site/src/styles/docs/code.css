@@ -31,6 +31,15 @@ pre code {
   scrollbar-width: thin;
   scrollbar-color: var(--muted) transparent;
 }
+/* Code that goes on past its box fades where it is cut off. docs/fades.ts says how wide each fade is */
+.runs-on {
+  mask: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+/* Whole while it is typed in, and where the mask would hide the ring round it */
+.scroller.runs-on:focus-within,
+.runs-on:focus-visible {
+  mask: none;
+}
 .ours {
   color: var(--orange);
 }

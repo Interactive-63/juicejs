@@ -1,6 +1,7 @@
 ---
 // What an opened piece has under the crate: its words, and its line, which can be changed, played and copied. A juice's
 // own page is sent with them filled in.
+import { placeOf } from '../data/docs/pages'
 import { attributeOf, LINES, startsAt, write } from '../data/lines'
 import type { Juice } from '../data/juices'
 
@@ -19,7 +20,7 @@ const SAFARI = { autocorrect: 'off' }
 <div class="foot" inert>
   <div aria-live="polite">
     <p class="say">{plain}</p>
-    <p class="under"><span class="note">{detail}</span> <a class="every" href="#settings" hidden={!juice}>See every setting</a></p>
+    <p class="under"><span class="note">{detail}</span> <span class="links"><a class="every" href="#settings" hidden={!juice}>See every setting</a> <a class="in-docs" href={juice ? placeOf(`juice-${juice.name}`) : placeOf('docs')}>See it in Docs</a></span></p>
   </div>
   <div class="line">
     <label class="code"><span class="lead">{juice && attributeOf(juice, values)}</span><span class="quote">="</span><wbr /><span id="line" contenteditable="plaintext-only" role="textbox" autocapitalize="off" {...SAFARI} spellcheck="false" aria-label="The line, which you can change">{juice && write(juice, values, own)}</span><span class="quote">"</span></label>

@@ -1,7 +1,7 @@
 // Opening and closing a piece, and laying the page out again for whatever is open or looked for.
 import { addressOf, elsewhere, HOME, namedIn, titleOf } from '../data/address'
 import { attributeOf } from '../data/lines'
-import { PIECES } from './definitions'
+import { IN_DOCS, PIECES } from './definitions'
 import { demos } from './demos'
 import { wake } from './drawing'
 import * as Crate from './geometry'
@@ -94,6 +94,7 @@ function open(p: Thing, first?: Arrival): void {
   const [plain, detail] = p.def.words
   $('.say').textContent = plain
   $('.note').textContent = detail
+  $<HTMLAnchorElement>('.in-docs').href = IN_DOCS[p.def.name]!
   $('.lead').textContent = attributeOf(p.def, p.values)
   field.value = lineOf(p.def, p.values, true)
   sized()

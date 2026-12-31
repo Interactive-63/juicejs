@@ -31,6 +31,12 @@ describe('the juices', () => {
   it('fill in every line of a demonstration', () => {
     for (const shown of Object.values(CHANGES)) for (const { html = '', css = '', js = '' } of optionsOf(shown)) expect(html + css + js).not.toContain('@@')
   })
+
+  it('stay put for less motion where their own CSS slides something', () => {
+    const sliding = Object.entries(CHANGES).flatMap(([name, shown]) => optionsOf(shown).map(({ css = '' }) => [name, css] as const)).filter(([, css]) => /@keyframes[^@]*translate:|transition:[^;]*translate/.test(css))
+    expect(new Set(sliding.map(([name]) => name))).toEqual(new Set(['edge', 'toward']))
+    for (const [name, css] of sliding) expect(css, name).toContain('prefers-reduced-motion: reduce')
+  })
 })
 
 describe('the set-up files', () => {

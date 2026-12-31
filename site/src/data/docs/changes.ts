@@ -319,7 +319,13 @@ document.querySelector('button').onclick = () => {
 .door:not([data-juice-in])::before { translate: 0 101%; }
 .door[data-juice-out='top']::before { translate: 0 -101%; }
 .door[data-juice-out='left']::before { translate: -101% 0; }
-.door[data-juice-out='right']::before { translate: 101% 0; }`,
+.door[data-juice-out='right']::before { translate: 101% 0; }
+/* Fills at once for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .door::before {
+    transition: none;
+  }
+}`,
       },
     },
   },
@@ -405,6 +411,12 @@ messages.addEventListener('juice:expire', (event) => {
     translate: calc(var(--juice-toward, 1) * 90px);
     opacity: 0;
   }
+}
+/* Stays put for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  #steps p {
+    animation: none;
+  }
 }`,
     js: `const steps = document.querySelector('#steps')
 let now = 1
@@ -429,6 +441,12 @@ document.querySelector('#back').onclick = () => show(now - 1)`,
   from {
     translate: 0 calc(var(--juice-toward, 1) * 50px);
     opacity: 0;
+  }
+}
+/* Stays put for people who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  #steps p {
+    animation: none;
   }
 }`,
       },

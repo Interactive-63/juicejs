@@ -3,6 +3,7 @@
 import { play } from '../crate/juice'
 import { elsewhere } from '../data/address'
 import { startExamples } from './examples'
+import { startFades } from './fades'
 import { startFiles } from './files'
 import { relabel } from './labels'
 import { startLists } from './lists'
@@ -44,6 +45,7 @@ function startPage(): void {
   startExamples(pageEnds.signal)
   startLists()
   if ($('.explorer')) startFiles(pageEnds.signal)
+  startFades(pageEnds.signal)
 }
 
 // Starts what stays while pages of the docs are turned.

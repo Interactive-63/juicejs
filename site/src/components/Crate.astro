@@ -3,6 +3,7 @@
 // those scripts.
 import { innards } from '../crate/markup'
 import { addressOf } from '../data/address'
+import { placeOf } from '../data/docs/pages'
 import { juices, shared, type Juice } from '../data/juices'
 
 // Every third feedback piece is a lighter one.
@@ -13,7 +14,9 @@ const FILLED = ['edge', 'hold']
 // The classes a piece starts with.
 const classesOf = ({ name, layer }: Juice, i: number) => ['piece', layer, { light: layer == 'feedback' && i % LIGHT == 0, edge: name == 'edge', fills: FILLED.includes(name) }]
 
-const data = JSON.stringify({ juices, shared }).replaceAll('<', '\\u003c')
+// Where the docs have each juice, worked out here so that the scripts do not carry the docs with them.
+const docs = Object.fromEntries(juices.map(({ name }) => [name, placeOf(`juice-${name}`)]))
+const data = JSON.stringify({ juices, shared, docs }).replaceAll('<', '\\u003c')
 ---
 
 <div class="crate">
