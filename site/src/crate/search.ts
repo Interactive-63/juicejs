@@ -24,14 +24,15 @@ export function listenToSearch(): void {
     search()
   })
   find.addEventListener('keydown', (e) => {
-    if (e.key != 'Enter') return
+    if (e.key != 'Enter' || !find.value.trim()) return
     const found = pieces.filter(matches), best = found.find((p) => p.def.name.startsWith(state.q)) ?? found[0]
     if (!best) {
       J.play('nope', find)
       return
     }
     find.value = state.q = ''
-    go(best.def.name)
+    // Going to the piece that is already open lays nothing out, so the emptied search is laid out here.
+    state.open == best ? arrange() : go(best.def.name)
   })
   for (const key of keys) {
     key.addEventListener('click', () => {

@@ -3,6 +3,7 @@ import { demos } from './demos'
 import * as J from './juice'
 import { again, sized } from './knobs'
 import { $, field } from './page'
+import { lineOn } from './show-the-juice'
 import { state } from './state'
 
 // Listens to the line and its copy button.
@@ -62,6 +63,6 @@ export function listenToLine(): void {
       field.select()
       copy.textContent = 'Selected'
     }
-    setTimeout(() => (copy.textContent = 'Copy'), 1400)
+    setTimeout(() => (copy.textContent = state.lines ? lineOn(copy) : 'Copy'), 1400)
   })
 }

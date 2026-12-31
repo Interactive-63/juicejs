@@ -98,9 +98,8 @@ export const reorder: AttachedDef<ReorderParams> = {
     // The lifted row's offset along the flow when lifted, and the offsets it moves one to one between.
     let base = 0
     let bounds: Span = [0, 0]
-    // Lifted by keys rather than a pointer, a cancelled drop waiting for the host, and the node being moved.
+    // Lifted by keys rather than a pointer, and the node being moved.
     let keys = false
-    let busy = false
     let moving = false
     // The pointer: its travel along the axis since the press, and where it is.
     let delta = 0
@@ -222,7 +221,6 @@ export const reorder: AttachedDef<ReorderParams> = {
       frame?.()
       wait?.()
       frame = wait = row = keeper.left = undefined
-      busy = false
       rows.forEach((other) => other != lifted && keeper.send(other, ZERO))
       keeper.send(lifted, ZERO, undefined, speed, p.drop)
       api.emit(lifted, 'reorderend', { from: origin, to: end })
@@ -249,7 +247,6 @@ export const reorder: AttachedDef<ReorderParams> = {
       }
       frame?.()
       frame = undefined
-      busy = true
       keeper.send(lifted, point(slot(lanes, from, to)), undefined, speed, p.drop)
       wait = api.clock.add(() => row && finish())
     }
@@ -273,6 +270,8 @@ export const reorder: AttachedDef<ReorderParams> = {
       }
     }
 
+    // First, so a handle that is not a valid selector stops the juice before anything listens.
+    ready()
     const keeper = keep(el, { stagger: 0, spring: p.spring }, api, changed)
 
     // A primary press on a row, or on its handle, that may respond. A field or editable text inside a row is left
@@ -284,6 +283,7 @@ export const reorder: AttachedDef<ReorderParams> = {
       const grip = p.handle ? target.closest(p.handle) : null
       if (p.handle ? !grip || !found.contains(grip) : target.closest(FIELDS) || (target as HTMLElement).isContentEditable) return false
       pressed = found
+      pointer = x ? event.clientX : event.clientY
       return event.pointerType == 'touch' && !p.handle ? REORDER_TOUCH_DELAY : 0
     }
 
@@ -332,7 +332,6 @@ export const reorder: AttachedDef<ReorderParams> = {
         warn('Rows of a juice-reorder list that cannot take focus cannot be reordered by keys. Add tabindex="0" to each row.', el)
       }
     }
-    ready()
     el.addEventListener('keydown', key as EventListener)
     el.addEventListener('focusout', blur as EventListener)
 

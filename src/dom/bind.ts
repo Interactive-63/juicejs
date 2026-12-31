@@ -11,8 +11,6 @@ import { parseArgs } from './parse.js'
 /** The "whens" the binder owns. An attached juice may take one of these names only if it is itself a "when". */
 export const WHENS = ['click', 'hover', 'focus', 'inview', 'enter', 'leave', 'load', 'invalid', 'submit', 'change', 'input']
 const FORM_WHENS = ['invalid', 'submit', 'change', 'input']
-// The attributes worth waking for on an element already on the page, besides the attached juices'.
-const WATCHED = ['off', 'load', 'inview', 'enter', 'leave']
 const POINTERS = ['mouse', 'pen']
 const DISABLED = ':disabled,[aria-disabled="true"]'
 
@@ -115,6 +113,18 @@ export function bind(root: Document | Element = document): () => void {
     }
   }
 
+  // Releases the blends an element holds: all of them, or those whose attribute it no longer carries.
+  function free(el: Element, all?: boolean): void {
+    const whens = holding.get(el)
+    whens?.forEach(([held], when) => {
+      if (all || read(el, when) == null) {
+        whens.delete(when)
+        held.release(el)
+      }
+    })
+    if (!whens?.size) holding.delete(el)
+  }
+
   // Plays the viewport "whens" for elements that crossed their threshold. An element starts outside, so its
   // first report out of view is no crossing. inview plays once; under juice-off it only marks the element seen.
   function crossed(entries: IntersectionObserverEntry[], observer: IntersectionObserver): void {
@@ -137,10 +147,15 @@ export function bind(root: Document | Element = document): () => void {
     }
   }
 
-  // Watches an element against its threshold, with one observer per threshold in use.
+  // Watches an element against its threshold, with one observer per threshold in use. An observer takes only a
+  // share from 0 to 1, so anything else is left at the configured one.
   function watch(el: Element): void {
-    const given = parseFloat(read(el, 'threshold')!)
-    const threshold = isNaN(given) ? config().inviewThreshold : given
+    const given = read(el, 'threshold')
+    let threshold = +(given || NaN)
+    if (!(threshold >= 0 && threshold <= 1)) {
+      if (process.env.NODE_ENV !== 'production' && given != null) warn(`juice-threshold is a share from 0 to 1, so "${given}" is ignored.`, el)
+      threshold = config().inviewThreshold
+    }
     let observer = observers.get(threshold)
     if (!observer) observers.set(threshold, (observer = new IntersectionObserver(crossed, { threshold })))
     observer.observe(el)
@@ -172,11 +187,12 @@ export function bind(root: Document | Element = document): () => void {
 
   // Brings an element in line with its attributes: load plays the first time, the viewport "whens" are
   // watched, events are listened for, and attached juices are attached, attached again with new arguments or
-  // detached. juice-off leaves nothing attached.
+  // detached. A blend held by an attribute it has lost is released. juice-off leaves nothing attached or held.
   function refresh(el: Element): void {
     // Most of a page carries no juice and holds none, so it is left before any lookup that climbs the tree.
-    if (!el.isConnected || (!attached.has(el) && !el.getAttributeNames().some(juiced))) return
+    if (!el.isConnected || (!attached.has(el) && !holding.has(el) && !el.getAttributeNames().some(juiced))) return
     const off = isOff(el)
+    free(el, off)
     if (!loaded.has(el) && read(el, 'load') != null) {
       loaded.add(el)
       if (!off) play(el, 'load')
@@ -215,8 +231,7 @@ export function bind(root: Document | Element = document): () => void {
 
   // Lets an element go: its holds released, its attached juices detached, no longer watched.
   function drop(el: Element): void {
-    holding.get(el)?.forEach(([held]) => held.release(el))
-    holding.delete(el)
+    free(el, true)
     attached.get(el)?.forEach(([, detach]) => detach())
     attached.delete(el)
     unwatch(el)
@@ -295,6 +310,7 @@ export function bind(root: Document | Element = document): () => void {
     for (const record of records) {
       if (record.type == 'attributes') {
         const name = record.attributeName!
+        if (!juiced(name)) continue
         if (name == `${short}off` || name == `${long}off`) each(record.target, refresh)
         else refresh(record.target as Element)
       } else {
@@ -303,13 +319,8 @@ export function bind(root: Document | Element = document): () => void {
       }
     }
   })
-  const names = [...WATCHED, ...[...defs.values()].filter((def) => def.kind == 'attached').map((def) => def.name)]
-  changes.observe(root, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: names.flatMap((name) => [short + name, long + name]),
-  })
+  // Every attribute is watched, as an event's name can be anything and a filter has to name each one.
+  changes.observe(root, { childList: true, subtree: true, attributes: true })
 
   let live = true
   // Stops listening and watching, and lets every element go.

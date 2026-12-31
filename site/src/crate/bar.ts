@@ -1,5 +1,5 @@
 // The juice bar: the real things that show a juice on its opened piece, such as a basket, an order or a card. Each
-// scene here takes the place of a plainer demonstration in demonstrations.ts or hands.ts, under the piece's word. The
+// scene sits under the piece's word, and `reveal` adds its scene to the plainer demonstration in demonstrations.ts. The
 // juice always plays for real, on the thing it is for.
 import * as Art from './art'
 import * as Crate from './geometry'
@@ -9,18 +9,10 @@ import * as Replay from './replay'
 import type { Demonstration, Fruit, Kit } from './types'
 
 // Makes the scenes, from what demonstrations.ts shares with them. `was` holds the plainer ones.
-export function createBar(kit: Kit, { was, wait, after, cue, thrown, rings, keep, wearing }) {
+export function createBar(kit: Kit, { was, after, cue, thrown, rings, keep, wearing, read, say }) {
   const { LIME, MANGO, RUBY } = Art
 
   const $ = (q, from) => from.querySelector(q)
-  // A line as the juices it plays.
-  const read = (line) => (typeof line == 'string' ? J.parse(line) : line)
-  // Changes the note under the word.
-  const say = (p, text) => {
-    if (p.note == text) return
-    p.note = text
-    kit.wake()
-  }
   // A point on an element, as shares of its box.
   const on = (el, u = 0.5, v = 0.5) => {
     const { x, y, w, h } = kit.placeIn(el)

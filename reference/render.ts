@@ -21,6 +21,9 @@ export const REDUCED = {
   off: 'left off',
 }
 
+/** What one juice does for somebody who asks for less motion. */
+export const less = (def: FiredDef<any> | AttachedDef<any>, own: JuiceWords): string => own.less ?? REDUCED[def.reduced]
+
 /** The fired juices by group, as juicejs/feedback exports them. */
 export const groups = Object.entries(feedback).filter((entry): entry is [string, FiredDef<any>[]] => Array.isArray(entry[1]))
 
@@ -74,7 +77,7 @@ function fired(def: FiredDef<any>): string[] {
   return [
     `#### ${def.name}`,
     '',
-    `${own.does}. \`${def.name}${def.args?.length ? `(${def.args.map((name) => kebab(String(name))).join(', ')})` : ''}\`.${starts.length ? ` Starts at ${starts.join(', ')}.` : ''} Reduced motion: ${REDUCED[def.reduced]}.`,
+    `${own.does}. \`${def.name}${def.args?.length ? `(${def.args.map((name) => kebab(String(name))).join(', ')})` : ''}\`.${starts.length ? ` Starts at ${starts.join(', ')}.` : ''} Reduced motion: ${less(def, own)}.`,
     '',
     ...settings(def, own),
   ]
@@ -89,7 +92,7 @@ function attached(def: AttachedDef<any>): string[] {
   return [
     `#### ${def.name}`,
     '',
-    `${own.does}. \`juice-${def.name}${value}\`. Reduced motion: ${REDUCED[def.reduced]}.${own.keyboard ? ` Keyboard: ${own.keyboard}.` : ''}`,
+    `${own.does}. \`juice-${def.name}${value}\`. Reduced motion: ${less(def, own)}.${own.keyboard ? ` Keyboard: ${own.keyboard}.` : ''}`,
     '',
     ...settings(def, own),
     ...(hands.length ? [`For CSS: ${hands.join(', ')}.`, ''] : []),
@@ -116,12 +119,15 @@ export function role(name: string): string[] {
   return [`\`${response} ${bounce}\``, `stops in ${settle} ms${past}`]
 }
 
+/** What an option is set to before anybody changes it, or nothing for one that starts unset. */
+export const option = (name: string): string => String((config() as unknown as Record<string, unknown>)[name] ?? '')
+
 /** Every attribute a fired juice can go in, and what it plays on. */
 export const whens: string[][] = [
   ...Object.entries(words.WHENS).map(([name, does]) => [`\`juice-${name}\``, does]),
   ['`juice-press`', 'pressed; held until it is let go. Needs `press` registered'],
   ['`juice-hold`', 'held to the end. Needs `hold` registered'],
-  ['`juice-on-<event>`', 'an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added`'],
+  ['`juice-on-<event>`', 'an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added`. HTML reads attributes in lower case, so the event needs a lower case name'],
   ['`juice-hover-end`, `juice-focus-end`, `juice-press-end`', 'the end of a hold'],
 ]
 
@@ -228,6 +234,8 @@ export function reference(): string {
     'Then write attributes:',
     '',
     ...code('html', FIRST),
+    'In React write `juice-press=""` and never a bare `juice-press`, since React drops an attribute that has no value.',
+    '',
     'A juice that is not registered does nothing. A blend plays the juices it has and skips the rest, with a warning while developing, so register every group your blends use.',
     '',
     'With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check, and `juice.tune()` opens the tuning panel: use it while making a page, and never for visitors.',
@@ -285,7 +293,7 @@ export function reference(): string {
     ...table(['Blend', 'For', 'Plays'], Object.entries(feedback.blends).map(([name, spec]) => [`\`${name}\``, words.BLENDS[name]!, `\`${blend(spec as JuiceSpec[]).replaceAll('|', '\\|')}\``])),
     '## The feel set',
     '',
-    'The values every juice reads, so one change retunes a site: `feel({ open: { response: 400, bounce: 0.1 } })`. A spring is how long it takes in ms (`response`) and how much it bounces (0 to 0.9), and can be given as a role, as `"400 0.1"` or as data. A stiffness and damping ratio convert: response is 6283 / √stiffness, bounce is 1 − damping ratio.',
+    'The values every juice reads, so one change retunes a site: `feel({ open: { response: 400, bounce: 0.1 } })`. A spring is how long it takes in ms (`response`) and how much it bounces (0 for none, 0.9 for a lot; below 0 it gets there more slowly), and can be given as a role, as `"400 0.1"` or as data. A stiffness and damping ratio convert: response is 6283 / √stiffness, bounce is 1 − damping ratio.',
     '',
     ...table(['Role', 'Value', 'For', ''], Object.entries(words.FEEL).map(([name, does]) => [`\`${name}\``, role(name)[0]!, does, role(name)[1]!])),
     '## Juice Box',
@@ -297,13 +305,13 @@ export function reference(): string {
     '',
     '`config({ sound: true })`.',
     '',
-    ...table(['Setting', 'Default', ''], Object.entries(words.CONFIG).map(([name, does]) => [`\`${name}\``, `\`${(config() as unknown as Record<string, unknown>)[name]}\``, does])),
+    ...table(['Setting', 'Default', ''], Object.entries(words.CONFIG).map(([name, does]) => [`\`${name}\``, option(name) && `\`${option(name)}\``, does])),
     '## A juice of your own',
     '',
     'For something the library does not have. Register it before `bind()`, and it is written like any other.',
     '',
     ...code('js', OWN),
-    'A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, options?)`, `after(fn)` for anything that must wait for its delay, and `timer(ms)`. It returns what it started. An attached juice is given `api`: `move(el)`, `spring(spring?)`, `feel(role)`, `pointer`, `clock`, `rect(el)`, `emit(el, name, detail?)`, `setVar(el, name, value)` and `setState(el, name, value?)`. It returns a function that stops it, and everything it did through `api` is undone for it. In TypeScript, the types are `FiredDef` and `AttachedDef`, from `juicejs`.',
+    'A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, options?)`, `after(fn)` for anything that must wait for its delay, and `timer(ms)`. It returns what it started. An attached juice is given `api`: `move(el)`, `spring(spring?)`, `feel(role)`, `pointer`, `clock`, `rect(el)`, `emit(el, name, detail?)`, `setVar(el, name, value)` and `setState(el, name, value?)`. It returns a function that stops it. The springs, moves, variables and states it was given through `api` are undone for it, and what it added to `clock` it takes off itself. In TypeScript, the types are `FiredDef` and `AttachedDef`, from `juicejs`.',
     '',
     '## Functions',
     '',

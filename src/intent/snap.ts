@@ -1,7 +1,7 @@
 // The decisions a drag makes, as pure numbers: its travel along an axis, where its snap points sit, which point
 // a release or a key goes to, and whether a press has become a drag.
 
-// How far a press moves before it is a drag rather than a click (the toggle specimen's figure).
+// How far a press moves before it is a drag rather than a click.
 export const DRAG_SLOP = 4
 // Progress closer than this counts as the same place.
 const SAME = 1e-6

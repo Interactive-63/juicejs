@@ -2,10 +2,10 @@
 // holds the ones that stay on their element and bar.ts the ones shown on a real thing. The juice being shown is always
 // really played, and whatever sets it up moves on Juice JS's own springs and clock.
 import { createBar } from './bar'
-import { DRAW_WORD } from './draw-word'
 import { createHands } from './hands'
 import * as J from './juice'
 import { MOUSE } from './page'
+import { pen, rewound } from './pen'
 import * as Replay from './replay'
 import type { Kit, Thing } from './types'
 
@@ -109,6 +109,13 @@ export function createDemonstrations(kit: Kit) {
     return el
   }
 
+  // Changes the note under the word.
+  function say(p, text) {
+    if (p.note == text) return
+    p.note = text
+    kit.wake()
+  }
+
   // Gives elements the line the visitor sees as an attribute, for the page itself to pick up as it would anywhere, and
   // keeps to it while the line is changed or typed in. Returns the way to take it off.
   function wearing(name, els) {
@@ -133,8 +140,8 @@ export function createDemonstrations(kit: Kit) {
   }
   // Ends what a piece is playing without a jump. One that cannot be hurried is stopped, or left to its own end.
   const finish = (p) => of(p).ends || p.runs?.forEach((run) => (of(p).cuts || run.holds ? run.stop() : Replay.hurry(run)))
-  // Clears what a play run backwards leaves: the browser keeps its first frame on, as it would before a delay.
-  const rewound = (el) => el.getAnimations().forEach((a) => a.playbackRate < 0 && a.cancel())
+  // A pen for a piece's word.
+  const penOf = (p: Thing) => pen(p.big, leave, p.fit?.size)
   // Brings something on to a piece.
   const enter = (el) => J.play('fade(0, mode:from, duration:240)', el)
   // Takes it off again.
@@ -302,7 +309,7 @@ export function createDemonstrations(kit: Kit) {
       // The solid word gives way to its outline, which one pen draws from the first letter to the last. Pressed again,
       // the line runs out the same way, and the one after that draws it afresh.
       dress(p) {
-        p.pen = pen(p.big, p.fit.size)
+        p.pen = penOf(p)
         p.note = 'Press it to draw it'
       },
       fitted: (p) => p.pen?.fit(p.fit.size),
@@ -464,89 +471,10 @@ export function createDemonstrations(kit: Kit) {
     },
   }
 
-  const hands = createHands(kit, { script, wait, after, cue, enter, leave, turnOver, wearing, of: (p) => of(p) })
+  const hands = createHands(kit, { script, wait, after, cue, enter, leave, turnOver, wearing, say })
   Object.assign(demos, hands.demos)
-  const bar = createBar(kit, { was: { ...demos }, wait, after, cue, thrown, rings, keep, wearing })
+  const bar = createBar(kit, { was: { ...demos }, after, cue, thrown, rings, keep, wearing, read, say })
   Object.assign(demos, bar.demos)
-
-  // The word "draw" as a line, in the size its solid word has.
-  function pen(parent, size) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.setAttribute('class', 'pen')
-    svg.innerHTML = `<g>${DRAW_WORD.paths.map((d) => `<path d="${d}"/>`).join('')}</g>`
-    parent.append(svg)
-    const lines = [...svg.querySelectorAll('path')], group = svg.firstElementChild
-    const lengths = lines.map((line) => line.getTotalLength()), all = lengths.reduce((a, b) => a + b, 0)
-    // From the middle of the solid word's line down to its baseline, at 100 px.
-    const BASELINE = 29.7
-    const fit = (to) => {
-      group.setAttribute('transform', `scale(${to / 100}) translate(${-DRAW_WORD.wide / 2} ${BASELINE})`)
-      svg.style.strokeWidth = String(Math.max(3.6, 260 / to))
-    }
-    fit(size)
-    // Each contour is blank, being drawn, or whole.
-    const marks = lines.map((line) => ({ line, is: 'blank', run: null }))
-    const blank = (m) => {
-      m.is = 'blank'
-      m.line.style.visibility = 'hidden'
-    }
-    marks.forEach(blank)
-    // How long a whole contour takes to run out, the gap before the next one does, and how fast one that is part drawn
-    // goes back along itself.
-    const OUT = 260, GAP = 55, BACK = 6
-    let clearing = null, turn = 0, drawn = false
-    // Takes the line off the page: whole contours run out at their ends, one after another if they are given a time to
-    // do it in, and the rest go back the way they came.
-    function clear(ms = 0) {
-      let before = 0
-      const gone = marks.filter((m) => m.is != 'blank').map((m, i) => {
-        const long = lengths[marks.indexOf(m)], time = ms ? { duration: (ms * long) / all, delay: (ms * before) / all, ease: 'linear' } : { duration: OUT * 2, delay: i * GAP, ease: 'ease-in' }
-        before += long
-        if (m.is == 'whole') m.run = J.play([{ type: 'draw', mode: 'to', ...time }], m.line)
-        else m.run.playbackRate = -BACK
-        const { run } = m
-        return run.finished.then(() => {
-          blank(m)
-          run.stop()
-          rewound(m.line)
-        })
-      })
-      return (clearing = Promise.all(gone).then(() => (clearing = null)))
-    }
-    // Each contour is one play of the juice, starting where the last one ends.
-    function write(ms) {
-      let before = 0
-      return Promise.all(marks.map((m, i) => {
-        const run = (m.run = J.play([{ type: 'draw', duration: (ms * lengths[i]) / all, delay: (ms * before) / all, ease: 'linear' }], m.line))
-        m.is = 'drawn part way'
-        m.line.style.visibility = ''
-        before += lengths[i]
-        return run.finished.then(() => m.run == run && (m.is = 'whole'))
-      }))
-    }
-    return {
-      fit,
-      // Whether there is a line to run out, drawn or on its way to being.
-      drawn: () => drawn,
-      draw(ms) {
-        const mine = ++turn
-        drawn = true
-        return {
-          finished: (clearing ?? clear()).then(() => mine == turn && write(ms)),
-          stop: () => turn++,
-        }
-      },
-      away(ms) {
-        turn++
-        drawn = false
-        return { finished: clearing ?? clear(ms), stop() {} }
-      },
-      remove() {
-        turn++
-        leave(svg)
-      },
-    }
-  }
 
   /* ---------- What the rest of the page calls ---------- */
 
@@ -575,8 +503,7 @@ export function createDemonstrations(kit: Kit) {
   return {
     loud,
     cue,
-    halt,
-    pen,
+    pen: penOf,
     keep,
     finish,
     turnOver,
@@ -601,7 +528,7 @@ export function createDemonstrations(kit: Kit) {
       const demo = of(p)
       if (demo.press) demo.press(p)
       else if (demo.act) demo.act(p)
-      else if (p.def.kind == 'fired' && !demo.busy?.(p)) perform(p, demo.next ? demo.next(p, line) : line, event)
+      else if (p.def.kind == 'fired') perform(p, demo.next ? demo.next(p, line) : line, event)
     },
     perform,
     // Puts an opened piece's juice on it, or on the part of it that shows it. Returns the way to take it off.

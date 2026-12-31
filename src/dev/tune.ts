@@ -14,7 +14,7 @@ import { library } from './library.js'
 import { SHARED } from './names.js'
 import { report } from './report.js'
 import { setupCode, type Changes } from './tune-code.js'
-import { FEEL_GROUPS, FEEL_READS, feelControl, feelRange, roundTo, settingControl, widen, type Control, type Range, type SpringPart } from './tune-controls.js'
+import { FEEL_READS, SPRING_ROLES, feelControl, feelRange, roundTo, settingControl, widen, type Control, type Range, type SpringPart } from './tune-controls.js'
 import { STYLE } from './tune-style.js'
 
 /** One named blend as the panel holds it: the juices and the options it was defined with. */
@@ -487,7 +487,7 @@ function tumbler(role: string): HTMLElement {
 
 // Every feel role: the springs as pads under their axis, then the tumblers in their groups.
 function feelSection(): HTMLElement[] {
-  const springs = FEEL_GROUPS.find((group) => group.name == 'Springs')!.roles
+  const springs = SPRING_ROLES
   return [
     h('p', { class: 'axis' }, h('span', {}, 'Quick'), h('span', {}, 'Bouncier upwards'), h('span', {}, 'Slow')),
     h('div', { class: 'pads' }, ...springs.map(padRow)),

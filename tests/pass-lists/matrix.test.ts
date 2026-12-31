@@ -74,12 +74,11 @@ describe('the pass-list table', () => {
   })
 })
 
-describe('gaps, for the owner to decide on', () => {
-  for (const row of MATRIX) {
-    for (const [i, cell] of row.cells.entries()) {
-      for (const check of checks(cell)) {
-        if (typeof check == 'string' && check.startsWith('gap')) it.todo(`${row.juice}, ${COLUMNS[row.layer][i]}: ${check}`)
-      }
+// Outside a describe, which may not be empty: most of the time there is no gap to list.
+for (const row of MATRIX) {
+  for (const [i, cell] of row.cells.entries()) {
+    for (const check of checks(cell)) {
+      if (typeof check == 'string' && check.startsWith('gap')) it.todo(`${row.juice}, ${COLUMNS[row.layer][i]}: ${check}`)
     }
   }
-})
+}

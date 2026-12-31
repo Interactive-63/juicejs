@@ -6,6 +6,7 @@ import { appearance, audio, flow, haptics, particles, screen, text, timing, tran
 import { particles as liveParticles } from '../../src/feedback/juices/particles/emit.js'
 import { drag, edge, hold, intent, linger, magnetic, near, patience, press, quiet, reorder, tilt, toward } from '../../src/intent/index.js'
 import { become, follow, open, smooth, travel } from '../../src/motion/index.js'
+import { frames } from '../frames.js'
 
 const DURATION_SCALE = 0.1
 const QUICK_SPRING = { response: 80, bounce: 0 }
@@ -83,14 +84,6 @@ const ATTACHED: Record<string, { markup: (off: string) => string; params?: Recor
 }
 
 let detach: (() => void) | undefined
-
-// Resolves after the given number of animation frames.
-function frames(count = 1): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
-}
 
 // Resolves once the predicate holds, checking each frame, or after the given number of frames.
 async function until(predicate: () => boolean, limit = GONE_WITHIN_FRAMES): Promise<boolean> {

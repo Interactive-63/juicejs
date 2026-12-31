@@ -5,6 +5,7 @@ import { elsewhere } from '../data/address'
 import { startExamples } from './examples'
 import { startFades } from './fades'
 import { startFiles } from './files'
+import { idOf } from './hash'
 import { relabel } from './labels'
 import { startLists } from './lists'
 import { readingNow, startMenu, turnMenu } from './menu'
@@ -13,7 +14,7 @@ import { startSearch } from './search'
 import { markWay } from './way'
 
 // The pages that share this header. Home is not one of them.
-const OURS = /^\/(get-started|docs|ui)\/([\w-]+\/)?$/
+const OURS = /^\/(get-started|docs)\/([\w-]+\/)?$/
 // How long the pointer rests on a link before its page is fetched, and how long after the last scroll the place is kept, ms.
 const MEANT = 70, SETTLED = 120
 
@@ -75,9 +76,11 @@ function swap(page: Document): void {
     }
   }
   startPage()
-  // What had the focus may have gone with the old page, and a screen reader is told what the new one is
-  if (!lost || $('main').contains(document.activeElement)) return
-  const title = $('h1')
+  // A screen reader is told what the new page is, once. Where what had the focus has gone with the old page, the focus
+  // moves to the new name and that is read. Otherwise it stays where it is and the name is said from the side.
+  const title = $('h1'), gone = lost && !$('main').contains(document.activeElement)
+  $('#turned').textContent = gone ? '' : title.textContent
+  if (!gone) return
   title.tabIndex = -1
   title.focus({ preventScroll: true })
 }
@@ -85,7 +88,7 @@ function swap(page: Document): void {
 // Scrolls to where an address leads: a place that was kept, a part of the page, or its top. Something smaller than a
 // part is marked, since it is not at the top of the window.
 function land(hash: string, y?: number): void {
-  const part = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+  const part = hash && document.getElementById(idOf(hash))
   if (y != null) scrollTo(0, y)
   else if (part) {
     const whole = part.matches('section')
@@ -137,8 +140,21 @@ function linkAt({ target }: Event): HTMLAnchorElement | null {
   return link && link.origin == location.origin && !link.target && OURS.test(link.pathname) ? link : null
 }
 
+// Has the skip link take the focus past the header and the menu. It is handled on the link itself, so it is over before
+// the links that turn pages are asked.
+function listenToSkip(): void {
+  $('.skip').addEventListener('click', (event) => {
+    event.preventDefault()
+    const to = $('main article') ?? $('main')
+    to.tabIndex = -1
+    to.focus({ preventScroll: true })
+    to.scrollIntoView()
+  })
+}
+
 /** Listens to the links and to the browser's own buttons. */
 export function listenToLinks(): void {
+  listenToSkip()
   document.addEventListener('click', (event) => {
     const link = linkAt(event)
     if (!link || event.defaultPrevented || event.button || elsewhere(event)) return

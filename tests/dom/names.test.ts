@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import type { AttachedDef } from '../../src/core/registry.js'
 import { WHENS } from '../../src/dom/bind.js'
 
-// The modifier attributes an author writes (contracts section 11).
+// The modifier attributes an author writes.
 const MODIFIERS = ['channel', 'intensity', 'off', 'threshold', 'text', 'to']
 
 const layers = import.meta.glob<Record<string, unknown>>(['../../src/motion/**/*.ts', '../../src/intent/**/*.ts'], { eager: true })

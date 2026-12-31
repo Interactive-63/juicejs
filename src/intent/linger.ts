@@ -6,7 +6,7 @@
 import type { AttachedDef } from '../core/registry.js'
 import { short } from './shared.js'
 
-// A life when the attribute gives none, in ms (the specimen's message).
+// A life when the attribute gives none, in ms.
 export const LINGER_LIFE = 4000
 
 export const linger: AttachedDef<{ life: number }> = {

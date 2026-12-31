@@ -29,12 +29,13 @@ export const timeScale: FiredDef<TimeScaleParams> = {
   reduced: 'safe',
   // Once a firing, at once or after its delay: the newest slow-down sets the rate for its duration of real
   // time. Stopping it ends it at once. A freeze running meanwhile returns to whichever rate holds when it ends.
+  // A rate below 0, or one that is not a number, holds time still.
   play(ctx, p) {
     // Starts the slow-down and returns the handle that ends it.
     const start = () => {
-      const mine = { rate: p.rate, replaced: unfrozen() }
+      const mine = { rate: Math.max(p.rate, 0) || 0, replaced: unfrozen() }
       running.push(mine)
-      time.scale(p.rate)
+      time.scale(mine.rate)
       return realTime(p.duration as number, () => end(mine))
     }
     return ctx.index ? undefined : ctx.delay ? ctx.after(start) : start()

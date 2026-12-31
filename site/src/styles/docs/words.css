@@ -80,3 +80,8 @@ p {
 h1:focus {
   outline: 0;
 }
+/* Nor is the page that the skip link leads to, which would be a line round all of it */
+main:focus,
+main article:focus {
+  outline: 0;
+}

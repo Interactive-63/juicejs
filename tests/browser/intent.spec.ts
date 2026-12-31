@@ -1,6 +1,7 @@
 // The Intent juices in Chromium, Firefox and WebKit: press, drag with snap, edge, near, magnetic and tilt,
 // by mouse, keyboard and synthetic pointers, with reduced motion, disabled elements and detaching.
 import { expect, test, type Page } from '@playwright/test'
+import { box, openStage } from '../helpers/browser.js'
 
 // A 300 px track holding a 40 px knob at its start, so the knob's travel is 260 px.
 const TRAVEL = 260
@@ -10,20 +11,7 @@ const track = (attributes = 'juice-drag="x" juice-snap="start, end"', extra = ''
 // Opens the fixture, writes the markup into the stage, runs any setup, then binds the document. Page errors
 // and unhandled rejections are collected for the check after each test.
 async function open(page: Page, html: string, setup = ''): Promise<void> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  ;(page as Page & { errors?: string[] }).errors = errors
-  await page.goto('/fixtures/intent.html')
-  await page.waitForSelector('body[data-ready]', { state: 'attached' })
-  await page.evaluate(
-    ({ markup, code }) => {
-      document.querySelector('#stage')!.innerHTML = markup
-      new Function(code)()
-      ;(window as unknown as { unbind: () => void }).unbind = window.juiceIntent.bind()
-    },
-    { markup: html, code: setup },
-  )
-  await settle(page)
+  await openStage(page, { path: '/fixtures/intent.html', global: 'juiceIntent', frames: 3 }, html, setup)
 }
 
 // Waits a few frames.
@@ -35,11 +23,6 @@ const inline = (page: Page, id: string, property: string) =>
   page.evaluate(([target, name]) => window.juiceIntent.inline(target!, name!), [id, property])
 // How far the writer has moved an element along x, from its translate.
 const offset = async (page: Page, id: string) => parseFloat((await inline(page, id, 'translate')) || '0')
-
-// An element's box on the page.
-async function box(page: Page, id: string) {
-  return (await page.locator(`#${id}`).boundingBox())!
-}
 
 // Presses an element at its centre, moves by dx and dy in steps `gap` ms apart, waits `pause` ms and lets go.
 async function drag(page: Page, id: string, dx: number, dy = 0, { steps = 6, gap = 16, pause = 0 } = {}): Promise<void> {
@@ -269,7 +252,7 @@ test.describe('drag', () => {
     await page.mouse.down()
     await page.mouse.move(b.x + 20 + TRAVEL + 100, b.y + 20, { steps: 10 })
     await settle(page)
-    // The feel reference's formula for 100 px past the end of a 300 px track at give 0.73.
+    // The resistance formula for 100 px past the end of a 300 px track at give 0.73.
     expect(await offset(page, 'k')).toBeCloseTo(TRAVEL + 58.713, 1)
     expect(Number(await inline(page, 'k', '--juice-progress'))).toBeGreaterThan(1.2)
     await page.waitForTimeout(150)

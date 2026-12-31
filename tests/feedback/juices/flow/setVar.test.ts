@@ -69,3 +69,15 @@ it('does nothing without a name or a value, with a warning', () => {
   lib.play([{ type: 'setVar', name: 'accent' }], el)
   expect([el.declarations.size, warn.mock.calls.length]).toEqual([0, 1])
 })
+
+it("puts the author's value back when runs that overlap have all ended, keeping the newest until then", async () => {
+  const el = fakeFlowElement()
+  el.style.setProperty('--accent', 'black')
+  lib.play([{ type: 'setVar', name: 'accent', value: 'blue', duration: 300 }], el)
+  await timeline.advance(100)
+  lib.play([{ type: 'setVar', name: 'accent', value: 'green', duration: 300 }], el)
+  await timeline.advance(200)
+  expect(el.style.getPropertyValue('--accent')).toBe('green')
+  await timeline.advance(100)
+  expect(el.style.getPropertyValue('--accent')).toBe('black')
+})

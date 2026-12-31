@@ -7,6 +7,7 @@ import { bind } from '../../src/dom/index.js'
 import { transform } from '../../src/feedback/index.js'
 import { drag } from '../../src/intent/index.js'
 import { become, follow, open, smooth, travel } from '../../src/motion/index.js'
+import { frames } from '../frames.js'
 
 const EMITTED = ['travel', 'open', 'close', 'become', 'snap']
 
@@ -29,14 +30,6 @@ for (const name of EMITTED) {
   addEventListener(`juice:${name}`, (event) => events.push(`${(event.target as Element).id}:${name}`), true)
 }
 addEventListener('unhandledrejection', (event) => rejections.push(String(event.reason)))
-
-// Resolves after the given number of animation frames.
-function frames(count = 2): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
-}
 
 // Steps the manual clock by `ms` the given number of times.
 function step(count = 1, ms = 16): void {
@@ -64,6 +57,32 @@ function inline(id: string, property: string): string {
   return (document.getElementById(id) as HTMLElement).style.getPropertyValue(property)
 }
 
+// Runs fn and returns how often each element was measured while it ran: its box read or its content's height asked for.
+async function measured(fn: () => unknown): Promise<Map<Element, number>> {
+  const counts = new Map<Element, number>()
+  const count = (el: Element) => counts.set(el, (counts.get(el) ?? 0) + 1)
+  const box = Element.prototype.getBoundingClientRect
+  const height = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight')!
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    count(this)
+    return box.call(this)
+  }
+  Object.defineProperty(Element.prototype, 'scrollHeight', {
+    ...height,
+    get(this: Element) {
+      count(this)
+      return height.get!.call(this)
+    },
+  })
+  try {
+    await fn()
+  } finally {
+    Element.prototype.getBoundingClientRect = box
+    Object.defineProperty(Element.prototype, 'scrollHeight', height)
+  }
+  return counts
+}
+
 // Every style, data-juice-* state and --juice-* property left on the stage's elements.
 function leftovers(): string[] {
   return [...document.querySelectorAll('#stage *')].flatMap((el) => [
@@ -71,7 +90,7 @@ function leftovers(): string[] {
   ])
 }
 
-const lib = { bind, attach, config, clock, feel, events, rejections, attaches, frames, step, rest, box, inline, leftovers }
+const lib = { bind, attach, config, clock, feel, events, rejections, attaches, frames, step, rest, box, inline, measured, leftovers }
 
 declare global {
   interface Window {

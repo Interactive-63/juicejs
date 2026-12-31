@@ -63,9 +63,13 @@ function carrier(n: Named): Named | undefined {
 }
 
 // Fresh resting boxes for every named element, in one layout. Run by a press, a key press or a resize, it also
-// forgets every gone element, so a name is only handed on by a swap since the last gesture.
+// forgets every gone element, so a name is only handed on by a swap since the last gesture. The passes stop there
+// once nothing is named, and not at the last detach, as a swap may name the next element a moment later.
 function pass(event?: Event): void {
-  if (event) gone.clear()
+  if (event) {
+    gone.clear()
+    if (!named.size) listen(false)
+  }
   const list = [...named.values()]
   measure(list.map((n) => n.el)).forEach((box, i) => (list[i]!.box = box.width || box.height ? paged(box, 1) : undefined))
 }
@@ -206,7 +210,6 @@ export const become: AttachedDef<{ name: string; spring: SpringInput }> = {
       if (n.shown) leave(n)
       named.delete(el)
       observer!.unobserve(el)
-      if (!named.size) listen(false)
     }
   },
 }

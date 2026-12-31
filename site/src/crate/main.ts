@@ -4,6 +4,7 @@ import { PIECES } from './definitions'
 import { answerSplash, makeDemos } from './demos'
 import { bounds, keepDrawing, wake } from './drawing'
 import { bind } from './juice'
+import { sized } from './knobs'
 import { measure } from './labels'
 import { frame, scatter, solve, vary } from './layout'
 import { listenToLine } from './line-field'
@@ -74,5 +75,7 @@ addEventListener('resize', () => {
   // A phone's address bar sliding away changes only the height, which is left alone there.
   if (!state.ready || (innerWidth == width && innerWidth <= PHONE)) return
   width = innerWidth
+  // The line is sized by the window's width, and before the layout since its height counts in it.
+  sized()
   arrange()
 })

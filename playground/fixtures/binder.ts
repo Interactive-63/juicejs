@@ -3,6 +3,7 @@
 // into the stage and then binds.
 import { attach, config, define, use, type AttachApi } from '../../src/index.js'
 import { bind, parse } from '../../src/dom/index.js'
+import { frames } from '../frames.js'
 
 interface Play {
   id: string
@@ -60,14 +61,6 @@ function held(id: string): boolean {
 // Each play as "id:note", in order.
 function notes(): string[] {
   return plays.map((play) => `${play.id}:${play.note}`)
-}
-
-// Resolves after the given number of animation frames, so observers and mutation records have been delivered.
-function frames(count = 2): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 addEventListener('unhandledrejection', (event) => rejections.push(String(event.reason)))

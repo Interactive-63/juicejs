@@ -10,6 +10,7 @@ import { solveSpring } from '../../src/motion/solve.js'
 import type { SpringSpec } from '../../src/core/spring-input.js'
 import { spring, springAt, SPRING_PRECISION, SPRING_PRECISION_SCALE } from '../../src/motion/spring.js'
 import { contribute, flush } from '../../src/motion/writer.js'
+import { frames } from '../frames.js'
 
 export interface Check {
   label: string
@@ -119,14 +120,6 @@ function compareBoxes(label: string, actual: Box, expected: Box): Check[] {
 // A yes or no check.
 function flag(label: string, condition: boolean): Check {
   return { label, actual: condition ? 1 : 0, expected: 1, tolerance: 0 }
-}
-
-// Resolves after the given number of animation frames.
-function frames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 // An additive transform animation paused at a fixed time, so a reading never depends on timing.

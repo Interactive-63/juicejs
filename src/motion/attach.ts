@@ -11,6 +11,9 @@ import { rect } from './rect.js'
 import { spring } from './spring.js'
 import { contribute } from './writer.js'
 
+// The names of the juices each element has on, kept in development alone to notice one put on twice.
+let worn: WeakMap<Element, Set<string>> | undefined
+
 // Does nothing: the detach for a juice that did not attach.
 const none = () => {}
 
@@ -33,6 +36,11 @@ export function attach(el: Element, name: string, params?: object): () => void {
     return none
   }
   if (def.reduced == 'off' && reduced()) return none
+  if (process.env.NODE_ENV !== 'production') {
+    const names = (worn ??= new WeakMap()).get(el) ?? new Set()
+    if (names.has(name)) warn(`"${name}" is on this element already, so it now acts twice. Detach the first one before attaching it again.`, el)
+    worn.set(el, names.add(name))
+  }
   // Every spring and contribution handed out, and every element and property or attribute written.
   const made: { stop(): void }[] = []
   // Each element's written names, recorded once however often they are written: some juices write every frame.
@@ -75,6 +83,7 @@ export function attach(el: Element, name: string, params?: object): () => void {
   return () => {
     if (!attached) return
     attached = false
+    if (process.env.NODE_ENV !== 'production') worn?.get(el)?.delete(name)
     guard(() => off?.(), name)
     made.forEach((thing) => thing.stop())
     written.forEach((keys, target) =>

@@ -32,6 +32,8 @@ Then write attributes:
 <section juice-inview="enter">...</section>
 ```
 
+In React write `juice-press=""` and never a bare `juice-press`, since React drops an attribute that has no value.
+
 A juice that is not registered does nothing. A blend plays the juices it has and skips the rest, with a warning while developing, so register every group your blends use.
 
 With no bundler, one script has everything registered and the page bound. Its functions are on `juice`. `juice.dev.js` is the same with the warnings and the check, and `juice.tune()` opens the tuning panel: use it while making a page, and never for visitors.
@@ -84,7 +86,7 @@ An attached juice is an attribute of its own (`juice-travel`) and stays on its e
 | Juice | Kind |  |
 | --- | --- | --- |
 | `become` | attached | A new element grows out of the old one of the same name, which has gone: a card into its page |
-| `follow` | attached | Trails the mouse, or another element |
+| `follow` | attached | Trails the mouse, or another element. The mouse is not trailed under reduced motion |
 | `open` | attached | A panel springs open and closed. `<details>` needs nothing more; a `<dialog>` grows from the button that opened it; on anything else the value is its state, and `juice-open="false"` is closed |
 | `smooth` | attached | A value glides to each new one. Set `data-value` and draw with `--juice-value`; a `<progress>` or `<meter>` moves by itself |
 | `travel` | attached | On a list: its items glide to their new places when one is added, removed, moved or resized |
@@ -160,7 +162,7 @@ Events: `juice:become` (it has landed).
 
 #### follow
 
-Trails the mouse, or another element. `juice-follow="target"`. Reduced motion: arrives at once.
+Trails the mouse, or another element. The mouse is not trailed under reduced motion. `juice-follow="target"`. Reduced motion: arrives at once.
 
 | Setting | Default |  |
 | --- | --- | --- |
@@ -226,13 +228,13 @@ Dragged by hand: it stretches at its limits, and a flick carries on to the point
 
 For CSS: `--juice-progress` (0 to 1 along its way), `data-juice-dragging` (while it is held), `data-juice-point` (the point it is heading for).
 
-Events: `juice:dragstart` (it was picked up), `juice:snap` (it is heading for a point), `juice:dragend` (it was let go).
+Events: `juice:dragstart` (it was picked up), `juice:snap` (it came to rest on a point), `juice:dragend` (it was let go).
 
 #### edge
 
 Tells CSS which side the pointer came in by and left by, so a fill can follow it. `juice-edge`. Reduced motion: the same. Keyboard: Focus counts as in from the centre.
 
-For CSS: `--juice-in-x` (where it came in, 0 to 1 across), `--juice-in-y` (and 0 to 1 down), `--juice-out-x` (where it left, across), `--juice-out-y` (and down), `data-juice-in` (`top`, `right`, `bottom` or `left`, while it is in), `data-juice-out` (the side it left by).
+For CSS: `--juice-in-x` (where it came in, 0 to 1 across), `--juice-in-y` (and 0 to 1 down), `--juice-out-x` (where it left, across), `--juice-out-y` (and down), `data-juice-in` (`top`, `right`, `bottom`, `left` or `centre`, while it is in), `data-juice-out` (the same, for where it left).
 
 #### hold
 
@@ -434,11 +436,11 @@ Lights the edge of the element's shape. `glow(size, color)`. Starts at `duration
 
 #### draw
 
-Draws a line in from its start; with `mode:to`, runs it out at its end. Plays on an SVG shape with a stroke; from an icon, `draw(target:within:path)`. `draw(duration)`. Starts at `duration` 360, `ease` circ, `mode` from. Reduced motion: at a fraction of its strength.
+Draws a line in from its start; with `mode:to`, runs it out at its end. Plays on an SVG shape with a stroke; from an icon, `draw(target:within:path)`. `draw(duration)`. Starts at `duration` 360, `ease` circ, `mode` from. Reduced motion: fades in place.
 
 #### reveal
 
-Opens the element from one side, or from its centre. `reveal(from, duration)`. Starts at `duration` 500, `ease` circ, `mode` from. Reduced motion: at a fraction of its strength.
+Opens the element from one side, or from its centre. `reveal(from, duration)`. Starts at `duration` 500, `ease` circ, `mode` from. Reduced motion: fades in place.
 
 | Setting | Default |  |
 | --- | --- | --- |
@@ -628,7 +630,7 @@ Floats a word up and away. `floatText(text)`. Starts at `duration` 800. Reduced 
 
 #### countUp
 
-Counts a number to its new value. The element must hold only text. `countUp(to, duration)`. Starts at `duration` 800. Reduced motion: in full.
+Counts a number to its new value. The element must hold only text. `countUp(to, duration)`. Starts at `duration` 800. Reduced motion: arrives at once.
 
 | Setting | Default |  |
 | --- | --- | --- |
@@ -647,7 +649,7 @@ Uncovers the text through changing letters. The element must hold only text. `sc
 
 #### roll
 
-Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. The element must hold only text. `roll(to)`. Starts at `stagger` 40, `ease` spring(482, 0.18). Reduced motion: at a fraction of its strength.
+Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. The element must hold only text. `roll(to)`. Starts at `stagger` 40, `ease` spring(482, 0.18). Reduced motion: arrives at once.
 
 | Setting | Default |  |
 | --- | --- | --- |
@@ -777,7 +779,7 @@ Raises the element a little, for a hover. `lift(y, amount)`. Starts at `duration
 | `juice-input` | a key is typed in a field |
 | `juice-press` | pressed; held until it is let go. Needs `press` registered |
 | `juice-hold` | held to the end. Needs `hold` registered |
-| `juice-on-<event>` | an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added` |
+| `juice-on-<event>` | an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added`. HTML reads attributes in lower case, so the event needs a lower case name |
 | `juice-hover-end`, `juice-focus-end`, `juice-press-end` | the end of a hold |
 
 A hold plays to its strongest and stays there, then goes back.
@@ -830,7 +832,7 @@ A hold plays to its strongest and stays there, then goes back.
 
 ## The feel set
 
-The values every juice reads, so one change retunes a site: `feel({ open: { response: 400, bounce: 0.1 } })`. A spring is how long it takes in ms (`response`) and how much it bounces (0 to 0.9), and can be given as a role, as `"400 0.1"` or as data. A stiffness and damping ratio convert: response is 6283 / √stiffness, bounce is 1 − damping ratio.
+The values every juice reads, so one change retunes a site: `feel({ open: { response: 400, bounce: 0.1 } })`. A spring is how long it takes in ms (`response`) and how much it bounces (0 for none, 0.9 for a lot; below 0 it gets there more slowly), and can be given as a role, as `"400 0.1"` or as data. A stiffness and damping ratio convert: response is 6283 / √stiffness, bounce is 1 − damping ratio.
 
 | Role | Value | For |  |
 | --- | --- | --- | --- |
@@ -881,6 +883,7 @@ A tuned set on plain HTML elements, with no attributes to write: `import { box }
 | `inviewThreshold` | `0.25` | how much of an element must be in view, 0 to 1 |
 | `hoverOnFocus` | `true` | `false` stops keyboard focus counting as a hover |
 | `prefix` | `juice` | what attributes start with; set it before `bind()` |
+| `seed` |  | a number that makes every random choice the same each time, for tests |
 | `clock` | `auto` | `manual` moves the shared clock only through `clock.step(ms)`, for tests; the browser's own animations, delays and pauses play on |
 
 ## A juice of your own
@@ -915,7 +918,7 @@ use({
 })
 ```
 
-A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, options?)`, `after(fn)` for anything that must wait for its delay, and `timer(ms)`. It returns what it started. An attached juice is given `api`: `move(el)`, `spring(spring?)`, `feel(role)`, `pointer`, `clock`, `rect(el)`, `emit(el, name, detail?)`, `setVar(el, name, value)` and `setState(el, name, value?)`. It returns a function that stops it, and everything it did through `api` is undone for it. In TypeScript, the types are `FiredDef` and `AttachedDef`, from `juicejs`.
+A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, options?)`, `after(fn)` for anything that must wait for its delay, and `timer(ms)`. It returns what it started. An attached juice is given `api`: `move(el)`, `spring(spring?)`, `feel(role)`, `pointer`, `clock`, `rect(el)`, `emit(el, name, detail?)`, `setVar(el, name, value)` and `setState(el, name, value?)`. It returns a function that stops it. The springs, moves, variables and states it was given through `api` are undone for it, and what it added to `clock` it takes off itself. In TypeScript, the types are `FiredDef` and `AttachedDef`, from `juicejs`.
 
 ## Functions
 

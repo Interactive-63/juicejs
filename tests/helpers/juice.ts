@@ -15,15 +15,17 @@ export interface JuiceRun {
   handle: unknown
 }
 
+// The height of the stand-in target.
+const BOX_HEIGHT = 60
+
 interface Setting {
   hold?: boolean
   intensity?: number
   seed?: number
-  height?: number
   reduced?: boolean
   index?: number
   event?: Event
-  /** The target; a box of the given height by default. */
+  /** The target; a plain box by default. */
   el?: object
 }
 
@@ -31,7 +33,7 @@ interface Setting {
 export function keyframesOf(
   def: FiredDef<any>,
   spec: object = {},
-  { hold = false, intensity = 1, seed = 1, height = 60, reduced = false, index = 0, event, el }: Setting = {},
+  { hold = false, intensity = 1, seed = 1, reduced = false, index = 0, event, el }: Setting = {},
 ): JuiceRun {
   const rand = mulberry32(seed)
   const p = params(def, spec, { intensity }, rand, reduced)
@@ -41,8 +43,9 @@ export function keyframesOf(
     rand,
     reduced,
     index,
+    delay: p.delay + index * p.stagger,
     event,
-    el: el ?? { offsetHeight: height },
+    el: el ?? { offsetHeight: BOX_HEIGHT },
     animate: (keyframes: Keyframe[], options?: KeyframeAnimationOptions, node?: Element) => (
       Object.assign(run, { frames: keyframes, options, node }), keyframes
     ),

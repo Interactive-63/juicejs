@@ -8,7 +8,7 @@ import type { SpringInput } from '../core/spring-input.js'
 import { measure } from './rect.js'
 import { contribute, flush } from './writer.js'
 
-// How long a new child waits while the others make room, in ms ("Room first" in the feel reference).
+// How long a new child waits while the others make room, in ms.
 export const TRAVEL_LEAD = 70
 // The scale a new child pops in from, at full intensity.
 export const TRAVEL_POP_FROM = 0.83
@@ -74,7 +74,7 @@ export function keep(el: Element, p: { stagger: number; spring: SpringInput }, a
   let frame: (() => void) | undefined
 
   // The container and every child measured in one layout: each laid-out child with its fresh corner, in
-  // document order. A child with no box (hidden) is left out, so it pops in again when shown.
+  // document order. A child with no box (hidden) is left out but still watched, so it pops in when shown.
   const read = (): [Element, Point][] => {
     const children = [...el.children]
     const [base, ...boxes] = measure([el, ...children])
@@ -82,7 +82,13 @@ export function keep(el: Element, p: { stagger: number; spring: SpringInput }, a
     const scroll: Point = [el.scrollLeft, el.scrollTop]
     return children.flatMap((child, i) => {
       const box = boxes[i]!
-      return box.width || box.height ? [[child, corner(box, base!, scroll, rtl)] as [Element, Point]] : []
+      if (box.width || box.height) return [[child, corner(box, base!, scroll, rtl)] as [Element, Point]]
+      // One already watched is left alone, so a hiding the observer has yet to report is not lost.
+      if (!sizes.has(child)) {
+        sizes.set(child, [0, 0])
+        observer.observe(child, { box: 'border-box' })
+      }
+      return []
     })
   }
 
@@ -98,7 +104,10 @@ export function keep(el: Element, p: { stagger: number; spring: SpringInput }, a
   const forget = (child: Element, kid: Kid) => {
     kid.mover.stop()
     if (kid.lead > 0) api.setState(child, 'entering', false)
-    observer.unobserve(child)
+    if (child.parentElement != el) {
+      observer.unobserve(child)
+      sizes.delete(child)
+    }
     kids.delete(child)
   }
 

@@ -1,4 +1,4 @@
-// The blend runtime, contracts sections 4, 5 and 8: named blends, interrupts and cooldowns, steps and
+// The blend runtime: named blends, interrupts and cooldowns, steps and
 // pause, chance, missing and throwing juices, targets and stagger, reduced motion and the flash limiter,
 // repeats, the run reaching every handle, hold and release, stop, and elements leaving the page.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -343,6 +343,30 @@ describe('reduced motion and flashes', () => {
     lib.play([{ type: 'flash' }], fakeTarget())
     expect(ping.plays).toHaveLength(4)
   })
+
+  it.each(['off', 'on'] as const)('holds a repeating flash to the limit with reduced motion %s, the refused ones still taking their time', async (reducedMotion) => {
+    lib.config({ reducedMotion })
+    lib.use({ ...slide.def, name: 'flash', reduced: 'safe', flashes: true })
+    const run = lib.play([{ type: 'flash', duration: 100, repeat: 9 }], fakeTarget())
+    for (let i = 0; i < 9; i++) {
+      await timeline.advance(100)
+      await timeline.advance(1)
+    }
+    expect(slide.plays).toHaveLength(3)
+    expect(await settled(run.finished)).toBe(false)
+    await timeline.advance(100)
+    expect(await settled(run.finished)).toBe(true)
+  })
+
+  it('asks the limiter once for targets that flash together, and once for each of a stagger', () => {
+    lib.use({ ...ping.def, name: 'flash', flashes: true })
+    const target = Array.from({ length: 5 }, () => fakeTarget())
+    lib.play([{ type: 'flash', target }], fakeTarget())
+    expect(ping.plays).toHaveLength(5)
+    timeline.now += 1000
+    lib.play([{ type: 'flash', target, stagger: 100 }], fakeTarget())
+    expect(ping.plays).toHaveLength(8)
+  })
 })
 
 describe('repeat', () => {
@@ -362,6 +386,16 @@ describe('repeat', () => {
     expect(new Set(xs).size).toBe(3)
     await timeline.advance(1000)
     expect(slide.plays).toHaveLength(3)
+    expect(await settled(run.finished)).toBe(true)
+  })
+
+  it('stops repeating once its element has left the page', async () => {
+    const el = fakeTarget()
+    const run = lib.play([{ type: 'slide', repeat: Infinity }], el)
+    Object.assign(el, { isConnected: false })
+    await timeline.advance(100)
+    await timeline.advance(1000)
+    expect(slide.plays).toHaveLength(1)
     expect(await settled(run.finished)).toBe(true)
   })
 
@@ -499,6 +533,19 @@ describe('hold and release', () => {
     expect(animation!.playState).toBe('finished')
     expect(animationsOn(el)).toHaveLength(1)
     expect(el.getAnimations()).toHaveLength(0)
+  })
+
+  it('after a release, stop still reaches what is left to finish', async () => {
+    const cancel = vi.fn()
+    const handle = { finished: new Promise<void>(() => {}), cancel, finish() {}, pause() {}, play() {}, playbackRate: 1 }
+    lib.use({ ...ping.def, name: 'sparkle', play: () => handle })
+    const el = fakeTarget()
+    const b = lib.blend([{ type: 'sparkle' }])
+    b.hold(el)
+    b.release(el)
+    expect(cancel).not.toHaveBeenCalled()
+    b.stop(el)
+    expect(cancel).toHaveBeenCalledTimes(1)
   })
 
   it('does nothing on release when nothing is held', () => {

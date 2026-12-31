@@ -4,6 +4,7 @@
 // missing juice; attached juices leave nothing, survive their element going and end right under reduced motion; and
 // Intent juices give no response on a disabled element. No page error or unhandled rejection anywhere.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 import { ANSWERS_THE_PAGE, checks, MATRIX, PEN, TOUCH, type Row } from '../pass-lists/matrix.js'
 
 // How far the pointer travels with the button down, and how long it holds still before letting go, so a release
@@ -27,11 +28,7 @@ const ATTACHED = MATRIX.filter((row) => row.layer != 'feedback')
 
 // Opens the fixture page once the library is on the window, collecting page errors for the test to check.
 async function open(page: Page): Promise<string[]> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto('/fixtures/pass-lists.html')
-  await page.waitForSelector('body[data-ready]')
-  return errors
+  return (await openPage(page, '/fixtures/pass-lists.html')).errors
 }
 
 // Every error the page raised, unhandled rejections included.

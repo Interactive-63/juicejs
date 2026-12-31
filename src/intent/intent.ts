@@ -6,10 +6,10 @@ import type { AttachedDef } from '../core/registry.js'
 import { warn } from '../core/warn.js'
 import { disabled, HOVERING } from './shared.js'
 
-// How long after a group's member stops being active the next one is active at once, in ms (the specimen's).
+// How long after a group's member stops being active the next one is active at once, in ms.
 export const INTENT_WARM = 700
 // How far the near edge of controls is lengthened at each end, in px, and how many pointer moves back the
-// triangle starts (the specimen's).
+// triangle starts.
 export const INTENT_TRIANGLE_PAD = 24
 export const INTENT_TRIANGLE_FROM = 4
 

@@ -4,6 +4,7 @@ import { clock } from '../../../core/clock.js'
 import { config } from '../../../core/config.js'
 import type { Handle, Num, PlayContext } from '../../../core/registry.js'
 import { emitPoint } from '../../point.js'
+import { num } from '../../range.js'
 
 export interface ParticleParams {
   count: number
@@ -84,11 +85,6 @@ let idle = 0
 
 // The answer to a pause that needs none.
 function noop(): void {}
-
-// One particle's own value: the number, or one rolled from a [min, max] pair. A plain number draws nothing.
-function roll(value: Num, rand: () => number): number {
-  return Array.isArray(value) ? value[0] + rand() * (value[1] - value[0]) : value
-}
 
 // A particle `dt` ms later: gravity adds to its velocity, drag takes away a share of it that does not depend on
 // the frame rate, then it moves, turns and turns over. In the last FADE_SHARE of its life its opacity and size
@@ -205,21 +201,23 @@ function clear(emission: Emission): void {
 
 // Throws `count` particles (rounded up) from the target's point, now or after the delay, each in its own
 // direction inside the cone, with its own speed, life and size from their ranges and a colour of its own from
-// the list. Past config.maxParticles the oldest on the page go first. The handle finishes when the last of these
-// dies; stopping or finishing it takes them away at once. Its rate, pause and play do nothing: time reaches
-// particles through the clock.
+// the list. With no point to start from it throws none. One play throws no more than config.maxParticles, and
+// past that many on the page the oldest go first. The handle finishes when the last of these dies; stopping or
+// finishing it takes them away at once. Its rate, pause and play do nothing: time reaches particles through the
+// clock.
 export function emit(ctx: PlayContext, p: ParticleParams): Handle | void {
   // Throws the particles and returns the handle that ends with them.
   const start = () => {
-    const count = Math.ceil(p.count)
-    if (!(count > 0)) return
-    const [x, y] = emitPoint(ctx, p.at)
+    const count = Math.min(Math.ceil(p.count), config().maxParticles)
+    const point = emitPoint(ctx, p.at)
+    if (!(count > 0) || !point) return
+    const [x, y] = point
     const colors = colorsOf(ctx.el, p.colors)
     const emission: Emission = { live: count, done: noop }
     const finished = new Promise<void>((resolve) => (emission.done = resolve))
     for (let i = 0; i < count; i++) {
       const angle = (p.angle + (ctx.rand() - 0.5) * p.spread) * DEGREE
-      const speed = roll(p.speed, ctx.rand)
+      const speed = num(p.speed, ctx.rand)
       particles.push({
         x: x!,
         y: y!,
@@ -229,10 +227,10 @@ export function emit(ctx: PlayContext, p: ParticleParams): Handle | void {
         spin: (ctx.rand() * 2 - 1) * (SPINS[p.shape] ?? 0),
         flip: 0,
         flipRate: p.shape == 'strip' ? (ctx.rand() * 2 - 1) * FLIP_RATE : 0,
-        size: roll(p.size, ctx.rand),
+        size: num(p.size, ctx.rand),
         color: colors[Math.floor(ctx.rand() * colors.length)]!,
         age: 0,
-        life: roll(p.life, ctx.rand),
+        life: num(p.life, ctx.rand),
         gravity: p.gravity,
         drag: p.drag,
         shape: p.shape,

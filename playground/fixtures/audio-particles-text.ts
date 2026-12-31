@@ -5,6 +5,7 @@ import { blend, clock, config, define, feel, play, preload, sounds, time, use } 
 import { audio, haptics, particles as particleJuices, text, transform } from '../../src/feedback/index.js'
 import { particles } from '../../src/feedback/juices/particles/emit.js'
 import { toneBytes, toneUrl } from '../tone.js'
+import { frames } from '../frames.js'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 const counts = { contexts: 0, starts: 0, presses: 0 }
@@ -37,14 +38,6 @@ function makeBox(classes = ''): HTMLElement {
   el.textContent = 'Box'
   stage.append(el)
   return el
-}
-
-// Resolves after the given number of animation frames.
-function frames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 // Resolves once the predicate holds, checking each frame, or after the given number of frames.

@@ -6,6 +6,7 @@ import { bind } from '../../src/dom/index.js'
 import { transform } from '../../src/feedback/index.js'
 import { drag, hold, intent, linger, patience, quiet, reorder, toward } from '../../src/intent/index.js'
 import { travel } from '../../src/motion/index.js'
+import { frames } from '../frames.js'
 
 const PROBE_DURATION_MS = 200
 const EMITTED = ['reorderstart', 'reordermove', 'reorder', 'reorderend', 'hold', 'holdcancel', 'active', 'inactive', 'expire', 'toward', 'quiet', 'snap']
@@ -50,14 +51,6 @@ const measure = Element.prototype.getBoundingClientRect
 Element.prototype.getBoundingClientRect = function (this: Element) {
   if (measures.counting) measures.count++
   return measure.call(this)
-}
-
-// Resolves after the given number of animation frames.
-function frames(count = 2): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 // An element's inline value for a property, or '' when none.

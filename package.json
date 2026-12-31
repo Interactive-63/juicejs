@@ -6,41 +6,41 @@
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
-  "engines": {
-    "node": ">=22"
-  },
+  "keywords": ["animation", "motion", "interaction", "micro-interactions", "spring", "gestures", "drag-and-drop", "particles", "ui", "vanilla-js"],
   "files": [
     "dist",
     "REFERENCE.md"
   ],
+  "unpkg": "./dist/juice.js",
+  "jsdelivr": "./dist/juice.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./motion": {
       "types": "./dist/motion/index.d.ts",
-      "import": "./dist/motion.js"
+      "default": "./dist/motion.js"
     },
     "./feedback": {
       "types": "./dist/feedback/index.d.ts",
-      "import": "./dist/feedback.js"
+      "default": "./dist/feedback.js"
     },
     "./dom": {
       "types": "./dist/dom/index.d.ts",
-      "import": "./dist/dom.js"
+      "default": "./dist/dom.js"
     },
     "./intent": {
       "types": "./dist/intent/index.d.ts",
-      "import": "./dist/intent.js"
+      "default": "./dist/intent.js"
     },
     "./box": {
       "types": "./dist/box/index.d.ts",
-      "import": "./dist/box.js"
+      "default": "./dist/box.js"
     },
     "./dev": {
       "types": "./dist/dev/index.d.ts",
-      "import": "./dist/dev.js"
+      "default": "./dist/dev.js"
     }
   },
   "scripts": {
@@ -54,6 +54,7 @@
     "test:browser": "playwright test",
     "size": "size-limit",
     "verify": "npm run check && npm run test && npm run build && npm run size",
+    "prepublishOnly": "npm run verify",
     "reference": "vitest run tests/reference --update",
     "release:local": "node scripts/release-local.mjs"
   },

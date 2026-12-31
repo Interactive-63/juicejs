@@ -1,6 +1,7 @@
 // Motion in Chromium, Firefox and WebKit: the writer on real elements, warnings, removal mid-move, rest on
 // the real clock, the first frame after a click, and the clock holding still with animations in a freeze.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 
 const BOX_TOLERANCE_PX = 0.05
 const FREEZE_TOLERANCE_MS = 0.001
@@ -8,8 +9,7 @@ const CONTINUITY_TOLERANCE_PX = 1e-6
 
 // Opens the fixture page once the library is on the window.
 async function open(page: Page): Promise<void> {
-  await page.goto('/fixtures/motion.html')
-  await page.waitForSelector('body[data-ready]')
+  await openPage(page, '/fixtures/motion.html')
 }
 
 test('on the manual clock, a moved element composes with its authored transform and leaves nothing behind', async ({ page }, testInfo) => {

@@ -30,6 +30,9 @@ export interface Hand {
   release(speed: { x: number; y: number }, moved: boolean, event: Event): void
 }
 
+// The pointer something has lifted under, so of two gestures around one press only the first to lift has it.
+let taken: number | undefined
+
 // The pointer gesture under drag and reorder: one primary pointer, the slop and the hand-back across the axis, a
 // lift held still for a wait, capture, release with the hand's speed, and the click after a drag cancelled once.
 // Selection and the browser's own drag are held off while pressed. The tracker is the caller's, to read the hand's
@@ -62,7 +65,10 @@ export function gesture(el: Element, api: AttachApi, hand: Hand, tracker = veloc
   }
 
   // The press becomes a lift: the pointer is captured, so it is followed off the element and out of the window.
+  // A press another gesture has already lifted under is handed back.
   function begin(event: PointerEvent): void {
+    if (taken == event.pointerId) return end(event)
+    taken = event.pointerId
     lifted = true
     waiting?.()
     waiting = undefined
@@ -106,13 +112,14 @@ export function gesture(el: Element, api: AttachApi, hand: Hand, tracker = veloc
       if (!verdict) return
       begin(event)
     }
-    hand.follow(dx, dy, event)
+    if (lifted) hand.follow(dx, dy, event)
   }
 
   // The press ends. Only a pointerup carries the hand's speed; a lift or a catch cancels the click after it.
   function end(event: Event): void {
     const speed = event.type == 'pointerup' ? tracker.get(event.timeStamp) : { x: 0, y: 0 }
     const moved = lifted || caught
+    if (lifted) taken = undefined
     listen(false)
     waiting?.()
     waiting = pointer = undefined
@@ -157,14 +164,14 @@ export function gesture(el: Element, api: AttachApi, hand: Hand, tracker = veloc
   return () => {
     own.forEach(([type, fn]) => el.removeEventListener(type, fn))
     el.removeEventListener('touchmove', hold)
+    if (lifted) taken = undefined
     listen(false)
     waiting?.()
     unclick?.()
   }
 }
 
-// The furthest a thrown thing leans, in degrees, and the springs it leans on while held and in flight (the
-// throw specimen's).
+// The furthest a thrown thing leans, in degrees, and the springs it leans on while held and in flight.
 export const DRAG_LEAN_MAX = 16
 const LEAN_HELD: SpringSpec = { response: 424, bounce: 0 }
 const LEAN_FLYING: SpringSpec = { response: 424, bounce: 0.1 }

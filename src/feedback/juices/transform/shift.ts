@@ -3,7 +3,7 @@ import type { FiredDef } from '../../../core/registry.js'
 import { pulse, px } from '../../pulse.js'
 
 interface ShiftParams {
-  /** px, or a string with its own unit, used as written and not scaled. */
+  /** px, or a string with its own unit, which intensity does not scale. Less motion still cuts it down. */
   x: number | string
   y: number | string
   attack: number
@@ -17,5 +17,5 @@ export const shift: FiredDef<ShiftParams> = {
   scales: ['x', 'y'],
   reduced: 'reduce',
   // The peak is a translate.
-  play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(${px(p.x)},${px(p.y)})` }, p)),
+  play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(${px(p.x, ctx)},${px(p.y, ctx)})` }, p)),
 }

@@ -99,8 +99,7 @@ export function fitted(t: Thing, shape: Shape, scale: number): void {
     t.face = face
     t.ink.className = `ink ${face}`
   }
-  // What stands in for the word can be taller than it.
-  const tall = (live && t.tall) || (measure(say.big, face).h * size) / 100
+  const tall = (measure(say.big, face).h * size) / 100
   const x = shape.x - shape.l, y = shape.y - shape.t + (live ? shape.h * (demos.of(t).low ?? 0) : 0)
   t.seat.style.transform = `translate(${x.toFixed(1)}px,${(y - roomy / 2).toFixed(1)}px)`
   t.ink.style.transform = `translate(-50%,-50%) scale(${(size / 100).toFixed(4)})`

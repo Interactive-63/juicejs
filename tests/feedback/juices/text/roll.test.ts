@@ -219,3 +219,9 @@ it('does nothing without a value to roll to, or on an element with children', ()
   expect(fire(parent, { to: '34' }).handle).toBeUndefined()
   expect([bare.textContent, parent.childElementCount]).toEqual(['12', 1])
 })
+
+it("rolls up for a rise written as a German page writes it", () => {
+  fakeTextDocument('de-DE')
+  const el = fakeTextElement('999')
+  expect(lines(fire(el, { to: '1.000' }).played)[0]).toBe(1)
+})

@@ -10,6 +10,9 @@ interface SetVarParams {
   value?: unknown
 }
 
+// The last timed run of each name on each element.
+const runs = new WeakMap<Element, Record<string, Handle>>()
+
 export const setVar: FiredDef<SetVarParams> = {
   name: 'setVar',
   kind: 'fired',
@@ -18,7 +21,8 @@ export const setVar: FiredDef<SetVarParams> = {
   raw: ['value'],
   reduced: 'safe',
   // Sets the property at once, or after its delay. Above a duration of 0 the inline value it replaced is put back,
-  // or the property removed if there was none, when the duration has passed or the run is stopped.
+  // or the property removed if there was none, when the duration has passed or the run is stopped. A newer play of
+  // the same name ends the one before it first, so what is put back is always the author's.
   play(ctx, p) {
     const el = ctx.el as HTMLElement
     if (!p.name || p.value == null || !el.style) {
@@ -28,17 +32,17 @@ export const setVar: FiredDef<SetVarParams> = {
     const name = p.name.startsWith('--') ? p.name : `--${p.name}`
     // Sets the value, and for a while returns the wait that puts the old one back.
     const start = (): Handle | void => {
+      const names = runs.get(el) ?? {}
+      runs.set(el, names)
+      names[name]?.cancel()
       const before = el.style.getPropertyValue(name)
       el.style.setProperty(name, String(p.value))
       if (p.duration) {
-        // Puts the replaced inline value back, or removes the property and an emptied style attribute.
-        return ctx.timer(p.duration as number, () => {
-          if (before) el.style.setProperty(name, before)
-          else {
-            el.style.removeProperty(name)
-            if (!el.getAttribute('style')) el.removeAttribute('style')
-          }
-        })
+        // Puts the replaced inline value back, an empty one removing the property, and an emptied style attribute goes.
+        return (names[name] = ctx.timer(p.duration as number, () => {
+          el.style.setProperty(name, before)
+          if (!el.getAttribute('style')) el.removeAttribute('style')
+        }))
       }
     }
     return ctx.delay ? ctx.after(start) : start()

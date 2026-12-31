@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { place, room, shift, slot, spans, type Span } from '../../src/intent/reorder.js'
 
-// Five 44 px rows, 8 px apart, from the top: the specimen's list.
+// Five 44 px rows, 8 px apart, from the top.
 const ROWS: Span[] = [0, 1, 2, 3, 4].map((i) => [i * 52, i * 52 + 44])
 // Its centre when moved by an offset from its own place.
 const centre = (rows: Span[], i: number, offset: number) => (rows[i]![0] + rows[i]![1]) / 2 + offset

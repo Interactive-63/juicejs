@@ -1,0 +1,15 @@
+---
+// What an address with no page of its own gives: that it has none, and the ways on.
+import DocsPageFrame from '../layouts/DocsPage.astro'
+---
+
+<DocsPageFrame title="Page not found | Juice JS" description="There is no page at this address." view="missing">
+  <main id="page-missing" class="view start missing">
+    <h1>Nothing here</h1>
+    <p class="lede">There is no page at this address. Check it for a typo or start from one of these.</p>
+    <div class="ways">
+      <a class="btn" href="/" juice-press><i class="rise"></i>See every juice</a>
+      <a class="btn y" href="/docs/" juice-press>Read the docs</a>
+    </div>
+  </main>
+</DocsPageFrame>

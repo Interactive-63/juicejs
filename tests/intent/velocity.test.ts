@@ -1,10 +1,10 @@
 // Intent's functions: the velocity window, the stale rule and the minimum span; where a release is projected;
-// and resistance past a limit against the feel reference's own formula.
+// and resistance past a limit against the band formula.
 import { afterEach, describe, expect, it } from 'vitest'
 import { feel } from '../../src/core/feel.js'
 import { project, resist, velocity, VELOCITY_STALE, VELOCITY_WINDOW } from '../../src/intent/velocity.js'
 
-// The feel reference's band(): how far a strip dragged `over` px past its end is shown, for a view `dim` wide.
+// The band() formula: how far a strip dragged `over` px past its end is shown, for a view `dim` wide.
 const band = (over: number, give: number, dim: number) => (1 - 1 / ((over * give) / dim + 1)) * dim
 
 afterEach(() => {
@@ -76,7 +76,7 @@ describe('project', () => {
 })
 
 describe('resist', () => {
-  it('matches the feel reference at three distances past the limit', () => {
+  it('matches the band formula at three distances past the limit', () => {
     for (const over of [30, 100, 300]) expect(resist(over, 300, 0.73)).toBeCloseTo(band(over, 0.73, 300), 9)
     expect(resist(100, 300, 0.73)).toBeCloseTo(58.713, 3)
   })

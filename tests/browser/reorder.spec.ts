@@ -2,6 +2,7 @@
 // the drop moving the node with no jump, a cancelled drop, edge scrolling, interruptions, disabled lists, reduced
 // motion and detaching.
 import { expect, test, type Page } from '@playwright/test'
+import { box, openStage } from '../helpers/browser.js'
 
 // Rows are 44 px tall and 8 px apart, so each row is 52 px below the last.
 const PITCH = 52
@@ -14,20 +15,7 @@ const list = (attributes = 'juice-reorder', ids = IDS, id = 'l', row = '') =>
 // Opens the fixture, writes the markup into the stage, runs any setup, then binds the document. Page errors are
 // collected for the check after each test.
 async function open(page: Page, html: string, setup = ''): Promise<void> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  ;(page as Page & { errors?: string[] }).errors = errors
-  await page.goto('/fixtures/intent-second.html')
-  await page.waitForSelector('body[data-ready]', { state: 'attached' })
-  await page.evaluate(
-    ({ markup, code }) => {
-      document.querySelector('#stage')!.innerHTML = markup
-      new Function(code)()
-      ;(window as unknown as { unbind: () => void }).unbind = window.juiceSecond.bind()
-    },
-    { markup: html, code: setup },
-  )
-  await settle(page)
+  await openStage(page, { path: '/fixtures/intent-second.html', global: 'juiceSecond', frames: 3 }, html, setup)
 }
 
 // Waits a few frames.
@@ -53,11 +41,6 @@ const clean = (page: Page, id = 'l', detached = false) =>
     [id, detached] as const,
   )
 const lifted = (page: Page, id: string) => page.getAttribute(`#${id}`, 'data-juice-lifted')
-
-// An element's box on the page.
-async function box(page: Page, id: string) {
-  return (await page.locator(`#${id}`).boundingBox())!
-}
 
 // Presses a row at its centre with the mouse and moves it by dy in steps `gap` ms apart, still held.
 async function hold(page: Page, id: string, dy: number, { steps = 6, gap = 16, dx = 0 } = {}): Promise<{ x: number; y: number }> {
@@ -196,6 +179,19 @@ test.describe('reorder by pointer', () => {
     await point(page, 'q', 'pointerup', q.x + 150, q.y + 60)
   })
 
+  test('of a list inside a row of another, only the inner one lifts', async ({ page }) => {
+    const inner = list('juice-reorder', ['p', 'q', 'r'], 'm')
+    await open(page, list('juice-reorder', ['a', 'b', 'c'], 'l').replace('>b<', ` style="height:auto">b${inner}<`))
+    await hold(page, 'p', 40)
+    expect([await lifted(page, 'p'), await lifted(page, 'b')]).toEqual(['', null])
+    await page.mouse.up()
+    // Let go, the outer list lifts as it always did.
+    await hold(page, 'a', 20)
+    expect(await lifted(page, 'a')).toBe('')
+    await page.mouse.up()
+    expect((await reorders(page)).filter((entry) => entry.startsWith('b:'))).toEqual([])
+  })
+
   test('a press on a field inside a row is left to the field', async ({ page }) => {
     await open(page, list().replace('>b<', '><input id="field" value="text">b<'))
     const f = await box(page, 'field')
@@ -270,6 +266,22 @@ test.describe('edge scrolling', () => {
     const r = await box(page, 'r1')
     expect(Math.abs(r.y + 22 - at.y)).toBeLessThan(2)
     await page.mouse.up()
+  })
+})
+
+test.describe('edge scrolling by touch', () => {
+  test('a touch held still away from the edges scrolls nothing', async ({ page }) => {
+    const ids = Array.from({ length: 40 }, (_, i) => `r${i}`)
+    await open(page, list('juice-reorder', ids))
+    await page.evaluate(() => scrollTo(0, 500))
+    const middle = page.viewportSize()!.height / 2
+    const id = await page.evaluate((y) => document.elementFromPoint(document.getElementById('r1')!.getBoundingClientRect().x + 50, y)!.closest('.row')!.id, middle)
+    const r = await box(page, id)
+    await point(page, id, 'pointerdown', r.x + 50, r.y + 22, { pointerType: 'touch' })
+    await expect.poll(() => lifted(page, id)).toBe('')
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => scrollY)).toBe(500)
+    await point(page, id, 'pointerup', r.x + 50, r.y + 22, { pointerType: 'touch' })
   })
 })
 

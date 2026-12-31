@@ -98,10 +98,9 @@ J.use({
 })
 
 // Plays the logo's entrance: the letters shoot up, and the dot drops back on to the "i".
-export function enter(el: Element, rate = 1): void {
+export function enter(el: Element): void {
   const scene = SvgTweener.get(el.querySelector('[data-svg-tweener]'))
   if (!scene?.playTo) return
-  scene.setSpeed(rate)
   scene.seek(0)
   const off = scene.on('pause', () => {
     off()

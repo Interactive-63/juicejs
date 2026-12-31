@@ -2,6 +2,7 @@
 // juice answers, an element's own attribute is kept, juice-off on an ancestor silences it, a button added later is
 // picked up, and the undo leaves the page's markup as it was served.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 
 const BOX_TOLERANCE_PX = 1.5
 // Long enough for a spring on a feel role to land.
@@ -9,11 +10,7 @@ const LANDED_MS = 1500
 
 // Opens the Box page once it is ready, collecting page errors for the test to check.
 async function open(page: Page): Promise<string[]> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto('/box.html')
-  await page.waitForSelector('body[data-ready]')
-  return errors
+  return (await openPage(page, '/box.html')).errors
 }
 
 // Resolves after the given number of animation frames, in the page.

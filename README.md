@@ -17,7 +17,7 @@ Juice JS is one small script. Add it to a web page and any element can move with
 <section juice-inview="enter">...</section>
 ```
 
-- **Small.** 29 KB gzipped with everything in it and no dependencies. With npm you load only the kinds you use.
+- **Small.** 30 KB gzipped with everything in it and no dependencies. With npm you load only the kinds you use.
 - **Nothing to style.** It moves what is already on your page and brings no CSS or markup to look after.
 - **Made for hands.** Mouse, touch and keyboard all work.
 - **Kind to people.** A visitor who asks their computer or phone for less motion gets less.
@@ -159,11 +159,13 @@ npm run dev
 | --- | --- |
 | `npm run dev` | The playground, at `http://localhost:5173` |
 | `npm run verify` | Type check, unit tests, build and size limits |
-| `npm run test:browser` | The browser tests in Chromium, Firefox and WebKit |
+| `npm run test:browser` | The browser tests in Chromium, Firefox and WebKit. Run `npx playwright install` once first |
 | `npm run reference` | Writes `REFERENCE.md` again from the source |
 | `npm run site` | The website, at `http://localhost:4363`. Run `npm install` in `site/` first |
 
 The library is in `src/` and its tests are in `tests/`. The website is in `site/` and runs on the library's source.
+
+Pull requests are welcome. Run `npm run verify` before you send one.
 
 ## Licence
 

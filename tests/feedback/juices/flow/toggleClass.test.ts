@@ -81,3 +81,17 @@ it('does nothing without a class, with one warning', () => {
   lib.play([{ type: 'toggleClass' }], el)
   expect([el.classes.size, warn.mock.calls.length]).toEqual([0, 1])
 })
+
+it('leaves a class the element already had, after a timed play and after a hold', async () => {
+  const el = fakeFlowElement()
+  el.classes.add('on')
+  lib.play([{ type: 'toggleClass', class: 'on', duration: 100 }], el)
+  await timeline.advance(100)
+  expect(el.classes.has('on')).toBe(true)
+  const held = lib.blend([{ type: 'toggleClass', class: 'on' }])
+  held.hold(el)
+  await timeline.advance(10)
+  held.release(el)
+  await timeline.advance(10)
+  expect(el.classes.has('on')).toBe(true)
+})

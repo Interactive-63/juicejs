@@ -83,12 +83,15 @@ export const follow: AttachedDef<FollowParams> = {
       }
       const target = found
       let offset = [0, 0]
-      // The target's resting centre plus whatever Juice JS moves it by.
+      // The target's resting centre plus whatever Juice JS moves it by. A hidden target has no box, so it stays put.
       const place = (instant?: boolean) => {
         const box = api.rect(target)
-        go(box.left + box.width / 2 + offset[0]!, box.top + box.height / 2 + offset[1]!, instant)
+        if (box.width || box.height) go(box.left + box.width / 2 + offset[0]!, box.top + box.height / 2 + offset[1]!, instant)
       }
-      // The page scrolled or resized: the target is measured again and followed on the spring.
+      place(true)
+      // The page scrolled or resized: the target is measured again and followed on the spring. Heard only once
+      // something has been measured, so the kept boxes have been forgotten by then: some browsers call a window's
+      // listeners in the order they were added.
       const replace = () => place()
       undo.push(
         watch(target, (x, y) => {
@@ -102,7 +105,6 @@ export const follow: AttachedDef<FollowParams> = {
         removeEventListener('resize', replace)
         document.removeEventListener('scroll', replace, { capture: true })
       })
-      place(true)
     }
     return () => {
       undo.forEach((fn) => fn())

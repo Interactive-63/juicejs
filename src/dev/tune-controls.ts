@@ -28,14 +28,8 @@ export type Control =
 /** The feel set's time roles, which a duration or a stagger may name. */
 export const TIME_ROLES: readonly TimeRole[] = ['quick', 'slide', 'arrive', 'stagger']
 
-/** The groups feel roles are laid out in, as the architecture sets them. */
-export const FEEL_GROUPS: { name: string; roles: string[] }[] = [
-  { name: 'Springs', roles: ['press', 'snap', 'travel', 'open', 'follow'] },
-  { name: 'Times', roles: ['quick', 'slide', 'arrive', 'stagger'] },
-  { name: 'Intent', roles: ['coast', 'give', 'grace', 'patience'] },
-  { name: 'Character', roles: ['lean', 'volume', 'pitch'] },
-  { name: 'Dial', roles: ['intensity'] },
-]
+/** The feel roles that are springs, in the order the panel lays them out. */
+export const SPRING_ROLES: string[] = ['press', 'snap', 'travel', 'open', 'follow']
 
 /** What reads each feel role. */
 export const FEEL_READS: Record<string, string> = {

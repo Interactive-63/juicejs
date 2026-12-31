@@ -5,8 +5,8 @@ import { LETTERING } from '../../data/docs/lettering'
 import Find from './Find.astro'
 
 interface Props {
-  /** Which of the two it is on. */
-  view: 'get-started' | 'docs'
+  /** Which of the two it is on, or neither. */
+  view: 'get-started' | 'docs' | 'missing'
 }
 
 const { view } = Astro.props

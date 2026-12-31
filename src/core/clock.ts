@@ -8,7 +8,7 @@ export type ClockPhase = 'read' | 'update' | 'write'
 /** `dt` and `now` are clock time in ms; `unscaled` is the frame's gap before the time rate applies. */
 export type ClockCallback = (dt: number, now: number, unscaled: number) => void
 
-type Subscriber = [phase: number, fn: ClockCallback]
+type Subscriber = [phase: ClockPhase, fn: ClockCallback]
 
 // The longest gap one frame may advance by, so a background tab returning does not jump.
 export const CLOCK_MAX_DT = 50
@@ -28,7 +28,7 @@ function tick(gap: number): void {
   const unscaled = Math.min(gap, CLOCK_MAX_DT)
   const dt = unscaled * rate
   now += dt
-  for (let phase = 0; phase < 3; phase++) {
+  for (const phase of PHASES) {
     for (const subscriber of [...subscribers]) {
       if (subscriber[0] == phase && subscribers.has(subscriber)) {
         try {
@@ -52,10 +52,10 @@ function schedule(carryOn?: boolean): void {
 }
 
 // The browser's frame callback. A subscriber that leaves and rejoins during the frame has already
-// requested the next one, which is then left alone.
+// requested the next one, which is then left alone. A frame asked for before the clock went manual does nothing.
 function loop(timestamp: number): void {
   const pending = frame
-  tick(timestamp - (last || timestamp))
+  if (config().clock != 'manual') tick(timestamp - (last || timestamp))
   last = timestamp
   if (frame == pending) {
     frame = 0
@@ -69,7 +69,7 @@ onChange(schedule)
 export const clock = {
   // Adds a callback to every frame in the given phase, starting the loop if it was idle. Returns its remover.
   add(fn: ClockCallback, phase: ClockPhase = 'update'): () => void {
-    const subscriber: Subscriber = [PHASES.indexOf(phase), fn]
+    const subscriber: Subscriber = [phase, fn]
     subscribers.add(subscriber)
     schedule()
     return () => {

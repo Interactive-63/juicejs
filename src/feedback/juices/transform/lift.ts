@@ -18,5 +18,5 @@ export const lift: FiredDef<LiftParams> = {
   scales: ['y', 'amount'],
   reduced: 'reduce',
   // The peak is a translate on y and a scale.
-  play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(0px,${px(p.y)}) scale(${1 + p.amount})` }, p)),
+  play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(0px,${px(p.y, ctx)}) scale(${1 + p.amount})` }, p)),
 }

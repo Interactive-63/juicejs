@@ -3,6 +3,7 @@
 import { blend, clock, config, define, play, targets, time, use } from '../../src/index.js'
 import { appearance, screen, timing, transform } from '../../src/feedback/index.js'
 import { move } from '../../src/motion/index.js'
+import { frames } from '../frames.js'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 
@@ -14,7 +15,7 @@ function makeBox(classes = ''): HTMLElement {
   return el
 }
 
-// An SVG on the stage holding the given shapes, round-capped like the feel reference's tick; returns the first.
+// An SVG on the stage holding the given shapes, round-capped; returns the first.
 function makeShape(markup: string): SVGGeometryElement {
   const holder = document.createElement('div')
   holder.innerHTML = `<svg viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="#2b0f2a" stroke-width="2.6" stroke-linecap="round">${markup}</svg>`
@@ -58,14 +59,6 @@ function seek(animations: Animation[], ms: number): void {
     animation.pause()
     animation.currentTime = ms
   }
-}
-
-// Resolves after the given number of animation frames.
-function frames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 // Resolves once the predicate holds, checking each frame, or after the given number of frames.

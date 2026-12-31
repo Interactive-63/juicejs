@@ -20,14 +20,15 @@ import { hurry, track, turn } from '../core/time.js'
 import { warn } from '../core/warn.js'
 import { context, noop, rests, timer, wait } from './context.js'
 import { flash, now } from './limiter.js'
-import { num, params } from './params.js'
+import { params } from './params.js'
+import { num } from './range.js'
 
 interface Entry {
   el?: object
   run: Run
   /** When it started, on the document's timeline. */
   at: number
-  /** The run has ended, so no interrupt policy applies to it. */
+  /** The run has ended or been let go, so no interrupt policy applies to it. */
   done?: boolean
   /** Undoes the run's hold, or, for another play on top of it, sends the whole of it home. */
   release(another?: boolean): void
@@ -77,6 +78,9 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
       if (!played.size) runs.delete(entry)
       done()
     }
+
+    // A wait the run controls.
+    const pass = (ms: number) => wait(add(timer(ms)))
 
     // Forgets the run's hold on its element, if it has it.
     const letGo = () => held.get(entry.el!) == entry && held.delete(entry.el!)
@@ -137,13 +141,14 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
       run,
       at,
       // Undoes a hold. Nothing further starts; a repeating juice ends its iteration; anything reversible
-      // turns round from where it is. Each is cleared once it is back, so no fill remains. For another play the
-      // rest runs on to its end faster, so nothing snaps, and only what cannot share the element is cancelled.
+      // turns round from where it is. Each is cleared once it is back, so no fill remains. The next play leaves
+      // it to finish, and stop() still reaches it. For another play the rest runs on to its end faster, so
+      // nothing snaps, and only what cannot share the element is cancelled.
       release(another) {
         state ||= 1
         letGo()
         if (another) each(live, (h) => played.has(h) || (h.solo ? h.cancel() : hurry(h)))
-        else runs.delete(entry)
+        else entry.done = true
         each(played.keys(), (h) => {
           const loops = played.get(h)
           if (!loops && h.reverse) turn(h)
@@ -187,26 +192,24 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
         }
         let p = params(def, juice, o, rand, isReduced)
         const t = now()
-        if (
-          rand() >= p.chance ||
-          t - times[index]! < p.cooldown ||
-          (isReduced && def.reduced == 'skip') ||
-          (def.flashes && !flash(t))
-        ) {
-          return
-        }
+        if (rand() >= p.chance || t - times[index]! < p.cooldown || (isReduced && def.reduced == 'skip')) return
         times[index] = t
         // A repeating juice pulses on each iteration of a hold rather than piling a new peak on the last.
         const holds = hold && !p.repeat
-        for (let repeat = 0; ; p = params(def, juice, o, rand, isReduced)) {
+        for (let repeat = 0; !state; p = params(def, juice, o, rand, isReduced)) {
           const found = resolveTargets(p.target, el)
           if (!found[0]) {
             if (process.env.NODE_ENV !== 'production') warn(`${juice.type} has no targets, so it is skipped.`, p.target)
             return
           }
           const base = { origin: el, count: found.length, hold: holds, reduced: isReduced, event: o.event, rand, add }
+          let lit = true
           await Promise.all(
             found.map((target, i) => {
+              // The limiter is asked for every flash with a start of its own: each repeat, and each target of a
+              // stagger. One it refuses is not shown, and still takes its time.
+              if (def.flashes && (!i || p.stagger)) lit = flash(now(), p.delay + i * p.stagger)
+              if (!lit) return pass(p.duration)
               try {
                 const handle = def.play(context(base, p, target, i), p)
                 if (handle) {
@@ -219,9 +222,9 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
               }
             }),
           )
-          if (++repeat > p.repeat || state || finishing) return
-          await wait(add(timer(p.repeatDelay)))
-          if (state) return
+          // An element that has left the page is not played on again.
+          if (++repeat > p.repeat || state || finishing || (el as Node).isConnected === false) return
+          await pass(p.repeatDelay)
         }
       }
 
@@ -235,7 +238,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
             await Promise.all(step)
             step = []
             const pause = num((juice.duration as Num) ?? 0, rand) * config().durationScale
-            if (pause && !state) await wait(add(timer(pause)))
+            if (pause && !state) await pass(pause)
           } else step.push(play(juice, index))
         }
         await Promise.all(step)

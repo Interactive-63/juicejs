@@ -16,7 +16,7 @@ export function taste(p: Thing): void {
   if (p.tasting || ['sound', 'blip', 'vibrate'].includes(name)) return
   if (name == 'event' || name == 'call') return outwards(p, 0, 0, (t) => void (away(t, p).gap < 120 && knock(t, p, 500)))
   if (name == 'draw') {
-    const pen = demos.pen(p.big, p.fit.size)
+    const pen = demos.pen(p)
     p.big.classList.add('penned')
     const tidy = p.tasting = () => ((p.tasting = null), pen.remove(), p.big.classList.remove('penned'))
     pen.draw(p.values.duration).finished.then(() => setTimeout(() => p.tasting == tidy && tidy(), 500))
@@ -24,8 +24,8 @@ export function taste(p: Thing): void {
   }
   if (name in SHOWN) {
     let run
-    // Opened part way, it keeps the number it has and goes on from there.
-    const over = p.tasting = () => ((p.tasting = null), p.turning++, run?.stop(), p.word.to({ scaleX: 1, scaleY: 1 }))
+    // Opened part way, the number goes and the name is put straight back.
+    const over = p.tasting = () => ((p.tasting = null), p.turning++, run?.stop(), (p.showing = null), p.word.to({ scaleX: 1, scaleY: 1 }))
     demos.turnOver(p, SHOWN[name], () => {
       run = J.play(line, p.ink)
       run.finished.then(() => setTimeout(() => p.tasting == over && demos.turnOver(p, null, () => (p.tasting = null)), 700))

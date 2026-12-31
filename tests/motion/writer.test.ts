@@ -184,18 +184,38 @@ describe('stop()', () => {
   })
 })
 
+describe("an author's own inline translate, rotate or scale", () => {
+  it('is written over while the element moves, and back at rest and after stop()', () => {
+    const el = fakeElement()
+    el.style.setProperty('rotate', '5deg')
+    const mover = lib.move(el).set({ rotate: 20, x: 10 })
+    step()
+    expect(el.declarations.get('rotate')).toBe('20deg')
+    mover.set({ rotate: 0 })
+    step()
+    expect(el.declarations.get('rotate')).toBe('5deg')
+    mover.set({ rotate: 20 })
+    step()
+    mover.stop()
+    expect(Object.fromEntries(el.declarations)).toEqual({ rotate: '5deg' })
+  })
+})
+
 describe('an element removed from the document', () => {
-  it('is dropped at the next write: springs stop, settled resolves, nothing is written', async () => {
+  it('lands at once where it was heading, so settled resolves, the clock stops and it is at rest if put back', async () => {
     const el = fakeElement()
     const mover = lib.move(el).to({ x: 240 })
     step(3)
-    const written = el.declarations.get('translate')
     const settled = mover.settled
     el.isConnected = false
     expect(() => step()).not.toThrow()
     expect(await isSettled(settled)).toBe(true)
     expect(lib.clock.running).toBe(false)
-    expect(el.declarations.get('translate')).toBe(written)
+    expect(el.declarations.get('translate')).toBe('240px 0px')
+    el.isConnected = true
+    lib.move(el).to({ x: 0 })
+    step(ENOUGH_FRAMES)
+    expect([el.declarations.size, lib.clock.running]).toEqual([0, false])
   })
 })
 

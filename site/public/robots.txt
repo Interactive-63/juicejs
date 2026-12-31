@@ -1,0 +1,5 @@
+# The page the docs run their examples in has nothing to read.
+User-agent: *
+Disallow: /play/
+
+Sitemap: https://juice.i63.app/sitemap.xml

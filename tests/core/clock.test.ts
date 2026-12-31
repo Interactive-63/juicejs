@@ -108,6 +108,14 @@ describe('the manual clock', () => {
     expect(frames.pending).toBe(0)
   })
 
+  it('runs nothing for a frame asked for before it went manual', () => {
+    const gaps: number[] = []
+    lib.clock.add((dt) => gaps.push(dt))
+    lib.config({ clock: 'manual' })
+    frames.frame()
+    expect([gaps, frames.pending]).toEqual([[], 0])
+  })
+
   it('hands anything still waiting back to the frame loop on the way to auto', () => {
     lib.config({ clock: 'manual' })
     const gaps: number[] = []

@@ -17,7 +17,7 @@ let burst: FiredDef<any>
 let canvas: { isConnected: boolean; removed: number }
 
 // A target 100 px square at the top left of the viewport.
-const el = { getBoundingClientRect: () => ({ x: 0, y: 0, width: 100, height: 100 }) }
+const el = { isConnected: true, getBoundingClientRect: () => ({ x: 0, y: 0, width: 100, height: 100 }) }
 
 beforeEach(async () => {
   lib = await fresh()
@@ -166,4 +166,23 @@ it("splits colours on the commas between them, not inside rgb(), and takes the t
   expect(emitter.colorsOf(el as never, 'auto')).toEqual(['rgb(10, 20, 30)'])
   fire({ colors: 'rgb(1, 2, 3),#fff' })
   expect(new Set(emitter.particles.map((q) => q.color))).toEqual(new Set(['rgb(1, 2, 3)', '#fff']))
+})
+
+it('throws no more than the cap however high the count, and from a target off the page only where the pointer is', () => {
+  lib.config({ maxParticles: 20 })
+  let draws = 0
+  // Stands in for the random numbers and gives up on a runaway loop, which would otherwise never return.
+  const rand = () => {
+    if (++draws > 1000) throw new Error('too many particles')
+    return 0.5
+  }
+  const p = lib.params(burst, {}, { intensity: 1 }, rand, false)
+  burst.play({ index: 0, delay: 0, rand, el } as never, { ...p, count: Infinity } as never)
+  expect(emitter.particles).toHaveLength(20)
+  emitter.particles.length = 0
+  const gone = { ...el, isConnected: false }
+  burst.play({ index: 0, delay: 0, rand, el: gone } as never, p as never)
+  expect(emitter.particles).toHaveLength(0)
+  burst.play({ index: 0, delay: 0, rand, el: gone, event: { type: 'pointerdown', clientX: 40, clientY: 50 } } as never, p as never)
+  expect(emitter.particles[0]).toMatchObject({ x: 40, y: 50 })
 })

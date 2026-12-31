@@ -18,7 +18,7 @@ const LEAN = 0.1
 juice.use({
   name: 'squish',
   kind: 'attached',
-  layer: 'feedback',
+  layer: 'intent',
   // Past rest once, then still.
   defaults: { response: 430, bounce: 0.5 },
   args: ['response', 'bounce'],
@@ -96,10 +96,9 @@ juice.use({
 })
 
 // Plays the logo's entrance: the letters shoot up, and the dot drops back on to the "i".
-function enter(el, rate = 1) {
+function enter(el) {
   const scene = SvgTweener.get(el.querySelector('[data-svg-tweener]'))
   if (!scene?.playTo) return
-  scene.setSpeed(rate)
   scene.seek(0)
   const off = scene.on('pause', () => {
     off()

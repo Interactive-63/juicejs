@@ -6,12 +6,16 @@ export interface JuiceWords {
   does: string
   settings?: Record<string, string>
   keyboard?: string
+  /** What it does for somebody who asks for less motion, where its definition alone does not say. */
+  less?: string
   states?: Record<string, string>
   vars?: Record<string, string>
   events?: Record<string, string>
 }
 
 const ATTACK = 'ms to reach its strongest'
+const AT_ONCE = 'arrives at once'
+const FADES = 'fades in place'
 const SVG_SHAPE = 'Plays on an SVG shape with a stroke; from an icon, `draw(target:within:path)`'
 const SCREEN = 'Plays on the element marked `juice-channel="screen"`'
 const SILENT = 'Silent until `config({ sound: true })` and the visitor\'s first tap, click or key'
@@ -65,8 +69,8 @@ export const FIRED: Record<string, JuiceWords> = {
   flicker: { does: "Flickers the element's opacity", settings: { to: 'the opacity of each dip', rate: 'dips a second, within the flash limit' } },
   blur: { does: 'Blurs the element and clears it', settings: { amount: 'px', attack: ATTACK } },
   glow: { does: "Lights the edge of the element's shape", settings: { size: 'px', color: 'any CSS colour', attack: ATTACK } },
-  draw: { does: `Draws a line in from its start; with \`mode:to\`, runs it out at its end. ${SVG_SHAPE}` },
-  reveal: { does: 'Opens the element from one side, or from its centre', settings: { from: '`left`, `right`, `top`, `bottom` or `center`' } },
+  draw: { does: `Draws a line in from its start; with \`mode:to\`, runs it out at its end. ${SVG_SHAPE}`, less: FADES },
+  reveal: { does: 'Opens the element from one side, or from its centre', less: FADES, settings: { from: '`left`, `right`, `top`, `bottom` or `center`' } },
 
   // Screen.
   screenShake: { does: `Shakes the page. ${SCREEN}`, settings: { amp: 'px', rot: 'degrees', freq: 'jolts a second' } },
@@ -109,6 +113,7 @@ export const FIRED: Record<string, JuiceWords> = {
   },
   countUp: {
     does: `Counts a number to its new value. ${TEXT_ONLY}`,
+    less: AT_ONCE,
     settings: {
       to: "the element's `juice-to` if not given",
       from: 'the number it shows if not given',
@@ -117,7 +122,7 @@ export const FIRED: Record<string, JuiceWords> = {
     },
   },
   scramble: { does: `Uncovers the text through changing letters. ${TEXT_ONLY}`, settings: { chars: 'the letters shown meanwhile' } },
-  roll: { does: `Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. ${TEXT_ONLY}`, settings: { to: "the new text as it should read (`'1,250'`); the element's `juice-to` if not given" } },
+  roll: { does: `Rolls each digit that changes. Asked again part way, it lands first and rolls on from there. ${TEXT_ONLY}`, less: AT_ONCE, settings: { to: "the new text as it should read (`'1,250'`); the element's `juice-to` if not given" } },
 
   // Flow.
   event: { does: 'Sends an event, which `juice-on-<name>` can hear', settings: { name: "the event's name", detail: 'from script only: what it carries' } },
@@ -154,7 +159,7 @@ export const ATTACHED: Record<string, JuiceWords> = {
     vars: { value: 'the value now' },
   },
   follow: {
-    does: 'Trails the mouse, or another element',
+    does: 'Trails the mouse, or another element. The mouse is not trailed under reduced motion',
     settings: {
       target: 'a selector for the element; the mouse if not given',
       x: 'px to the right of it',
@@ -189,7 +194,7 @@ export const ATTACHED: Record<string, JuiceWords> = {
     keyboard: 'Arrows, Home, End. The element must be able to take focus',
     states: { dragging: 'while it is held', point: 'the point it is heading for' },
     vars: { progress: '0 to 1 along its way' },
-    events: { dragstart: 'it was picked up', snap: 'it is heading for a point', dragend: 'it was let go' },
+    events: { dragstart: 'it was picked up', snap: 'it came to rest on a point', dragend: 'it was let go' },
   },
   reorder: {
     does: 'On a list: a row is dragged to a new place while the others make room',
@@ -220,7 +225,7 @@ export const ATTACHED: Record<string, JuiceWords> = {
   edge: {
     does: 'Tells CSS which side the pointer came in by and left by, so a fill can follow it',
     keyboard: 'Focus counts as in from the centre',
-    states: { in: '`top`, `right`, `bottom` or `left`, while it is in', out: 'the side it left by' },
+    states: { in: '`top`, `right`, `bottom`, `left` or `centre`, while it is in', out: 'the same, for where it left' },
     vars: { 'in-x': 'where it came in, 0 to 1 across', 'in-y': 'and 0 to 1 down', 'out-x': 'where it left, across', 'out-y': 'and down' },
   },
   near: {
@@ -363,6 +368,7 @@ export const CONFIG: Record<string, string> = {
   inviewThreshold: 'how much of an element must be in view, 0 to 1',
   hoverOnFocus: '`false` stops keyboard focus counting as a hover',
   prefix: 'what attributes start with; set it before `bind()`',
+  seed: 'a number that makes every random choice the same each time, for tests',
   clock: "`manual` moves the shared clock only through `clock.step(ms)`, for tests; the browser's own animations, delays and pauses play on",
 }
 

@@ -84,6 +84,18 @@ describe('attach', () => {
     expect(warnings).toHaveLength(2)
   })
 
+  it('warns when a juice is put on an element that has it already, and not once the first is off', () => {
+    juice()
+    const el = element()
+    attach(el, 'probe')()
+    const detach = attach(el, 'probe')
+    attach(element(), 'probe')
+    expect(warnings).toEqual([])
+    attach(el, 'probe')
+    expect(warnings).toEqual([expect.stringContaining('"probe" is on this element already')])
+    detach()
+  })
+
   it('detaches once, then removes every property and state the juice wrote', () => {
     const calls = juice()
     const el = element()

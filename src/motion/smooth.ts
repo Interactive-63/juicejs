@@ -48,6 +48,8 @@ export const smooth: AttachedDef<{ from: string; spring: SpringInput }> = {
       watcher.disconnect()
       off()
       value.stop()
+      // A bar caught part way is left at the number it was heading for.
+      if (bar && value.value != value.target) bar.value = value.target
     }
   },
 }

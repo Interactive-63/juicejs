@@ -8,7 +8,7 @@ export const magnetic: AttachedDef<{ strength: number; radius: number; max: numb
   name: 'magnetic',
   kind: 'attached',
   layer: 'intent',
-  // Strength from the feel reference's tile; the cap is November's.
+  // Strength is the share of the pointer's offset the element moves by; max caps that move, in px.
   defaults: { strength: 0.05, radius: NEAR_RADIUS, max: 24 },
   args: ['strength', 'radius', 'max'],
   reduced: 'off',

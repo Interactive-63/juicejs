@@ -5,6 +5,7 @@ import { feel } from '../core/feel.js'
 import type { BlendOptions, FiredDef, Mode, Num, Shared, Target, TimeRole } from '../core/registry.js'
 import { warn } from '../core/warn.js'
 import { ease } from './ease.js'
+import { num } from './range.js'
 
 /** Resolved parameters: every shared setting as a single value, and the juice's own. */
 export type Params = Record<string, any> & {
@@ -38,16 +39,11 @@ const TIMED = ['duration', 'delay', 'repeatDelay', 'stagger']
 const ROLE_TIMED = ['duration', 'stagger']
 const TIME_ROLES = ['quick', 'slide', 'arrive', 'stagger']
 
-// A number, or one rolled from a [min, max] pair.
-export function num(value: Num, rand: () => number): number {
-  return Array.isArray(value) ? value[0] + rand() * (value[1] - value[0]) : value
-}
-
 // The parameters for one play of a juice. A key the juice does not know is passed along and goes unread,
 // so one argument can serve every juice in a blend. A duration or stagger named as a time role is read from the
-// feel set now; any other text gives the juice's own default. With a spring ease and no duration given, the
-// duration is the spring's settle time plus the attack. The attack is held to the duration, so its peak always
-// falls inside the animation. `options.intensity` is the blend's times the play's.
+// feel set now; any other text gives the juice's own default. With no duration given, the duration is the settle
+// time of the ease's spring, or of the juice's own when the ease is not one, plus the attack. The attack is held to
+// the duration, so its peak always falls inside the animation. `options.intensity` is the blend's times the play's.
 export function params(
   def: FiredDef<any, any>,
   spec: object,
@@ -72,7 +68,7 @@ export function params(
   p.intensity *= options.intensity! * feel().intensity * (reduce ? config().reducedIntensity : 1)
   for (const key of (def.scales ?? []) as string[]) if (typeof p[key] == 'number') p[key] *= p.intensity
   if (reduce) p.repeat = 0
-  p.duration ??= ease(p.ease)[1]! + (p.attack || 0)
+  p.duration ??= (ease(p.ease)[1] ?? ease(def.defaults.ease)[1])! + (p.attack || 0)
   for (const key of TIMED) p[key] *= config().durationScale
   if (p.attack > p.duration) p.attack = p.duration
   return p as Params

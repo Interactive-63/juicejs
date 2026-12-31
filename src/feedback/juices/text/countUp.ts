@@ -1,7 +1,7 @@
 // Count up: a figure counts from its number to a new one, formatted for the page's language.
 import type { FiredDef } from '../../../core/registry.js'
 import { warn } from '../../../core/warn.js'
-import { attr, numberIn, onlyText, tick } from '../../text.js'
+import { attr, numberFormat, numberIn, onlyText, shownNumber, tick } from '../../text.js'
 
 interface CountUpParams {
   /** By default the element's juice-to. */
@@ -26,15 +26,15 @@ export const countUp: FiredDef<CountUpParams> = {
     // Starts the count, or writes its end, and returns the handle that ends with it.
     const start = () => {
       const el = ctx.el
-      const to = numberIn(String(p.to ?? attr(el, 'to')))
+      const to = numberIn(p.to ?? attr(el, 'to'))
       if (isNaN(to) || !onlyText(el)) {
         if (process.env.NODE_ENV !== 'production') {
           warn('countUp needs a number to count to (to, or juice-to on the element) and an element holding only text, so it is skipped.', el)
         }
         return
       }
-      const from = p.from ?? (numberIn(el.textContent) || 0)
-      const format = new Intl.NumberFormat(p.locale ?? (document.documentElement.lang || undefined), {
+      const from = p.from ?? (shownNumber(el.textContent, p.locale) || 0)
+      const format = numberFormat(p.locale, {
         minimumFractionDigits: p.decimals,
         maximumFractionDigits: p.decimals,
       })

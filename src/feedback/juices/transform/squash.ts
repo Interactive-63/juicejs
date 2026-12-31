@@ -23,16 +23,15 @@ export const squash: FiredDef<SquashParams> = {
   args: ['amount', 'duration'],
   scales: ['amount'],
   reduced: 'reduce',
-  // Scales one way and then the other about the centre. An anchored edge stays put by moving the target
-  // half its height change, measured once; the centre measures nothing.
+  // Scales one way and then the other about the centre. An anchored edge stays put by moving the target half its
+  // height change, as a share of its own height, so nothing is measured.
   play(ctx, p) {
-    const side = p.anchor == 'top' ? 1 : p.anchor == 'bottom' ? -1 : 0
-    const half = side && (side * (ctx.el as HTMLElement).offsetHeight) / 2
+    const half = p.anchor == 'top' ? 50 : p.anchor == 'bottom' ? -50 : 0
     return ctx.animate([
       ...SQUASH_FRAMES.map(([offset, share]) => {
         const f = share! * p.amount
         const [x, y] = p.axis == 'x' ? [1 - f, 1 + f] : [1 + f, 1 - f]
-        return { offset, transform: `translateY(${(y - 1) * half}px) scale(${x},${y})` }
+        return { offset, transform: `translateY(${(y - 1) * half}%) scale(${x},${y})` }
       }),
       {},
     ])

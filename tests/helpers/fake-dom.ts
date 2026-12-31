@@ -9,7 +9,12 @@ export interface FakeElement {
   declarations: Map<string, string>
   /** Attributes removed, in order. */
   removedAttributes: string[]
-  style: { setProperty(name: string, value: string): void; removeProperty(name: string): string; readonly length: number }
+  style: {
+    getPropertyValue(name: string): string
+    setProperty(name: string, value: string): void
+    removeProperty(name: string): string
+    readonly length: number
+  }
   /** The style attribute as the inline declarations serialise; other attributes are absent. */
   getAttribute(name: string): string | null
   removeAttribute(name: string): void
@@ -27,7 +32,9 @@ export function fakeElement(computed: Record<string, string> = {}): FakeElement 
     declarations,
     removedAttributes,
     style: {
-      setProperty: (name, value) => void declarations.set(name, value),
+      getPropertyValue: (name) => declarations.get(name) ?? '',
+      // An empty value removes the property, as the browser's does.
+      setProperty: (name, value) => void (value ? declarations.set(name, value) : declarations.delete(name)),
       removeProperty: (name) => {
         const old = declarations.get(name) ?? ''
         declarations.delete(name)

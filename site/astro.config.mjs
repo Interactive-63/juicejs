@@ -5,6 +5,7 @@ import { libraryBuilds } from './library-builds.mjs'
 const PORT = 4363
 
 export default defineConfig({
+  site: 'https://juice.i63.app',
   server: { port: PORT },
   // Its bar would sit over the crate's own words and line.
   devToolbar: { enabled: false },

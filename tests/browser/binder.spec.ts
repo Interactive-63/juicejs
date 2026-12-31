@@ -2,26 +2,14 @@
 // controls, the viewport "whens", nodes added, moved and removed, juice-off and juice-intensity, events,
 // channels and unbind.
 import { expect, test, type Page } from '@playwright/test'
+import { openStage } from '../helpers/browser.js'
 
 const FAR_AWAY = { x: 1000, y: 700 }
 
 // Opens the fixture, writes the markup into the stage, runs any setup, then binds the document. Page errors
 // and unhandled rejections are collected for the check after each test.
 async function open(page: Page, html: string, setup = ''): Promise<void> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  ;(page as Page & { errors?: string[] }).errors = errors
-  await page.goto('/fixtures/binder.html')
-  await page.waitForSelector('body[data-ready]', { state: 'attached' })
-  await page.evaluate(
-    ({ markup, code }) => {
-      document.querySelector('#stage')!.innerHTML = markup
-      new Function(code)()
-      ;(window as unknown as { unbind: () => void }).unbind = window.juiceBinder.bind()
-    },
-    { markup: html, code: setup },
-  )
-  await settle(page)
+  await openStage(page, { path: '/fixtures/binder.html', global: 'juiceBinder', frames: 3 }, html, setup)
 }
 
 // Waits a few frames, so mutation records and observer reports have been handled.
@@ -217,6 +205,19 @@ test('juice-threshold sets how much must show', async ({ page }) => {
   await expect.poll(() => notes(page)).toEqual(['whole:whole'])
 })
 
+test('a threshold that is not a share from 0 to 1 falls back to the default, and the rest of the page still binds', async ({ page }) => {
+  await open(
+    page,
+    `<div class="block" juice-threshold="50%" juice-inview="probe(percent)" id="percent"></div>
+     <div class="block" juice-threshold="2" juice-inview="probe(two)" id="two"></div>
+     <button id="after" juice-click="probe(after)">after</button>`,
+  )
+  await page.evaluate(() => document.querySelector('#two')!.scrollIntoView({ block: 'center' }))
+  await expect.poll(async () => (await notes(page)).sort()).toEqual(['percent:percent', 'two:two'])
+  await page.click('#after')
+  expect((await notes(page)).at(-1)).toBe('after:after')
+})
+
 test('load plays on bind and on a node added later', async ({ page }) => {
   await open(page, `<div id="first" juice-load="probe(first)"></div><div id="host"></div>`)
   await page.evaluate(() => (document.querySelector('#host')!.innerHTML = '<div id="later" juice-load="probe(later)"></div>'))
@@ -265,6 +266,31 @@ test('juice-off stops every "when" beneath it, and adding or removing it detache
   await page.evaluate(() => document.querySelector('#wrap')!.removeAttribute('data-juice-off'))
   await settle(page)
   expect(await page.evaluate(() => window.juiceBinder.attached.length)).toBe(2)
+})
+
+test('a held hover is released when its attribute is taken off, and when juice-off is put on around it', async ({ page }) => {
+  await open(page, `<div id="wrap"><div id="card" class="card" juice-hover="probe(in)">card</div></div>`)
+  await page.hover('#card')
+  expect(await held(page, 'card')).toBe(true)
+  await page.evaluate(() => document.querySelector('#card')!.removeAttribute('juice-hover'))
+  await settle(page)
+  expect(await held(page, 'card')).toBe(false)
+
+  await page.evaluate(() => document.querySelector('#card')!.setAttribute('juice-hover', 'probe(in)'))
+  await page.mouse.move(FAR_AWAY.x, FAR_AWAY.y)
+  await page.hover('#card')
+  expect(await held(page, 'card')).toBe(true)
+  await page.evaluate(() => document.querySelector('#wrap')!.setAttribute('juice-off', ''))
+  await settle(page)
+  expect(await held(page, 'card')).toBe(false)
+})
+
+test('an event named on an element already on the page is heard, with nothing else added', async ({ page }) => {
+  await open(page, `<div id="late">late</div>`)
+  await page.evaluate(() => document.querySelector('#late')!.setAttribute('juice-on-saved', 'probe(saved)'))
+  await settle(page)
+  await page.evaluate(() => dispatchEvent(new CustomEvent('saved')))
+  expect(await notes(page)).toEqual(['late:saved'])
 })
 
 test('a juice attribute added to an element that had none attaches, watches, listens and plays load', async ({ page }) => {

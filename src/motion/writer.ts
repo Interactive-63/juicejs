@@ -16,15 +16,17 @@ interface Part {
 interface Writer extends Set<Part> {
   author?: Part
   leave?: () => void
+  /** The author's own inline translate, rotate and scale, empty where there is none. */
+  own?: string[]
 }
 
 // The first ADDED channels add across contributions and the rest multiply. PROPERTY says which property
-// each feeds; a property is removed when its written value is the one in AT_IDENTITY.
+// each feeds; a property goes back to the author's own when its written value is the one in AT_IDENTITY.
 const CHANNELS: (keyof Channels)[] = ['x', 'y', 'rotate', 'rotateX', 'rotateY', 'scale', 'scaleX', 'scaleY']
 const ADDED = 5
 const IDENTITY = [0, 0, 0, 0, 0, 1, 1, 1]
 const PROPERTY = [0, 0, 1, 1, 1, 2, 2, 2]
-const PROPERTIES = ['translate', 'rotate', 'scale']
+export const PROPERTIES = ['translate', 'rotate', 'scale']
 const AT_IDENTITY = ['0px 0px', '0deg', '1 1']
 
 const writers = new WeakMap<Element, Writer>()
@@ -39,8 +41,9 @@ function writerOf(el: Element): Writer {
   let writer = writers.get(el)
   if (!writer) {
     writers.set(el, (writer = new Set()))
+    const style = styleOf(el)
+    writer.own = style && PROPERTIES.map((property) => style.getPropertyValue(property))
     if (process.env.NODE_ENV !== 'production') {
-      const style = styleOf(el)
       const name = el.tagName ? `<${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}>` : String(el)
       if (!style) warn(`${name} has no style to write to, so move() ignores it.`, el)
       else if (PROPERTIES.some((property) => !/^(none)?$/.test(getComputedStyle(el).getPropertyValue(property)))) {
@@ -62,15 +65,12 @@ function leave(writer: Writer): void {
   writer.leave = undefined
 }
 
-// One frame's write. A property whose channels are at identity and at rest is removed rather than
-// written, and once nothing moves the writer leaves the clock. An element that has left the document,
-// or has no style, is dropped: its springs stop, so each mover's settled resolves, and nothing is written.
+// One frame's write. A property whose channels are at identity and at rest is given back to the author rather
+// than written, and once nothing moves the writer leaves the clock. An element that has left the document, or has
+// no style, lands at once where it was heading, so each mover's settled resolves and it is at rest if put back.
 function write(el: Element, writer: Writer): void {
   const style = styleOf(el)
-  if (!el.isConnected || !style) {
-    writer.forEach((part) => part.springs.forEach((s) => s.stop()))
-    return leave(writer)
-  }
+  if (!el.isConnected || !style) writer.forEach((part) => part.springs.forEach((s) => s.set(s.target)))
   const sum = IDENTITY.slice()
   const busy = [0, 0, 0]
   let moving = 0
@@ -85,9 +85,7 @@ function write(el: Element, writer: Writer): void {
   // The three rotations add as one rotation vector: exact for one axis, very close for small mixed angles.
   const turn = rotateX || rotateY ? `${rotateX} ${rotateY} ${rotate} ${Math.hypot(rotateX, rotateY, rotate)}deg` : `${rotate}deg`
   ;[`${x}px ${y}px`, turn, `${scale * scaleX} ${scale * scaleY}`].forEach((value, i) =>
-    busy[i] || value != AT_IDENTITY[i]
-      ? style.setProperty(PROPERTIES[i]!, value)
-      : style.removeProperty(PROPERTIES[i]!),
+    style?.setProperty(PROPERTIES[i]!, busy[i] || value != AT_IDENTITY[i] ? value : writer.own![i]!),
   )
   watchers.get(el)?.forEach((fn) => fn(x, y))
   if (!moving) leave(writer)
@@ -133,7 +131,7 @@ function contribution(el: Element, input?: SpringInput): Part {
       return Promise.all(springs.map((s) => s.settled)).then(() => {})
     },
 
-    // Removes this contribution. The last one to go takes the writer's properties with it, and the
+    // Removes this contribution. The last one to go puts the author's own properties back, and takes the
     // style attribute too if that leaves it empty, so the element is as the author made it.
     stop() {
       const writer = writers.get(el)
@@ -147,7 +145,7 @@ function contribution(el: Element, input?: SpringInput): Part {
           watchers.get(el)?.forEach((fn) => fn(0, 0))
           const style = styleOf(el)
           if (style) {
-            PROPERTIES.forEach((property) => style.removeProperty(property))
+            PROPERTIES.forEach((property, i) => style.setProperty(property, writer.own![i]!))
             // Reading the attribute first brings it up to date with the inline style. Engines that
             // update it lazily otherwise recreate an empty one after it is removed.
             if (!el.getAttribute('style')) el.removeAttribute('style')
@@ -177,8 +175,9 @@ export function watch(el: Element, fn: (x: number, y: number) => void): () => vo
   return () => void fns.delete(fn)
 }
 
-// Whether the writer is writing to an element, so a measurement knows to lift what it wrote.
-export const written = (el: Element): boolean => writers.has(el)
+// The author's own inline values under what the writer writes to an element, for a measurement to swap in; none
+// for an element it does not write to.
+export const written = (el: Element): string[] | undefined => writers.get(el)?.own
 
 // Adds a fresh contribution to an element's movement, alongside any others. Attached juices each take one.
 export function contribute(el: Element, input?: SpringInput): Mover {

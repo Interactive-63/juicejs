@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { fakeAnimations, fakeTarget, removeAnimationFakes, type FakeAnimation } from '../helpers/fake-animation.js'
 import { fresh } from '../helpers/fresh.js'
 
-// Each blend as the catalogue writes it (section 11), with `enter` on the arrive role.
+// Each blend as the catalogue writes it, with `enter` on the arrive role.
 const CATALOGUE: Record<string, string> = {
   tap: 'pop(0.06) blip(high, volume:0.1)',
   success: 'pop(0.1) burst(count:10) blip(mid, slide:1.5) vibrate(10)',

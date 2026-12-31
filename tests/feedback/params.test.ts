@@ -1,4 +1,4 @@
-// Parameter resolution, contracts section 3: the order settings apply in, keys a juice does not know,
+// Parameter resolution: the order settings apply in, keys a juice does not know,
 // number pairs and the ones a juice keeps raw, the intensity product and scales, the duration scale, and a spring's duration.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FiredDef } from '../../src/core/registry.js'
@@ -105,6 +105,13 @@ describe('time', () => {
 })
 
 describe('time roles', () => {
+  it("gives a plain ease the settle time of the juice's own spring when neither has a duration", () => {
+    const spring = { ...JUICE, defaults: { x: 4, y: 2, attack: 50, ease: 'spring(300, 0.2)' } }
+    const own = lib.params(spring, {}, { intensity: 1 }, Math.random, false).duration
+    expect(own).toBeGreaterThan(50)
+    expect(lib.params(spring, { ease: 'ease-out' }, { intensity: 1 }, Math.random, false).duration).toBe(own)
+  })
+
   it('reads a duration or a stagger named as a time role from the feel set at each play, before the duration scale', () => {
     const roles = { quick: 240, slide: 320, arrive: 720, stagger: 90 }
     for (const [role, ms] of Object.entries(roles)) {

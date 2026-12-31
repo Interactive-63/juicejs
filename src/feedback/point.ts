@@ -10,8 +10,9 @@ export function pointOf(event?: Event): [number, number] | undefined {
 }
 
 // The point an effect starts from, in the viewport: the pointer when `at` asks for it and the firing carries
-// one, otherwise the centre of the target's box.
-export function emitPoint(ctx: PlayContext<any>, at: string): number[] {
-  const box = (ctx.el as Element).getBoundingClientRect()
-  return (at == 'pointer' && pointOf(ctx.event)) || [box.x + box.width / 2, box.y + box.height / 2]
+// one, otherwise the centre of the target's box. None from the box of a target that has left the page.
+export function emitPoint(ctx: PlayContext<any>, at: string): number[] | undefined {
+  const el = ctx.el as Element
+  const box = el.getBoundingClientRect()
+  return (at == 'pointer' && pointOf(ctx.event)) || (el.isConnected ? [box.x + box.width / 2, box.y + box.height / 2] : undefined)
 }

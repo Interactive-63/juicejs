@@ -104,3 +104,12 @@ it('ends at once when stopped', async () => {
   expect(lib.time.rate).toBe(1)
   await expect(handle.finished).resolves.toBeUndefined()
 })
+
+it('holds time still for a rate below 0 or not a number, and puts the rate back after it', () => {
+  for (const rate of [-1, NaN, 'slow' as unknown as number]) {
+    slow(rate, 100)
+    expect(lib.time.rate).toBe(0)
+    run(100)
+    expect(lib.time.rate).toBe(1)
+  }
+})

@@ -1,5 +1,5 @@
-/* What an example draws: plain elements dressed for the docs, so the code can stay bare. Every rule is a :where(), so
-   anything an example's own CSS says wins. */
+/* What an example draws: plain elements dressed for the docs, so the code can stay bare. Most of what dresses them is a
+   :where(), so an example's own CSS wins over it. */
 :root {
   --pale: #ffd98a;
   --deep: #db9a26;
@@ -169,16 +169,6 @@ progress::-webkit-progress-value {
 }
 progress::-moz-progress-bar {
   background: var(--burnt);
-}
-:where(.tile) {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: 100%;
-  height: 130px;
-  border-radius: 34px 42px 36px 14px;
-  background: var(--yoghurt);
-  color: var(--plum);
 }
 :where(.scene) {
   perspective: 600px;

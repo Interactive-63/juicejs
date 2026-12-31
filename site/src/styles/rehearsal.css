@@ -1,6 +1,7 @@
 /* What the page draws out of sight as it loads. */
 
-/* Samples of everything the page will draw, what hides them, and what a slow computer sees meanwhile. The menu stays */
+/* Samples of everything the page will draw, what hides them, and what a slow computer sees meanwhile. The menu stays
+   above all of it. */
 .rehearsal,
 .curtain,
 .waiting {

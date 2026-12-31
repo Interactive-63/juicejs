@@ -3,6 +3,7 @@
 import { blend, clock, config, define, play, targets, time, use } from '../../src/index.js'
 import { transform } from '../../src/feedback/index.js'
 import { move } from '../../src/motion/index.js'
+import { frames } from '../frames.js'
 
 const stage = document.querySelector<HTMLElement>('#stage')!
 
@@ -35,14 +36,6 @@ function boxUnder(el: HTMLElement, matrix: DOMMatrix): number[] {
     Math.max(...xs) - Math.min(...xs),
     Math.max(...ys) - Math.min(...ys),
   ]
-}
-
-// Resolves after the given number of animation frames.
-function frames(count: number): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 use(...transform)

@@ -6,9 +6,9 @@ import type { AttachedDef } from '../core/registry.js'
 import type { SpringSpec } from '../core/spring-input.js'
 import { disabled, short } from './shared.js'
 
-// How far it sinks: the feel reference's 0.96, scaled by intensity.
+// How far it sinks, scaled by intensity.
 export const PRESS_DEPTH = 0.04
-// The spring it goes down on: the feel reference's press speed, with no bounce. It comes back on the press role.
+// The spring it goes down on: quick, with no bounce. It comes back on the press role.
 export const PRESS_DOWN: SpringSpec = { response: 228, bounce: 0 }
 const PRESS_KEYS = [' ', 'Enter']
 

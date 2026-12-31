@@ -75,7 +75,9 @@ export function startSearch(go: (address: string) => void): void {
 /** Has `/` lead to the search from anywhere that is not a field. */
 export function listenToSlash(): void {
   addEventListener('keydown', (event) => {
-    if (event.key != '/' || (event.target as Element).closest?.('input, textarea, [contenteditable]')) return
+    // With one of these held it is a shortcut of the browser or an extension. Shift is let through, as some keyboards need it
+    if (event.key != '/' || event.ctrlKey || event.altKey || event.metaKey) return
+    if ((event.target as Element).closest?.('input, textarea, [contenteditable]')) return
     event.preventDefault()
     if (NARROW.matches) showMenu(true)
     $('#find').focus()

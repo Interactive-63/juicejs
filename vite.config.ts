@@ -8,7 +8,7 @@ const CHUNKS: [RegExp, string][] = [
   [/[\\/]src[\\/]core[\\/]/, 'core'],
   [/[\\/]src[\\/]motion[\\/]solve\.ts$/, 'solve'],
   [/[\\/]src[\\/]motion[\\/](spring|writer)\.ts$/, 'writer'],
-  [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|bake[\\/]spring)\.ts$/, 'runtime'],
+  [/[\\/]src[\\/]feedback[\\/](blend|context|ease|limiter|params|range|bake[\\/]spring)\.ts$/, 'runtime'],
   [/[\\/]src[\\/]motion[\\/](attach|pointer|rect)\.ts$/, 'attach'],
   [/[\\/]src[\\/]motion[\\/](become|follow|morph|open|smooth|travel)\.ts$/, 'motion-juices'],
   [/[\\/]src[\\/]intent[\\/]reorder\.ts$/, 'reorder'],

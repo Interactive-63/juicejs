@@ -1,4 +1,5 @@
 // Keyframe shapes the fired juices share: a peak in each mode, and oscillations that always end at rest.
+import { config } from '../core/config.js'
 import type { Mode } from '../core/registry.js'
 import { noise } from './bake/noise.js'
 
@@ -8,9 +9,10 @@ const SWING = 'ease-in-out'
 // A sine's value at each quarter cycle.
 const QUARTERS = [0, 1, 0, -1]
 
-// A length: a number in px, or a string with its own unit used as written.
-export function px(value: number | string): string {
-  return typeof value == 'number' ? `${value}px` : value
+// A length: a number in px, or a string with its own unit. Under reduced motion a string is cut to the reduced
+// share here. A number reaches a juice already cut.
+export function px(value: number | string, ctx: { reduced: boolean }): string {
+  return typeof value == 'number' ? `${value}px` : ctx.reduced ? `calc(${value} * ${config().reducedIntensity})` : value
 }
 
 // The keyframes for a peak in the juice's mode: rest, peak and rest for pulse; peak to rest for from; rest

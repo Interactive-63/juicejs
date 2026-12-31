@@ -24,9 +24,17 @@ export function keepDrawing(): void {
 }
 
 let stance = ''
+// The opened piece's inline style at the last read, or null where it had an animation running then.
+let styled: string | null = null
 // Keeps the crate in step with the opened piece while something is moving it.
 export function follow(): void {
-  const m = state.open && poseOf(state.open.el), now = m ? [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join() : ''
+  const el = state.open?.el
+  // Reading the pose has the browser work out the piece's style, so it is only read while an animation runs, once after
+  // it ends and when the inline style changes.
+  const style = el?.getAnimations().length ? null : el?.getAttribute('style') ?? ''
+  if (style != null && style === styled) return
+  styled = style
+  const m = el && poseOf(el), now = m ? [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => v.toFixed(3)).join() : ''
   if (now != stance) wake()
   stance = now
 }
@@ -39,7 +47,7 @@ const CREST = 3, TROUGH = 10, LABEL_HALF = 9
 function clearOfLabel(k: Thing, high: number): number {
   const full = k.frac()
   if (!k.say.small) return full
-  const label = k.fit.y + k.fit.h / 2 + 9
+  const label = k.fit.y + k.fit.h / 2 + LABEL_HALF
   const above = label - LABEL_HALF - TROUGH, below = label + LABEL_HALF - CREST
   const top = (FILL_EMPTY - FILL_RISE * full) * high
   if (top <= above || top >= below) return full

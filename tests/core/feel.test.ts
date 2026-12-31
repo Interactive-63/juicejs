@@ -34,3 +34,13 @@ it('leaves a role as it was when its text names no spring, with a warning', asyn
   expect(warn).toHaveBeenCalledTimes(3)
   warn.mockRestore()
 })
+
+it('leaves a role as it was when the value is of the wrong kind, with a warning', async () => {
+  const { feel } = await fresh()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  feel({ quick: '300 0.2', slide: { response: 300, bounce: 0 }, press: 300 } as never)
+  expect([feel().quick, feel().slide]).toEqual([240, 320])
+  expect(feel().press).toEqual({ response: 331, bounce: 0.36 })
+  expect(warn).toHaveBeenCalledTimes(3)
+  warn.mockRestore()
+})

@@ -160,9 +160,6 @@ export interface Kit {
   wake(): void
   /** Puts a piece's juice on it again with its settings as they are. */
   wear(p: Thing): void
-  /** Tells Juice JS that things have moved. */
-  fresh(): void
-  press(p: Thing): void
   isOpen(p: Thing): boolean
   outwards(from: Thing, slow: number, start: number, fn: (t: Thing) => void): void
   rattle(t: Thing, speed: number): void
@@ -173,7 +170,5 @@ export interface Kit {
   line(): string
   reline(line: string): string
   sizeFor(p: Thing, text: string): number
-  stageBox(): { w: number; h: number }
-  offset(el: Element): Point
   placeIn(el: Element): Point & { w: number; h: number }
 }

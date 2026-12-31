@@ -45,7 +45,7 @@ export type FeelRole = Exclude<keyof Feel, 'intensity'>
 /** Changes to the feel set. A spring role takes a spec, another role's name or 'response bounce'. */
 export type FeelPatch = { [R in keyof Feel]?: Feel[R] extends SpringSpec ? SpringInput : Feel[R] }
 
-// Starting values, each converted from the feel reference specimen named beside it.
+// Starting values, each with the kind of move it was judged on.
 const FEEL_PRESS: SpringSpec = { response: 331, bounce: 0.36 } // Press, release
 const FEEL_SNAP: SpringSpec = { response: 376, bounce: 0.22 } // Slide to confirm
 const FEEL_TRAVEL: SpringSpec = { response: 341, bounce: 0.36 } // Create and delete
@@ -96,15 +96,15 @@ export function readSpring(input: unknown): SpringSpec | undefined {
 }
 
 // Merges a patch into the live feel set and returns it. Juices read a role when a move starts, so a change is felt
-// on the next one. Text that is not a spring leaves its role as it was.
+// on the next one. A value of the wrong kind for its role leaves the role as it was.
 export function feel(patch?: FeelPatch): Feel {
   for (const role in patch) {
     const value = patch[role as keyof Feel]
     const next = typeof value == 'string' ? readSpring(value) : value
-    if (process.env.NODE_ENV !== 'production' && typeof value == 'string' && typeof next != typeof live[role]) {
+    if (typeof next == typeof live[role]) live[role] = next!
+    else if (process.env.NODE_ENV !== 'production' && value != null) {
       warn(`feel: ${role} cannot be ${JSON.stringify(value)}. A spring is { response, bounce }, "response bounce" or a spring role.`)
     }
-    live[role] = next ?? live[role]!
   }
   return live as unknown as Feel
 }

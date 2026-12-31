@@ -72,6 +72,7 @@ describe('import directions in src', () => {
     const helpers = [
       'feedback/pulse.ts',
       'feedback/limiter.ts',
+      'feedback/range.ts',
       'feedback/overlay.ts',
       'feedback/realtime.ts',
       'feedback/point.ts',

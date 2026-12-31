@@ -3,6 +3,7 @@
 // reveal, the screen juices and the shared overlay, freeze and slow-downs, reduced motion, and elements removed
 // mid-play.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 
 const LOOKS = ['fade', 'tint', 'flash', 'flicker', 'blur', 'glow', 'reveal']
 const HELD_LOOKS = ['fade', 'tint', 'flash', 'blur', 'glow', 'reveal']
@@ -17,18 +18,7 @@ const HELD_DURATION_SCALE = 0.25
 // Opens the fixture page once the library is on the window. Page errors are collected for the test to check,
 // with any unhandled rejection raised as one, and warnings kept apart.
 async function open(page: Page): Promise<{ errors: string[]; warnings: string[] }> {
-  const errors: string[] = []
-  const warnings: string[] = []
-  page.on('pageerror', (error) => errors.push(String(error)))
-  page.on('console', (message) => void (message.type() == 'warning' && warnings.push(message.text())))
-  await page.goto('/fixtures/appearance-screen-time.html')
-  await page.waitForSelector('body[data-ready]')
-  await page.evaluate(() =>
-    window.addEventListener('unhandledrejection', (event) => {
-      throw new Error(`Unhandled rejection: ${String(event.reason)}`)
-    }),
-  )
-  return { errors, warnings }
+  return openPage(page, '/fixtures/appearance-screen-time.html', { rejections: true })
 }
 
 // The numbers in a computed value, in order.

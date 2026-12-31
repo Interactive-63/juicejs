@@ -51,7 +51,7 @@ describe('the reference has a line for every', () => {
   it('when', () => covers(words.WHENS, WHENS))
   it('other attribute', () => covers(words.ATTRIBUTES, ATTRIBUTES))
   it('feel role', () => covers(words.FEEL, Object.keys(feel())))
-  it('configuration setting', () => covers(words.CONFIG, Object.keys(config())))
+  it('configuration setting', () => covers(words.CONFIG, [...Object.keys(config()), 'seed']))
   it('named blend', () => covers(words.BLENDS, Object.keys(feedback.blends)))
   it('Juice Box element', () => {
     const entries = /const ENTRIES = \{([\s\S]*?)\n\}/.exec(boxSource)![1]!

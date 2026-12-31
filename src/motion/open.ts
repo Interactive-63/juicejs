@@ -24,13 +24,14 @@ function note(event: Event): void {
 }
 
 // A dialog grows from its opener's box to its own each time its open attribute appears. With no opener, one that
-// has left the page, or under reduced motion, it just opens. Closing writes nothing.
+// has left the page or is hidden, or under reduced motion, it just opens. Closing writes nothing.
 function dialog(el: HTMLDialogElement, spring: SpringInput, api: AttachApi): () => void {
   if (!dialogs++) OPENING.forEach((type) => document.addEventListener(type, note, true))
   let mover: Mover | undefined
   const watcher = new MutationObserver(() => {
     if (!el.open || !opener?.isConnected || reduced()) return
     const [rest, from] = measure([el, opener])
+    if (!from!.width && !from!.height) return
     mover ??= api.move(el)
     const [x, y, scaleX, scaleY] = morph(rest!, from!, originOf(el))
     mover.set({ x, y, scaleX, scaleY })
@@ -40,7 +41,10 @@ function dialog(el: HTMLDialogElement, spring: SpringInput, api: AttachApi): () 
   watcher.observe(el, { attributeFilter: ['open'] })
   return () => {
     watcher.disconnect()
-    if (!--dialogs) OPENING.forEach((type) => document.removeEventListener(type, note, true))
+    if (!--dialogs) {
+      opener = undefined
+      OPENING.forEach((type) => document.removeEventListener(type, note, true))
+    }
   }
 }
 

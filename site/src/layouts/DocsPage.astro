@@ -1,5 +1,5 @@
 ---
-// The frame of Get started and the docs: their styles, the header they share, and what they fall back to with
+// The frame of Get started, the docs and the page for a wrong address: their styles, the header they share, and what they fall back to with
 // scripts off.
 import Head from '../components/Head.astro'
 import Header from '../components/docs/Header.astro'
@@ -8,7 +8,7 @@ import '../styles/docs.css'
 interface Props {
   title: string
   description: string
-  view: 'get-started' | 'docs'
+  view: 'get-started' | 'docs' | 'missing'
 }
 
 const { title, description, view } = Astro.props
@@ -17,7 +17,9 @@ const { title, description, view } = Astro.props
 <!doctype html>
 <html lang="en-AU" class="still">
   <head>
-    <Head title={title} description={description} />
+    <!-- Holds the frames that run typed code to this site: one that is sent to another address is refused -->
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'self'">
+    <Head title={title} description={description} unlisted={view == 'missing'} />
     <script is:inline>
       // The way code is written was chosen on another page, and is put back before anything is drawn.
       try {
@@ -67,8 +69,10 @@ const { title, description, view } = Astro.props
   </head>
   <body>
     <div class="site opened" juice-channel="screen">
+      <a class="skip" href={`#page-${view}`}>Skip to the page</a>
       <Header view={view} />
       <slot />
+      <div class="away" id="turned" aria-live="polite"></div>
     </div>
     <div class="labels" aria-hidden="true"></div>
   </body>

@@ -3,7 +3,8 @@ import type { Code } from '../play/run'
 import { after, clamp } from './page'
 
 // Never `allow-same-origin`. Without it the frame has no origin, so what is typed cannot read or change this page, its
-// storage or its cookies, and the policy in pages/play stops it loading or sending anything.
+// storage or its cookies. The policy in pages/play stops it loading or sending anything, and the one in layouts/DocsPage
+// stops it leaving for another address.
 const SANDBOX = 'allow-scripts allow-forms'
 // The dev server only answers to the whole name. Where the site is hosted that one would be sent on to the short one.
 const PLAY = import.meta.env.DEV ? '/play/index.html' : '/play/'

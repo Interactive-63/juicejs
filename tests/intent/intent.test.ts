@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { heading, INTENT_TRIANGLE_PAD } from '../../src/intent/intent.js'
 
-// A submenu 100 by 200 with its top left corner at 300, 100, the specimen's place: to the right of the rows.
+// A submenu 100 by 200 with its top left corner at 300, 100: to the right of the rows.
 const box = { left: 300, right: 400, top: 100, bottom: 300 }
 
 describe('heading', () => {

@@ -1,7 +1,7 @@
 // Roll: a figure rolls digit by digit to its new value, the way the number changed, the smallest place first.
 import type { FiredDef, Handle } from '../../../core/registry.js'
 import { warn } from '../../../core/warn.js'
-import { attr, label, numberIn, onlyText, span } from '../../text.js'
+import { attr, label, onlyText, shownNumber, span } from '../../text.js'
 
 interface RollParams {
   /** The new text, written as it should show (`1,250`). By default the element's juice-to. */
@@ -60,7 +60,7 @@ export const roll: FiredDef<RollParams> = {
       el.textContent = next
       return
     }
-    const way = numberIn(next) < numberIn(old) ? -1 : 1
+    const way = shownNumber(next) < shownNumber(old) ? -1 : 1
     const holder = span('display:inline-block;width:max-content;white-space:pre;direction:ltr;text-align:right')
     const unlabel = label(el, next)
     el.replaceChildren(holder)

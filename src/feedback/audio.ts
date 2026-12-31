@@ -38,7 +38,8 @@ export function preload(...list: string[]): Promise<void> {
   return Promise.all(list.map((name) => load(name).catch(noop))).then(noop)
 }
 
-// The decoded file for a name or URL, fetched once and kept.
+// The decoded file for a name or URL, fetched once and kept. A failed load is forgotten, so the next play tries
+// again.
 function load(name: string): Promise<AudioBuffer> {
   const url = names[name] ?? name
   let buffer = buffers.get(url)
@@ -47,7 +48,10 @@ function load(name: string): Promise<AudioBuffer> {
       .then((response) => response.arrayBuffer())
       .then((data) => (decoder ??= new OfflineAudioContext(1, 1, DECODE_RATE)).decodeAudioData(data))
     buffers.set(url, buffer)
-    if (process.env.NODE_ENV !== 'production') buffer.catch((error) => warn(`The sound ${url} could not be loaded, so it does not play.`, error))
+    buffer.catch((error) => {
+      buffers.delete(url)
+      if (process.env.NODE_ENV !== 'production') warn(`The sound ${url} could not be loaded, so it does not play.`, error)
+    })
   }
   return buffer
 }

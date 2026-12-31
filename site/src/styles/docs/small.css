@@ -83,7 +83,7 @@
     height: 42px;
     border-radius: 21px 21px 21px 7px;
   }
-  html:has(#page-docs:not([hidden])) {
+  html:has(#page-docs) {
     scroll-padding-top: 84px;
   }
   .explorer {

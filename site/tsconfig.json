@@ -16,6 +16,6 @@
     "jsx": "preserve",
     "noEmit": true
   },
-  "include": [".astro/types.d.ts", "src", "astro.config.mjs", "../src/env.d.ts"],
+  "include": [".astro/types.d.ts", "src", "astro.config.mjs", "../src/env.d.ts", "../tests/site"],
   "exclude": ["dist"]
 }

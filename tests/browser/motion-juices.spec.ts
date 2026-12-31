@@ -1,6 +1,7 @@
 // The Motion juices in Chromium, Firefox and WebKit: travel, open, become, smooth and follow on the manual clock,
 // with reduced motion and detaching. Positions are read from the screen, so every check is of what is drawn.
 import { expect, test, type Page } from '@playwright/test'
+import { openStage } from '../helpers/browser.js'
 
 // How far a drawn position may move across a change and still count as no jump, in px.
 const DRAWN_TOLERANCE_PX = 0.5
@@ -22,21 +23,7 @@ const SWAP = `window.swap = (to) => {
 // Opens the fixture with the manual clock, writes the markup into the stage, runs any setup, then binds the
 // document. Page errors are collected for the check after each test.
 async function open(page: Page, html: string, setup = ''): Promise<void> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  ;(page as Page & { errors?: string[] }).errors = errors
-  await page.goto('/fixtures/motion-juices.html')
-  await page.waitForSelector('body[data-ready]', { state: 'attached' })
-  await page.evaluate(
-    ({ markup, code }) => {
-      window.juiceMotion.config({ clock: 'manual' })
-      document.querySelector('#stage')!.innerHTML = markup
-      new Function(code)()
-      ;(window as unknown as { unbind: () => void }).unbind = window.juiceMotion.bind()
-    },
-    { markup: html, code: setup },
-  )
-  await page.evaluate(() => window.juiceMotion.frames(2))
+  await openStage(page, { path: '/fixtures/motion-juices.html', global: 'juiceMotion', frames: 2, manualClock: true }, html, setup)
 }
 
 // Every juice event so far, as "id:name".
@@ -96,19 +83,15 @@ test.describe('travel', () => {
   test('a change measures once: each child and the container are read one time', async ({ page }) => {
     await open(page, rows(3, 'juice-travel'))
     const counts = await page.evaluate(async () => {
+      const { frames, measured } = window.juiceMotion
       const list = document.getElementById('list')!
-      const counts = new Map<Element, number>()
-      const real = Element.prototype.getBoundingClientRect
-      Element.prototype.getBoundingClientRect = function (this: Element) {
-        counts.set(this, (counts.get(this) ?? 0) + 1)
-        return real.call(this)
-      }
-      const row = document.createElement('div')
-      row.className = 'row'
-      list.prepend(row)
-      await Promise.resolve()
-      await window.juiceMotion.frames(3)
-      Element.prototype.getBoundingClientRect = real
+      const counts = await measured(async () => {
+        const row = document.createElement('div')
+        row.className = 'row'
+        list.prepend(row)
+        await Promise.resolve()
+        await frames(3)
+      })
       return [list, ...list.children].map((el) => counts.get(el) ?? 0)
     })
     expect(counts).toEqual([1, 1, 1, 1, 1])
@@ -233,6 +216,32 @@ test.describe('travel', () => {
   })
 })
 
+test.describe('travel, a child hidden and shown', () => {
+  test('its neighbours close up and open again, and it pops in, whether it was there at the start or not', async ({ page }) => {
+    await open(page, rows(4, 'juice-travel').replace('id="r3"', 'id="r3" hidden'), `document.head.insertAdjacentHTML('beforeend', '<style>[hidden] { display: none !important }</style>')`)
+    const results = await page.evaluate(async () => {
+      const { box, inline, frames, rest } = window.juiceMotion
+      const out: Record<string, unknown>[] = []
+      // Shows or hides a child and reports how far the last row's drawn place jumped and what is moving.
+      for (const [id, hidden] of [['r3', false], ['r2', true], ['r2', false]] as const) {
+        const was = box('r4')[1]!
+        const el = document.getElementById(id)!
+        el.hidden = hidden
+        await frames(3)
+        out.push({ still: Math.abs(box('r4')[1]! - was) < 0.5, moving: !!inline('r4', 'translate'), entering: el.hasAttribute('data-juice-entering') })
+        rest()
+        await frames(1)
+      }
+      return out
+    })
+    expect(results).toEqual([
+      { still: true, moving: true, entering: true },
+      { still: true, moving: true, entering: false },
+      { still: true, moving: true, entering: true },
+    ])
+  })
+})
+
 test.describe('open', () => {
   const panel = (state = '') => `<div class="panel" id="p" juice-open${state}><p id="body">Body</p></div>`
 
@@ -313,6 +322,34 @@ test.describe('open', () => {
     })
     expect(seen.end).toBe(200)
     expect(Math.abs(seen.last - seen.end)).toBeLessThan(DRAWN_TOLERANCE_PX)
+  })
+
+  test('it measures as a move starts and in none of the frames after, and a scroll part way changes nothing', async ({ page }) => {
+    await open(page, `${panel('="false"')}<div style="height:3000px"></div>`)
+    const seen = await page.evaluate(async () => {
+      const { step, rest, frames, measured, clock } = window.juiceMotion
+      const p = document.getElementById('p')!
+      const height = () => p.getBoundingClientRect().height
+      const starting = await measured(async () => {
+        p.setAttribute('juice-open', '')
+        await frames(3)
+      })
+      const moving = await measured(() => step(5))
+      const before = height()
+      scrollTo(0, 100)
+      const scrolled = await measured(() => frames(3))
+      const after = height()
+      const running = clock.running
+      // Read now: as the panel goes on growing, a browser may scroll on by itself to keep what is below it in place.
+      const y = scrollY
+      rest()
+      return { starting: starting.get(p), moving: moving.size, scrolled: scrolled.size, before, after, running, end: height(), y }
+    })
+    // Once by the juice, and once more when the browser first reports the content's size.
+    expect(seen.starting).toBeLessThanOrEqual(2)
+    expect([seen.moving, seen.scrolled]).toEqual([0, 0])
+    expect(seen).toMatchObject({ running: true, y: 100, end: 120 })
+    expect(seen.after).toBe(seen.before)
   })
 
   test('a content-box panel with padding and a border lands at its natural height with no jump', async ({ page }) => {
@@ -461,6 +498,49 @@ test.describe('become', () => {
     expect(seen.end[2]).toBe(160)
   })
 
+  test('a swap measures each named element as it is named and as it shows, and the frames after it measure nothing', async ({ page }) => {
+    await open(page, card, SWAP)
+    const seen = await page.evaluate(async () => {
+      const { step, frames, measured } = window.juiceMotion
+      const names = (counts: Map<Element, number>) => Object.fromEntries([...counts].map(([el, count]) => [el.id, count]))
+      const swapping = await measured(async () => {
+        ;(window as unknown as { swap: (to: string) => void }).swap('page')
+        await frames(2)
+      })
+      const moving = await measured(() => step(5))
+      return { swapping: names(swapping), moving: names(moving) }
+    })
+    expect(seen).toEqual({ swapping: { page: 2, pt: 2 }, moving: {} })
+  })
+
+  test('scrolled and resized part way, it carries on from where it was drawn and lands on its own box', async ({ page }) => {
+    await open(page, `${card}<div style="height:3000px"></div>`, `${SWAP}; document.getElementById('page').style.width = '50vw'`)
+    // The moving page's top, counted from the top of the document so that a scroll alone changes nothing.
+    const top = () => page.evaluate(() => window.juiceMotion.box('page')[1]! + scrollY)
+    await page.evaluate(async () => {
+      ;(window as unknown as { swap: (to: string) => void }).swap('page')
+      await window.juiceMotion.frames(2)
+      window.juiceMotion.step(6)
+    })
+    const before = await top()
+    await page.evaluate(async () => {
+      scrollTo(0, 80)
+      await window.juiceMotion.frames(3)
+    })
+    expect(Math.abs((await top()) - before)).toBeLessThan(DRAWN_TOLERANCE_PX)
+    await page.setViewportSize({ width: 900, height: 600 })
+    const seen = await page.evaluate(async () => {
+      const { box, inline, frames, rest, clock } = window.juiceMotion
+      await frames(3)
+      const running = clock.running
+      rest()
+      const el = document.getElementById('page')!
+      return { running, left: inline('page', 'translate') + inline('page', 'scale') + inline('page', '--juice-progress'), size: box('page').slice(2), own: [el.offsetWidth, el.offsetHeight] }
+    })
+    expect(seen).toMatchObject({ running: true, left: '' })
+    expect(seen.size).toEqual(seen.own)
+  })
+
   test('--juice-progress rises from 0 to 1 on the moving element and is removed at rest', async ({ page }) => {
     await open(page, card, SWAP)
     const seen = await page.evaluate(async () => {
@@ -504,6 +584,48 @@ test.describe('become', () => {
     seen.start.forEach((side, i) => expect(Math.abs(side - seen.from[i]!)).toBeLessThan(BOX_TOLERANCE_PX))
     expect(seen.solo).toBe('')
     expect(seen.events).toEqual(['b:become'])
+  })
+})
+
+test.describe('open on a dialog', () => {
+  const dialog = `<button id="opener">Open</button><dialog id="dialog" juice-open style="width:300px;height:200px">Hello</dialog>`
+
+  test('grows from the button that opened it, and just opens when that button has been hidden', async ({ page }) => {
+    await open(page, dialog)
+    const scales = await page.evaluate(async () => {
+      const { inline, frames, rest } = window.juiceMotion
+      const button = document.getElementById('opener')!
+      const el = document.getElementById('dialog') as HTMLDialogElement
+      const out: string[] = []
+      for (const hide of [false, true]) {
+        button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+        if (hide) button.style.display = 'none'
+        el.showModal()
+        await frames(2)
+        out.push(inline('dialog', 'scale'))
+        rest()
+        el.close()
+      }
+      return out
+    })
+    expect(parseFloat(scales[0]!)).toBeLessThan(0.5)
+    expect(scales[1]).toBe('')
+  })
+})
+
+test.describe('become, after a gesture', () => {
+  test('a name last seen before the last press is not taken from, even when nothing was named in between', async ({ page }) => {
+    await open(page, `<div class="card" id="card" juice-become="c1"></div><div class="page" id="page"></div>`)
+    const moved = await page.evaluate(async () => {
+      const { inline, frames } = window.juiceMotion
+      document.getElementById('card')!.remove()
+      await frames(3)
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+      document.getElementById('page')!.setAttribute('juice-become', 'c1')
+      await frames(3)
+      return inline('page', 'translate')
+    })
+    expect(moved).toBe('')
   })
 })
 
@@ -575,6 +697,60 @@ test.describe('follow', () => {
     expect(partway[0]).toBeGreaterThan(310)
     expect(partway[0]).toBeLessThan(410)
     expect(Math.abs(landed[0]! - 410)).toBeLessThan(BOX_TOLERANCE_PX)
+  })
+
+  test('on an element it is placed by the new scroll, not the last, and stays put while that element is hidden', async ({ page }) => {
+    await open(
+      page,
+      `<div id="lead" style="width:40px;height:40px;margin:300px 0 2000px 200px"></div>
+       <div id="trail" juice-follow="#lead" style="position:fixed;left:0;top:0;width:20px;height:20px"></div>`,
+    )
+    const [behind, still] = await page.evaluate(async () => {
+      const { box, frames, rest } = window.juiceMotion
+      const middle = (id: string) => box(id)[1]! + box(id)[3]! / 2
+      scrollTo(0, 100)
+      await frames(3)
+      rest()
+      const behind = Math.abs(middle('trail') - middle('lead'))
+      const was = middle('trail')
+      document.getElementById('lead')!.style.display = 'none'
+      scrollTo(0, 160)
+      await frames(3)
+      rest()
+      return [behind, Math.abs(middle('trail') - was)]
+    })
+    expect(behind).toBeLessThan(0.5)
+    expect(still).toBeLessThan(0.5)
+  })
+
+  test('a scroll measures its target once and the frames after it measure nothing; resized part way, it lands on the new place', async ({ page }) => {
+    await open(
+      page,
+      `<div id="lead" style="position:absolute;left:50vw;top:300px;width:40px;height:40px"></div><div style="height:3000px"></div>
+       <div id="trail" juice-follow="#lead" style="position:fixed;left:0;top:0;width:20px;height:20px"></div>`,
+    )
+    const counts = await page.evaluate(async () => {
+      const { step, frames, measured } = window.juiceMotion
+      const lead = document.getElementById('lead')!
+      const scrolling = await measured(async () => {
+        scrollTo(0, 100)
+        await frames(3)
+      })
+      const moving = await measured(() => step(4))
+      return [scrolling.get(lead), moving.size]
+    })
+    expect(counts).toEqual([1, 0])
+    await page.setViewportSize({ width: 800, height: 600 })
+    const { running, gaps } = await page.evaluate(async () => {
+      const { box, frames, rest, clock } = window.juiceMotion
+      await frames(3)
+      const running = clock.running
+      rest()
+      const middle = (id: string) => [box(id)[0]! + box(id)[2]! / 2, box(id)[1]! + box(id)[3]! / 2]
+      return { running, gaps: middle('trail').map((value, i) => Math.abs(value - middle('lead')[i]!)) }
+    })
+    expect(running).toBe(true)
+    for (const gap of gaps) expect(gap).toBeLessThan(BOX_TOLERANCE_PX)
   })
 
   test('a touch pointer moves nothing', async ({ page }) => {

@@ -20,7 +20,7 @@ export interface Row {
   cells: Cell[]
 }
 
-// The agreed items of each layer's pass list (decisions.md, 2026-12-04), in order.
+// The agreed items of each layer's pass list, in order.
 export const COLUMNS: Record<Layer, string[]> = {
   feedback: [
     'leaves nothing behind: the element as the author styled it',
@@ -159,15 +159,15 @@ const MOTION: Row[] = [
     'open',
     motionSpec('a change mid-move turns round with no jump and no new attach'),
     [motionSpec('closes to hidden and opens again, with no height or overflow left at rest and an event at each end'), ...AT_REST],
-    'gap: no test counts its measures',
-    ['table', motionSpec('content that grows while opening lands at its new height'), 'gap: scrolled mid-move'],
+    motionSpec('it measures as a move starts and in none of the frames after, and a scroll part way changes nothing'),
+    ['table', motionSpec('content that grows while opening lands at its new height'), motionSpec('it measures as a move starts and in none of the frames after, and a scroll part way changes nothing')],
   ),
   motion(
     'become',
     motionSpec("back again, the card starts on the page's box; swapped mid-move, from where the page is drawn"),
     [motionSpec("a card handed to a page: the page starts on the card's box and lands on its own"), ...AT_REST],
-    'gap: no test counts its measures',
-    ['table', 'gap: resized or scrolled mid-move'],
+    motionSpec('a swap measures each named element as it is named and as it shows, and the frames after it measure nothing'),
+    ['table', motionSpec('scrolled and resized part way, it carries on from where it was drawn and lands on its own box')],
   ),
   motion(
     'smooth',
@@ -180,8 +180,8 @@ const MOTION: Row[] = [
     'follow',
     springTest('keeps the velocity it has when no velocity is given'),
     AT_REST,
-    'gap: no test counts its measures',
-    ['table', 'gap: resized or scrolled mid-move'],
+    motionSpec('a scroll measures its target once and the frames after it measure nothing; resized part way, it lands on the new place'),
+    ['table', motionSpec('a scroll measures its target once and the frames after it measure nothing; resized part way, it lands on the new place')],
   ),
 ]
 

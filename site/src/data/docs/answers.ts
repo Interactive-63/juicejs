@@ -45,6 +45,7 @@ export const NOTES: Record<string, string> = {
   'the same': 'Works the same',
   'arrives at once': 'Gets there at once with no movement',
   'at a fraction of its strength': 'Plays at a quarter of its strength',
+  'fades in place': 'Fades in place',
   'not played': 'Is not played',
   'left off': 'Is left off',
 }
@@ -94,19 +95,19 @@ export const TOUCHES: Pair[] = [
   ['`drag` and `reorder`', '`touch-action`, so a finger can drag. `reorder` also puts the rows in their new order'],
 ]
 
-// Gzipped sizes in KB, measured by `npm run size` at 0.2.1.
+// Gzipped sizes in KB, measured by `npm run size`. Measure them again when a part grows.
 export const SIZES: [part: string, kb: string, use: string][] = [
-  ['The core, the parts that move things and the part that reads your page', '10.4', 'Always'],
-  ['`transform`', '1.2', 'Move and bounce'],
+  ['The core, the parts that move things and the part that reads your page', '10.5', 'Always'],
+  ['`transform`', '1.3', 'Move and bounce'],
   ['`appearance`', '1.0', 'Colour and light'],
-  ['`particles`', '1.7', 'Particles'],
-  ['`text`', '2.0', 'Words and numbers'],
+  ['`particles`', '1.8', 'Particles'],
+  ['`text`', '2.1', 'Words and numbers'],
   ['`screen`', '0.9', 'The whole screen'],
   ['`audio` and `haptics`', '1.4', 'Sound and vibration'],
-  ['`timing`', '0.4', 'Time'],
-  ['`flow`', '0.7', 'Classes and callbacks'],
-  ['Panels and lists', '4.6', 'All five. One alone is less'],
-  ['Pointer, touch and typing', '9.5', 'All thirteen. One alone is less'],
+  ['`timing`', '0.5', 'Time'],
+  ['`flow`', '0.8', 'Classes and callbacks'],
+  ['Panels and lists', '4.7', 'All five. One alone is less'],
+  ['Pointer, touch and typing', '9.6', 'All thirteen. One alone is less'],
   ['The ten blends', '0.4', 'The names only'],
   ['Juice Box', '0.7', 'Only if you call `box()`'],
 ]

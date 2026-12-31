@@ -26,16 +26,19 @@ export const floatText: FiredDef<FloatTextParams> = {
   reduced: 'reduce',
   // Puts a span with the class juice-float on the body, fixed and centred on the point, in the target's font
   // and colour, and floats it up and sideways while it fades. It is hidden until it plays and goes when it
-  // ends or is stopped. Every mode plays the same; the rest of its look is the author's, through the class.
+  // ends or is stopped. Every mode plays the same; the rest of its look is the author's, through the class. It is
+  // added only once its animation has started, so a refused ease leaves nothing behind. With no point to float
+  // from, nothing plays.
   play(ctx, p) {
-    const [x, y] = emitPoint(ctx, p.at)
+    const point = emitPoint(ctx, p.at)
+    if (!point) return
+    const [x, y] = point
     const { font, color } = getComputedStyle(ctx.el)
     const node = span(
       `position:fixed;left:${x}px;top:${y}px;translate:-50% -50%;opacity:0;pointer-events:none;z-index:${config().zIndex};font:${font};color:${color}`,
-      String(p.text ?? attr(ctx.el, 'text') ?? FALLBACK_TEXT),
+      (p.text ?? attr(ctx.el, 'text') ?? FALLBACK_TEXT) as string,
     )
     node.className = 'juice-float'
-    document.body.append(node)
     const animation = ctx.animate(
       [{ opacity: 1 }, { opacity: 0, transform: `translate(${p.drift}px,${-p.rise}px)` }],
       { composite: 'replace', fill: 'none' },
@@ -43,6 +46,7 @@ export const floatText: FiredDef<FloatTextParams> = {
     )
     const drop = () => node.remove()
     animation.finished.then(drop, drop)
+    document.body.append(node)
     return animation
   },
 }

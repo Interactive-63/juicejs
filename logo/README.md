@@ -5,6 +5,7 @@
 | File | What it is |
 | --- | --- |
 | `juice-js-logo.svg`, `juice-js-badge.svg` | The still logo, and the "J" in its droplet for small places such as a browser tab |
+| `juice-js-link-preview.png` | The logo on cream, 1200 by 630, which a chat app or a social network shows beside a link to the site |
 | `juice-js-logo.tweener`, `juice-js-badge.tweener` | The animated versions, to open in SVG Tweener |
 | `juice-js-logo.html`, `juice-js-badge.html` | Their exports, to put in a page |
 | `squish.js` | The juice that presses a letter, and `enter()`, which plays the entrance |

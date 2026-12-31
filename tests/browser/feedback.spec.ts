@@ -2,6 +2,7 @@
 // stacking on an authored transform and on move(), spam, hold and release, cancelling, a throwing juice,
 // freeze and scale on running animations, and an element removed mid-play.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 
 const BOX_TOLERANCE_PX = 0.05
 // The most runs of a short blend that can still be settling when it is played on every frame: each play doubles
@@ -11,8 +12,7 @@ const NINE = ['shift', 'rotate', 'scale', 'pop', 'punch', 'squash', 'shake', 'wi
 
 // Opens the fixture page once the library is on the window.
 async function open(page: Page): Promise<void> {
-  await page.goto('/fixtures/feedback.html')
-  await page.waitForSelector('body[data-ready]')
+  await openPage(page, '/fixtures/feedback.html')
 }
 
 // Asserts two boxes agree side by side within the tolerance.

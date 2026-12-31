@@ -3,6 +3,7 @@
 // particles and lets clicks through, floating text placed and cleared, countUp, scramble and roll leaving plain
 // text without moving the line, the reduced-motion forms, vibrate without the API, and elements removed mid-play.
 import { expect, test, type Page } from '@playwright/test'
+import { openPage } from '../helpers/browser.js'
 
 const HELD_MS = 300
 const PX_TOLERANCE = 1.5
@@ -15,16 +16,7 @@ const NodeBuffer = (globalThis as unknown as { Buffer: { from(bytes: number[]): 
 // Opens the fixture page once the library is on the window. Page errors are collected for the test to check,
 // with any unhandled rejection raised as one.
 async function open(page: Page, query = ''): Promise<{ errors: string[] }> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`/fixtures/audio-particles-text.html${query}`)
-  await page.waitForSelector('body[data-ready]')
-  await page.evaluate(() =>
-    window.addEventListener('unhandledrejection', (event) => {
-      throw new Error(`Unhandled rejection: ${String(event.reason)}`)
-    }),
-  )
-  return { errors }
+  return openPage(page, `/fixtures/audio-particles-text.html${query}`, { rejections: true })
 }
 
 test('with sound off nothing is made or started, even after a click', async ({ page }) => {

@@ -1,6 +1,6 @@
 // edge's geometry: where a segment from outside a box first crosses into it, and the edge nearest that point.
 import { describe, expect, it } from 'vitest'
-import { crossing, nearestEdge } from '../../src/intent/edge.js'
+import { crossing, edge, nearestEdge } from '../../src/intent/edge.js'
 
 // A 200 by 100 box with its top left corner at 100, 100.
 const box = { left: 100, top: 100, right: 300, bottom: 200, width: 200, height: 100 } as DOMRectReadOnly
@@ -34,5 +34,21 @@ describe('nearestEdge', () => {
   it('measures on the page, so a wide box is judged by pixels and not by share', () => {
     expect(nearestEdge(box, 0.1, 0.3)).toBe('left')
     expect(nearestEdge(box, 0.2, 0.3)).toBe('top')
+  })
+})
+
+describe('edge', () => {
+  it('names the side left by when the pointer has gone straight out of the window', () => {
+    const states: Record<string, unknown> = {}
+    const el = Object.assign(new EventTarget(), { matches: () => false, closest: () => null })
+    const api = {
+      rect: () => box,
+      pointer: { x: Infinity, y: Infinity, subscribe: () => () => {} },
+      setVar() {},
+      setState: (_el: unknown, name: string, value: unknown) => void (states[name] = value),
+    }
+    edge.attach(el as never, {}, api as never)
+    el.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse', clientX: 90, clientY: 150 }))
+    expect(states.out).toBe('left')
   })
 })

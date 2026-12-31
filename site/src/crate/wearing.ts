@@ -52,6 +52,8 @@ export function dress(p: Thing): void {
   p.homing?.stop()
   p.homing = null
   p.tasting?.()
+  // Corners sharpened by a hover are rounded again, as nothing follows them while it is open.
+  p.sharp?.to(0)
   p.values = starting(p.def, true)
   p.live = p.def.kind == 'attached'
   p.el.classList.add('live')

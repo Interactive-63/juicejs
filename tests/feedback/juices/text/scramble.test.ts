@@ -65,3 +65,14 @@ it('does nothing on an element with children', () => {
   parent.append(fakeTextElement('there'))
   expect(fire(parent)).toBeUndefined()
 })
+
+it('played again part way through, starts from the real text and puts it back at the end', () => {
+  const el = fakeTextElement(REAL)
+  fire(el)
+  lib.clock.step(FRAME_MS)
+  fire(el)
+  lib.clock.step(FRAME_MS)
+  expect(el.getAttribute('aria-label')).toBe(REAL)
+  for (let i = 0; i < 40; i++) lib.clock.step(FRAME_MS)
+  expect([el.textContent, el.hasAttribute('aria-label')]).toEqual([REAL, false])
+})

@@ -14,7 +14,7 @@ export const HOLD_SLOP = 10
 const HOLD_KEYS = [' ', 'Enter']
 
 export interface HoldParams {
-  /** ms; by default juice-hold-duration, else HOLD_DURATION. */
+  /** ms; by default juice-hold-duration (ms, or seconds written `1s`), else HOLD_DURATION. */
   duration?: number
   /** The progress springing back. */
   spring: SpringInput
@@ -67,7 +67,10 @@ export const hold: AttachedDef<HoldParams> = {
       cause = event
       elapsed = 0
       done = false
-      duration = p.duration ?? (parseFloat(companion(el, 'hold-duration') ?? '') || HOLD_DURATION)
+      const written = companion(el, 'hold-duration') ?? ''
+      // A number ending in s, though not ms, is in seconds.
+      const ms = p.duration ?? parseFloat(written) * (/[\d.]s\s*$/.test(written) ? 1000 : 1)
+      duration = ms > 0 ? ms : HOLD_DURATION
       progress.set(0)
       api.setState(el, 'holding')
       frame = api.clock.add(tick)

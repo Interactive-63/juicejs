@@ -97,3 +97,11 @@ it('does nothing without a number to count to, or on an element with children', 
   run(800)
   expect([bare.textContent, parent.textContent]).toEqual(['3', '34'])
 })
+
+it("counts on from the number shown on a German page, read as that page writes it", () => {
+  fakeTextDocument('de-DE')
+  const el = fakeTextElement('1.250')
+  fire(el, { to: 2250 })
+  run(400)
+  expect(el.textContent).toBe('2.125')
+})

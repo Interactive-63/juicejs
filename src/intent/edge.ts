@@ -46,14 +46,16 @@ export const edge: AttachedDef<Record<string, never>> = {
     }
 
     // The pointer crossed the edge. The shared pointer still holds the position before this event, so the
-    // segment between them gives the crossing even for an entry so fast it lands deep inside.
+    // segment between them gives the crossing even for an entry so fast it lands deep inside. A pointer that has
+    // left the window has no position, so the event's own point stands for both ends.
     const cross = (event: PointerEvent) => {
       if (!HOVERING.includes(event.pointerType) || disabled(el)) return
       const into = event.type == 'pointerenter'
       const box = api.rect(el)
+      const last = Number.isFinite(api.pointer.x) ? api.pointer : { x: event.clientX, y: event.clientY }
       const [ax, ay, bx, by] = into
-        ? [api.pointer.x, api.pointer.y, event.clientX, event.clientY]
-        : [event.clientX, event.clientY, api.pointer.x, api.pointer.y]
+        ? [last.x, last.y, event.clientX, event.clientY]
+        : [event.clientX, event.clientY, last.x, last.y]
       const [x, y] = crossing(box, ax, ay, bx, by)
       over = into
       mark(into, x, y, nearestEdge(box, x, y))

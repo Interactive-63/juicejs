@@ -22,3 +22,8 @@ it('goes peak to rest in from, rest to peak in to and in a hold', () => {
   expect(keyframesOf(shift, { x: 5, mode: 'to' }).frames).toEqual([{}, peak])
   expect(keyframesOf(shift, { x: 5 }, { hold: true }).frames).toEqual([{}, peak])
 })
+
+it('cuts a distance given as text to the reduced share under less motion, and leaves a number alone', () => {
+  const { frames } = keyframesOf(shift, { x: '100%', y: 8 }, { reduced: true })
+  expect(frames[1]!.transform).toBe('translate(calc(100% * 0.25),2px)')
+})

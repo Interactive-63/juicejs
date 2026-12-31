@@ -96,7 +96,7 @@ export const DOCS: DocsPage[] = [
     lede: 'For something the library does not have. Register it before the page is read and it is written like any other.',
     parts: [
       { id: 'own-fired', name: 'One that is fired' },
-      { id: 'own-attached', name: 'One that stays on', say: 'Return a function that stops it. Everything it did through `api` is undone for you.' },
+      { id: 'own-attached', name: 'One that stays on', say: 'Return a function that stops it. What `api` moved, set or marked is undone for you. Take anything you added to `api.clock` off yourself.' },
       { id: 'own-types', name: 'In TypeScript' },
     ],
   },
@@ -114,7 +114,7 @@ export const DOCS: DocsPage[] = [
   { id: 'every', name: 'Every juice', group: LOOK_UP, lede: 'All 55 by what they are for. Each name goes to its example and settings.', parts: [] },
   {
     id: 'functions', name: 'Every function', group: LOOK_UP,
-    lede: 'With npm, import each one from the entry named above it. With the script tag they are all on `juice`.',
+    lede: 'With npm, import each one from the entry named above it. With the script tag they are on `juice`, apart from `inspect` and `report`. `tune` needs `juice.dev.js`.',
     parts: [
       { id: 'imports', name: 'What to import', say: 'Which import has which juice, for npm only. A group is a list, so it goes in with three dots: `use(...transform)`. One juice goes in by its name: `use(pop)`. The ten blends are `blends` from `juicejs/feedback` and go in `define()`.' },
       ...Object.keys(FUNCTIONS).map((entry) => ({ id: entry.replace('/', '-'), name: entry })),

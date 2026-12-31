@@ -41,3 +41,8 @@ it('books each later dip with the limiter and stops at the first it refuses', ()
 it('dips once over its duration when that is shorter than one dip', () => {
   expect(keyframesOf(flicker, { duration: 200 }).options).toEqual({ duration: 200, iterations: 1 })
 })
+
+it('dips the same on every target it plays on together, and books each dip once', () => {
+  const dips = [0, 1, 2].map((index) => keyframesOf(flicker, { duration: 1000 }, { index }).options?.iterations)
+  expect(dips).toEqual([3, 3, 3])
+})

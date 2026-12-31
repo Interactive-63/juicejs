@@ -4,6 +4,9 @@ import { clock } from '../core/clock.js'
 import { config } from '../core/config.js'
 import type { Handle } from '../core/registry.js'
 
+// The minus sign several languages write in place of a hyphen.
+const MINUS = '−'
+
 // The value of an input attribute such as `juice-to`, in its short form or its long one (`data-juice-to`),
 // the short form winning. Null when neither is set.
 export function attr(el: Element, name: string): string | null {
@@ -25,11 +28,26 @@ export function span(style: string, ...inside: (Node | string)[]): HTMLElement {
   return node
 }
 
-// The number written in some text, keeping only its digits, points and minus signs: `1,250` reads as 1250.
+// The number written in some text, keeping only its digits, decimal marks and minus signs: `1,250` reads as 1250.
 // NaN when there is none.
-export function numberIn(text: string | null): number {
-  return parseFloat(String(text).replace(/[^\d.-]/g, ''))
+export function numberIn(text: unknown, decimal = '.'): number {
+  return parseFloat(String(text).replace(/[^\d-]/g, (mark) => (mark == decimal ? '.' : mark == MINUS ? '-' : '')))
 }
+
+// A number formatter for the language asked for, else the page's `lang`, else the browser's. The browser's also
+// stands in for a language tag it refuses.
+export function numberFormat(locale = document.documentElement.lang || undefined, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
+  try {
+    return new Intl.NumberFormat(locale, options)
+  } catch {
+    return new Intl.NumberFormat(undefined, options)
+  }
+}
+
+// The number an element shows, read with the decimal mark of the language it is written in, so `1.250` on a German
+// page reads as 1250.
+export const shownNumber = (text: string | null, locale?: string): number =>
+  numberIn(text, numberFormat(locale).formatToParts(1.5)[1]!.value)
 
 // Gives an element an aria-label for a run when it has none, so a reader hears the real text while the
 // visible text is in pieces. Returns the undo, which takes off only a label this added.

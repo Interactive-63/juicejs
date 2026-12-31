@@ -5,6 +5,7 @@ import { attach, config, use } from '../../src/index.js'
 import { bind } from '../../src/dom/index.js'
 import { transform } from '../../src/feedback/index.js'
 import { drag, edge, magnetic, near, press, tilt } from '../../src/intent/index.js'
+import { frames } from '../frames.js'
 
 const PROBE_DURATION_MS = 10000
 const EMITTED = ['press', 'release', 'dragstart', 'dragend', 'snap']
@@ -44,14 +45,6 @@ addEventListener('click', (event) => events.push(`${(event.target as Element).id
 function held(id: string): boolean {
   const el = document.getElementById(id)!
   return el.getAnimations().some((animation) => animation.playbackRate > 0 && animation.effect?.getTiming().fill == 'forwards')
-}
-
-// Resolves after the given number of animation frames.
-function frames(count = 2): Promise<void> {
-  return new Promise((resolve) => {
-    const tick = () => (count-- > 0 ? requestAnimationFrame(tick) : resolve())
-    tick()
-  })
 }
 
 // An element's inline value for a property, or '' when none.

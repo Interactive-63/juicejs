@@ -8,13 +8,7 @@ import * as Replay from './replay'
 import type { Demonstration, Fruit, Kit } from './types'
 
 // Makes the demonstrations that answer a hand, from what demonstrations.ts shares with them.
-export function createHands(kit: Kit, { script, wait, after, cue, enter, leave, turnOver, wearing, of }) {
-  // Changes the note under the word.
-  const say = (p, text) => {
-    if (p.note == text) return
-    p.note = text
-    kit.wake()
-  }
+export function createHands(kit: Kit, { script, wait, after, cue, enter, leave, turnOver, wearing, say }) {
   // Puts something on the piece itself, under its word and cut to its shape, until it closes.
   function put(p, className, html = '') {
     const el = p.skin.appendChild(Object.assign(document.createElement('i'), { className, innerHTML: html }))
@@ -413,7 +407,7 @@ export function createHands(kit: Kit, { script, wait, after, cue, enter, leave, 
       p.reports = null
       p.parts?.forEach(leave)
       p.parts = null
-      p.tall = p.most = p.standing = null
+      p.most = p.standing = null
       p.gap = 0
     },
   }

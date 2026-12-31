@@ -2,9 +2,8 @@
 // states, and the tables of attributes, blends, springs, options and functions. All of it is read from the definitions
 // and the reference's words, so none of it can go stale here.
 import type { JuiceSpec } from '../../../../src/core/registry.js'
-import { config as configured } from '../../../../src/core/config.js'
 import { blends as BLENDS } from '../../../../src/feedback/index.js'
-import { blend, groups, kebab, layers, REDUCED, role, whens } from '../../../../reference/render.js'
+import { blend, groups, kebab, layers, less, option, role, whens } from '../../../../reference/render.js'
 import * as words from '../../../../reference/words.js'
 import { juices, type Row } from '../juices'
 
@@ -51,7 +50,7 @@ export const FACTS: Record<string, Fact> = Object.fromEntries(juices.map(({ name
     css: [...named(own.vars, '--juice-'), ...named(own.states, 'data-juice-')],
     events: named(own.events, 'juice:'),
     keys: own.keyboard ? `${own.keyboard}.` : '',
-    less: REDUCED[definitions.get(name)!.reduced],
+    less: less(definitions.get(name)!, own),
   }]
 }))
 
@@ -76,7 +75,7 @@ export const SPRINGS = FEEL.filter(({ value }) => value.includes(' '))
 /** What each option is and starts at. The clock's says which juices go by it. */
 export const CONFIG: Cells[] = Object.entries(words.CONFIG).map(([name, does]) => [
   code(name),
-  code(String((configured() as unknown as Record<string, unknown>)[name])),
+  code(option(name)),
   name == 'clock' ? `${does}. [What goes by it](#ask-with-your-tools-7)` : does,
 ])
 

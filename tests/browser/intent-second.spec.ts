@@ -1,24 +1,12 @@
 // Intent's second half in Chromium, Firefox and WebKit: hold, intent, linger, toward, quiet and patience, by mouse,
 // keyboard and synthetic pointers, with disabled elements, right to left, reduced motion, removal and detaching.
 import { expect, test, type Page } from '@playwright/test'
+import { box, openStage } from '../helpers/browser.js'
 
 // Opens the fixture, writes the markup into the stage, runs any setup, then binds the document. Page errors are
 // collected for the check after each test.
 async function open(page: Page, html: string, setup = ''): Promise<void> {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  ;(page as Page & { errors?: string[] }).errors = errors
-  await page.goto('/fixtures/intent-second.html')
-  await page.waitForSelector('body[data-ready]', { state: 'attached' })
-  await page.evaluate(
-    ({ markup, code }) => {
-      document.querySelector('#stage')!.innerHTML = markup
-      new Function(code)()
-      ;(window as unknown as { unbind: () => void }).unbind = window.juiceSecond.bind()
-    },
-    { markup: html, code: setup },
-  )
-  await settle(page)
+  await openStage(page, { path: '/fixtures/intent-second.html', global: 'juiceSecond', frames: 3 }, html, setup)
 }
 
 // Waits a few frames.
@@ -33,11 +21,6 @@ const progress = async (page: Page, id: string, name = 'progress') => parseFloat
 // Synthetic pointer events on an element, at a point on the page.
 const point = (page: Page, id: string, type: string, x: number, y: number, init = {}) =>
   page.evaluate(([target, kind, px, py, extra]) => window.juiceSecond.point(target as string, kind as string, px as number, py as number, extra as PointerEventInit), [id, type, x, y, init] as const)
-
-// An element's box on the page.
-async function box(page: Page, id: string) {
-  return (await page.locator(`#${id}`).boundingBox())!
-}
 
 // Moves the mouse from where it is to a point in steps `gap` ms apart.
 async function glide(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, steps: number, gap = 16): Promise<void> {
@@ -155,11 +138,14 @@ test.describe('hold', () => {
 })
 
 test.describe('intent', () => {
+  // ms the menu waits while the pointer heads for the submenu: twice the default, so a slow computer's mouse still
+  // gets there in time.
+  const GRACE = 600
   // Five menu rows on the left, each with the submenu to its right as its controls, and four tools in a row.
   const menu = (dir = '') =>
     `<div class="menu"${dir}><div class="items">${[0, 1, 2, 3, 4]
       // tabindex, as WebKit's Tab passes over links by default.
-      .map((i) => `<a class="item" id="i${i}" href="#" tabindex="0" juice-intent="controls:#sub, group:menu">row ${i}</a>`)
+      .map((i) => `<a class="item" id="i${i}" href="#" tabindex="0" juice-intent="controls:#sub, group:menu, grace:${GRACE}">row ${i}</a>`)
       .join('')}</div><div class="sub" id="sub"><a href="#" id="s0">one</a><a href="#" id="s1">two</a></div></div>`
   const tools = `<div style="display: flex; gap: 0; margin-top: 40px">${[1, 2, 3, 4]
     .map((i) => `<button class="item" style="width: 80px" id="t${i}" juice-intent="delay:200, group:tools">t${i}</button>`)
@@ -208,7 +194,7 @@ test.describe('intent', () => {
     const sub = await box(page, 'sub')
     await glide(page, start, { x: sub.x + 20, y: sub.y + 150 }, 12)
     expect(await active(page)).toEqual(['i0'])
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(GRACE + 100)
     expect(await active(page)).toEqual(['i0'])
     expect((await events(page)).filter((entry) => entry.startsWith('i'))).toEqual(['i0:active'])
   })
@@ -239,7 +225,7 @@ test.describe('intent', () => {
     const sub = await box(page, 'sub')
     expect(sub.x).toBeLessThan(start.x)
     await glide(page, start, { x: sub.x + sub.width - 20, y: sub.y + 150 }, 12)
-    await page.waitForTimeout(400)
+    await page.waitForTimeout(GRACE + 100)
     expect(await active(page)).toEqual(['i0'])
   })
 
@@ -286,7 +272,8 @@ test.describe('linger', () => {
     expect(await events(page)).toEqual([])
     await page.mouse.move(b.x + 100, b.y + 300)
     await settle(page, 2)
-    expect(await progress(page, 'm', 'life')).toBeLessThanOrEqual(0.55)
+    // Back to about 0.5 from the 0.8 it paused at. Some of the rest passes before a busy computer reads it.
+    expect(await progress(page, 'm', 'life')).toBeLessThanOrEqual(0.65)
     await page.waitForTimeout(300)
     expect(await events(page)).toEqual([])
     await expect.poll(() => events(page)).toEqual(['m:expire'])

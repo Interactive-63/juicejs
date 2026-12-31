@@ -1,21 +1,37 @@
 ---
-// What every page has in its head: its title, what it is about, the badge and the two faces.
+// What every page has in its head: its title, what it is about, how a link to it looks, the badge and the two faces.
 import badge from '../../../logo/juice-js-badge.svg?url'
+import preview from '../../../logo/juice-js-link-preview.png?url'
 import shrikhand from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url'
 import gabarito from '@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url'
 
 interface Props {
   title: string
   description: string
+  /** A page that is not at one address of its own, which search engines are asked to leave out. */
+  unlisted?: boolean
 }
 
-const { title, description } = Astro.props
+const { title, description, unlisted } = Astro.props
+// The addresses a search engine or a chat app keeps have to be whole ones.
+const whole = (path: string) => new URL(path, Astro.site).href
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
+{unlisted ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={whole(Astro.url.pathname)} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Juice JS" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!unlisted && <meta property="og:url" content={whole(Astro.url.pathname)} />}
+<meta property="og:image" content={whole(preview)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Juice JS" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href={badge} />
 <link rel="preload" href={shrikhand} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />

@@ -153,3 +153,12 @@ it('preload settles, without rejecting, when a file fails, and the files it load
   await settle()
   expect(audio.started('source')).toHaveLength(1)
 })
+
+it('tries a file that failed to load again on the next play', async () => {
+  audio.failing.add('flaky.wav')
+  await api.preload('flaky.wav')
+  audio.failing.clear()
+  fire(sound, { src: 'flaky.wav' })
+  await settle()
+  expect(audio.started('source')).toHaveLength(1)
+})

@@ -132,6 +132,13 @@ export function route(first?: Arrival): void {
   p ? open(p, first) : close()
 }
 
+// Closes the opened piece for the keys. Focus on something that goes with it is handed to the piece.
+function leaveByKey(): void {
+  const { el, demo } = state.open, at = document.activeElement
+  const going = !!demo?.contains(at) || state.knobs.some((knob) => knob.el.contains(at))
+  go(HOME)
+  if (going) el.focus({ preventScroll: true })
+}
 // Keeps to the address, and gives the logo and the Escape key their way back to the crate.
 export function followAddress(): void {
   // An address that changes while the page loads is read when it starts.
@@ -142,8 +149,10 @@ export function followAddress(): void {
     if (state.open) go(HOME)
   })
   addEventListener('keydown', (e) => {
-    if (e.key != 'Escape') return
-    if (find.value) return (find.value = ''), search()
-    if (state.open) go(HOME)
+    // Something inside a piece may have used the key for itself.
+    if (e.key != 'Escape' || e.defaultPrevented) return
+    // Before the page is laid out there is nothing to lay out again.
+    if (find.value) return (find.value = ''), state.ready && search()
+    if (state.open) leaveByKey()
   })
 }

@@ -45,8 +45,8 @@ export function project(position: number, velocity: number, coast = feel().coast
   return position + (velocity * coast) / 1000
 }
 
-// How far a drag `past` px beyond a limit is shown, for a track `size` px long: the feel reference's
-// formula. The sign of `past` is kept, so a drag past either end resists.
+// How far a drag `past` px beyond a limit is shown, for a track `size` px long, on the resistance curve.
+// The sign of `past` is kept, so a drag past either end resists.
 export function resist(past: number, size: number, give = feel().give): number {
   if (!(size > 0)) return 0
   return Math.sign(past) * (1 - 1 / ((Math.abs(past) * give) / size + 1)) * size

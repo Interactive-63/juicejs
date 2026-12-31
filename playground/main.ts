@@ -160,7 +160,7 @@ travelSwitch.addEventListener('change', travel)
 // The Whens section is attributes only, apart from this button, which stands in for a page announcing an event.
 document.querySelector('#when-dispatch')!.addEventListener('click', () => document.dispatchEvent(new CustomEvent('cart-added')))
 
-// How long slide to confirm shows it is done before going back, as in the feel reference.
+// How long slide to confirm shows it is done before going back.
 const SLIDE_DONE_MS = 1600
 
 use(press, drag, edge, near, magnetic, tilt, travelJuice, open, become, smooth, follow, reorder, hold, intent, linger, toward, quiet, patience)
@@ -199,7 +199,7 @@ function showIntent(): void {
 }
 showIntent()
 
-// Create and delete, as in the feel reference: rows added at the top, up to seven, each removed by the stand-in for
+// Create and delete: rows added at the top, up to seven, each removed by the stand-in for
 // the dismiss blend (a shrink) and then taken out.
 const LIST_NAMES = ['Homepage hero', 'Contact form', 'Pricing table', 'Case study: Harbour Cafe', 'Booking flow', 'Gallery', 'About the team', 'Service areas', 'Reviews', 'Quote builder']
 const LIST_START_ROWS = 4
@@ -238,7 +238,7 @@ function addListRow(): void {
 for (let i = 0; i < LIST_START_ROWS; i++) addListRow()
 listAdd.addEventListener('click', addListRow)
 
-// Table sorting, with the feel reference's rows: a heading sorts by moving the row nodes, and again reverses.
+// Table sorting, with these rows: a heading sorts by moving the row nodes, and again reverses.
 const TABLE: { name: string; hours: number; due: string }[] = [
   { name: 'Workshop site', hours: 42, due: '2026-12-18' },
   { name: 'Booking flow', hours: 118, due: '2027-02-05' },
@@ -272,7 +272,7 @@ document.querySelector('#mj-head')!.addEventListener('click', (event) => {
   tableBody.append(...sorted.map(([row]) => row))
 })
 
-// The accordion: a head opens its panel and closes the others, as the feel reference's does.
+// The accordion: a head opens its panel and closes the others.
 const heads = [...document.querySelectorAll<HTMLElement>('.mj-ac-head')]
 for (const head of heads) {
   head.addEventListener('click', () => {
@@ -325,10 +325,12 @@ sheet.addEventListener('keydown', (event) => {
     closeSheet()
   }
 })
-// The progress bar, as the feel reference's: progress arrives in uneven chunks, and the bars follow it smoothly.
+// The progress bar: progress arrives in uneven chunks, and the bars follow it smoothly.
 const PROGRESS_TOTAL_MS = 2600
 const bars = [document.querySelector('#mj-progress')!, document.querySelector('#mj-bar')!]
 const progressNumber = document.querySelector('#mj-num')!
+// The timer for the next chunk, kept so a new press can cancel the run in progress.
+let progressTimer: ReturnType<typeof setTimeout> | undefined
 // Sets the progress on both bars, 0 to 100.
 function progress(value: number): void {
   bars.forEach((bar) => bar.setAttribute('data-value', String(value)))
@@ -336,14 +338,15 @@ function progress(value: number): void {
 }
 document.querySelector('#mj-run')!.addEventListener('click', () => {
   let value = 0
+  clearTimeout(progressTimer)
   progress(0)
   // The next chunk arrives, and another is due after an uneven wait until it is complete.
   const next = () => {
     value = Math.min(100, value + 8 + Math.random() * 30)
     progress(value)
-    if (value < 100) setTimeout(next, PROGRESS_TOTAL_MS * (0.1 + Math.random() * 0.25))
+    if (value < 100) progressTimer = setTimeout(next, PROGRESS_TOTAL_MS * (0.1 + Math.random() * 0.25))
   }
-  setTimeout(next, PROGRESS_TOTAL_MS * 0.12)
+  progressTimer = setTimeout(next, PROGRESS_TOTAL_MS * 0.12)
 })
 
 // Drag to reorder: the live region an author adds, saying what the list did from the four events.
@@ -400,14 +403,17 @@ stack.addEventListener('juice:snap', (event) => {
   if (at == 'start' || at == 'end') (event.target as Element).parentElement?.remove()
 })
 
-// Waiting: a load sets aria-busy for as long as it takes, quick or slow (the specimen's 1,100 ms).
+// Waiting: a load sets aria-busy for as long as it takes, quick or slow.
 const QUICK_LOAD_MS = 100
 const SLOW_LOAD_MS = 1100
 const card = document.querySelector('#i2-card')!
-// Marks the card busy for a while.
+// The timer that ends the current load, kept so a newer load can replace it.
+let loadTimer: ReturnType<typeof setTimeout> | undefined
+// Marks the card busy for a while, ending any load still waiting.
 function load(ms: number): void {
   card.setAttribute('aria-busy', 'true')
-  setTimeout(() => card.setAttribute('aria-busy', 'false'), ms)
+  clearTimeout(loadTimer)
+  loadTimer = setTimeout(() => card.setAttribute('aria-busy', 'false'), ms)
 }
 document.querySelector('#i2-quick')!.addEventListener('click', () => load(QUICK_LOAD_MS))
 document.querySelector('#i2-slow')!.addEventListener('click', () => load(SLOW_LOAD_MS))
