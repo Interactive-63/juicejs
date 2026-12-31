@@ -72,8 +72,8 @@ export const time = {
       apply(0)
       thaw = clock.add((_dt, _now, unscaled) => {
         if ((frozenFor -= unscaled) <= 0) {
-          thaw!()
-          thaw = undefined
+          // Off the clock, which gives nothing back, so the freeze is over too.
+          thaw = thaw!() as undefined
           apply(restore)
         }
       })

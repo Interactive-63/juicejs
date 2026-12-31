@@ -19,7 +19,7 @@ export const flicker: FiredDef<FlickerParams> = {
   kind: 'fired',
   defaults: { to: 0.3, rate: 3, duration: 600 },
   args: ['to', 'duration'],
-  motion: 'skip',
+  reduced: 'skip',
   flashes: true,
   // Dips as many times as its rate fits into its duration, at least once; one shorter than a dip's gap
   // dips once over its duration. The runtime has let the first dip through the limiter; each later one is

@@ -15,7 +15,7 @@ export const glow: FiredDef<GlowParams> = {
   defaults: { size: 16, color: 'currentColor', attack: 80, duration: 400 },
   args: ['size', 'color'],
   scales: ['size'],
-  motion: 'safe',
+  reduced: 'safe',
   // A drop shadow follows the element's drawn shape and adds to its own filter.
   play: (ctx, p) => ctx.animate(pulse(ctx, { filter: `drop-shadow(0 0 ${p.size}px ${p.color})` }, p)),
 }

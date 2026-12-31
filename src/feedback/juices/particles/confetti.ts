@@ -21,6 +21,6 @@ export const confetti: FiredDef<ParticleParams> = {
   args: ['count'],
   scales: ['count'],
   raw: ['speed', 'life', 'size'],
-  motion: 'reduce',
+  reduced: 'reduce',
   play: emit,
 }

@@ -15,7 +15,7 @@ export const screenFlash: FiredDef<ScreenFlashParams> = {
   defaults: { color: '#fff', amount: 0.35, attack: 20, duration: 180, target: 'channel:screen' },
   args: ['amount', 'color'],
   scales: ['amount'],
-  motion: 'safe',
+  reduced: 'safe',
   flashes: true,
   // A layer of flat colour, once a firing.
   play: (ctx, p) => wash(ctx, p, p.color),

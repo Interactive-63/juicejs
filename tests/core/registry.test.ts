@@ -3,8 +3,8 @@ import { expect, it } from 'vitest'
 import { lookup, use, type AttachedDef, type FiredDef } from '../../src/core/registry.js'
 
 it('stores each juice by name, a later one replacing an earlier', () => {
-  const first: FiredDef<{ size: number }> = { name: 'pop', kind: 'fired', defaults: { size: 1 }, motion: 'reduce', play() {} }
-  const second: FiredDef = { name: 'pop', kind: 'fired', defaults: {}, motion: 'skip', play() {} }
+  const first: FiredDef<{ size: number }> = { name: 'pop', kind: 'fired', defaults: { size: 1 }, reduced: 'reduce', play() {} }
+  const second: FiredDef = { name: 'pop', kind: 'fired', defaults: {}, reduced: 'skip', play() {} }
   const attached: AttachedDef = { name: 'drift', kind: 'attached', layer: 'motion', defaults: {}, reduced: 'instant', attach: () => () => {} }
 
   use(first, attached)
@@ -16,7 +16,7 @@ it('stores each juice by name, a later one replacing an earlier', () => {
 })
 
 it('throws a TypeError for a definition with no name, or with neither play nor attach', () => {
-  expect(() => use({ kind: 'fired', defaults: {}, motion: 'safe', play() {} } as unknown as FiredDef)).toThrow(TypeError)
-  expect(() => use({ name: 'idle', kind: 'fired', defaults: {}, motion: 'safe' } as unknown as FiredDef)).toThrow(TypeError)
+  expect(() => use({ kind: 'fired', defaults: {}, reduced: 'safe', play() {} } as unknown as FiredDef)).toThrow(TypeError)
+  expect(() => use({ name: 'idle', kind: 'fired', defaults: {}, reduced: 'safe' } as unknown as FiredDef)).toThrow(TypeError)
   expect(() => use(undefined as unknown as FiredDef)).toThrow(TypeError)
 })

@@ -206,7 +206,7 @@ export function animationJuice(name = 'slide', patch: Partial<FiredDef<any, any>
     kind: 'fired',
     defaults: { x: 10, duration: 100 },
     scales: ['x'],
-    motion: 'reduce',
+    reduced: 'reduce',
     play(ctx, p) {
       plays.push({ ctx, p: p as Params })
       return ctx.animate([{}, { transform: `translateX(${p.x}px)` }])
@@ -223,7 +223,7 @@ export function oneShotJuice(name = 'ping', patch: Partial<FiredDef<any, any>> =
     name,
     kind: 'fired',
     defaults: { level: 1 },
-    motion: 'safe',
+    reduced: 'safe',
     play(ctx, p) {
       plays.push({ ctx, p: p as Params })
     },

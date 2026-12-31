@@ -68,7 +68,7 @@ describe('the pass-list table', () => {
 
   it('has every fired juice declare its motion class and every attached juice its reduced motion', () => {
     for (const def of lib.defs.values()) {
-      if (def.kind == 'fired') expect(MOTION_CLASSES, def.name).toContain(def.motion)
+      if (def.kind == 'fired') expect(MOTION_CLASSES, def.name).toContain(def.reduced)
       else expect(REDUCED_CLASSES, def.name).toContain(def.reduced)
     }
   })

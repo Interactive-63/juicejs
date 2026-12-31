@@ -8,7 +8,7 @@ export const freeze: FiredDef<{}> = {
   kind: 'fired',
   defaults: { duration: 60 },
   args: ['duration'],
-  motion: 'safe',
+  reduced: 'safe',
   // Once a firing, at once or after its delay: there is one time. Its handle ends after its own duration of
   // real time, even when another freeze holds the page still for longer; stopping it leaves the freeze to run
   // out.

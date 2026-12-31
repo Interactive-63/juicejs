@@ -363,7 +363,7 @@ export const CONFIG: Record<string, string> = {
   inviewThreshold: 'how much of an element must be in view, 0 to 1',
   hoverOnFocus: '`false` stops keyboard focus counting as a hover',
   prefix: 'what attributes start with; set it before `bind()`',
-  clock: '`manual` moves time only through `clock.step(ms)`, for tests',
+  clock: "`manual` moves the shared clock only through `clock.step(ms)`, for tests; the browser's own animations, delays and pauses play on",
 }
 
 export const BLENDS: Record<string, string> = {
@@ -395,11 +395,11 @@ export const FUNCTIONS: Record<string, Record<string, [call: string, does: strin
     blend: ['blend(blend, options?)', 'a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt`, what playing it again does to the last play: `settle` (the default) hurries it home underneath so nothing snaps, `restart` cuts it off, `stack` leaves it be, `ignore` keeps it and drops the new one'],
     play: ['play(blend, el?, overrides?)', 'plays a blend once and returns its run: `.finished`, `.stop()`, `.finish()`, `.pause()`, `.play()`, `.playbackRate`'],
     attach: ['attach(el, name, settings?)', 'puts an attached juice on an element; returns a function that takes it off'],
-    feel: ['feel(changes?)', 'changes the feel set, and returns it'],
+    feel: ['feel(changes?)', "changes the feel set, and returns it. A spring is `{ response, bounce }` or `'300 0.5'`"],
     config: ['config(changes?)', 'changes the configuration, and returns it'],
     targets: ['targets(resolver)', 'lets a juice play on things that are not elements'],
     time: ['time.scale(rate), time.freeze(ms), time.rate', "slows or holds Juice JS's own movement"],
-    clock: ['clock.add(fn, phase?)', 'runs a function every frame with the ms since the last; returns a function that stops it. Phases: `read`, `update`, `write`'],
+    clock: ['clock.add(fn, phase?), clock.step(ms)', '`add` runs a function every frame with the ms since the last and returns a function that stops it. Phases: `read`, `update`, `write`. `step` moves a manual clock on by one frame, 50 ms at most'],
     sounds: ['sounds({ name: url })', 'names sound files'],
     preload: ['preload(...names)', 'loads sounds ahead'],
   },

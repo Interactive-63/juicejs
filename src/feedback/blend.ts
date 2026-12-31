@@ -190,7 +190,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
         if (
           rand() >= p.chance ||
           t - times[index]! < p.cooldown ||
-          (isReduced && def.motion == 'skip') ||
+          (isReduced && def.reduced == 'skip') ||
           (def.flashes && !flash(t))
         ) {
           return

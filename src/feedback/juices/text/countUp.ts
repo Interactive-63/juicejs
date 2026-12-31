@@ -18,7 +18,7 @@ export const countUp: FiredDef<CountUpParams> = {
   kind: 'fired',
   defaults: { duration: 800, decimals: 0 },
   args: ['to', 'duration'],
-  motion: 'safe',
+  reduced: 'safe',
   // Writes the number to the element's text each clock frame on a cubic ease-out, ending on exactly `to`. Under
   // reduced motion, or with no duration, it writes the end at once. Stopped part way it keeps the number it
   // shows, so the next count carries on from there; finished, it writes the end.

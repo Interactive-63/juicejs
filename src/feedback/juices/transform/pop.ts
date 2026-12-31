@@ -14,7 +14,7 @@ export const pop: FiredDef<PopParams> = {
   defaults: { amount: 0.12, attack: 60, ease: 'spring(281, 0.66)' },
   args: ['amount'],
   scales: ['amount'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // The peak is a scale; the spring ease gives the fall its overshoot and its duration.
   play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `scale(${1 + p.amount})` }, p)),
 }

@@ -21,7 +21,7 @@ use(...transform, drag, travel, reorder, hold, intent, linger, toward, quiet, pa
   kind: 'fired',
   defaults: { note: '', duration: PROBE_DURATION_MS },
   args: ['note'],
-  motion: 'safe',
+  reduced: 'safe',
   // Records the play.
   play(ctx, p) {
     const el = ctx.el as Element

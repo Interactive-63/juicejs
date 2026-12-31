@@ -20,7 +20,7 @@ export const sound: FiredDef<SoundParams> = {
   defaults: { src: '', volume: 0.8, pitch: [0.96, 1.04], pan: 0 },
   args: ['src', 'volume'],
   scales: ['volume'],
-  motion: 'safe',
+  reduced: 'safe',
   // Plays the file through a gain of `volume`, panned only when asked, at its pitch times the feel set's.
   // Without a src there is nothing to play.
   play(ctx, p) {

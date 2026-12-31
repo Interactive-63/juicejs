@@ -325,7 +325,7 @@ describe('which juices play', () => {
 describe('reduced motion and flashes', () => {
   it('skips a skip juice, plays a reduce juice smaller without repeats, and leaves a safe juice alone', () => {
     lib.config({ reducedMotion: 'on' })
-    lib.use({ ...ping.def, name: 'jolt', motion: 'skip' })
+    lib.use({ ...ping.def, name: 'jolt', reduced: 'skip' })
     lib.play([{ type: 'jolt' }, { type: 'slide', repeat: 3 }, { type: 'ping' }], fakeTarget())
     expect(ping.plays.map(({ p }) => p.intensity)).toEqual([1])
     expect(slide.plays.map(({ p }) => [p.intensity, p.x, p.repeat])).toEqual([[0.25, 2.5, 0]])

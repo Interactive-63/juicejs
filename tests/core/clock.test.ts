@@ -108,6 +108,20 @@ describe('the manual clock', () => {
     expect(frames.pending).toBe(0)
   })
 
+  it('hands anything still waiting back to the frame loop on the way to auto', () => {
+    lib.config({ clock: 'manual' })
+    const gaps: number[] = []
+    lib.clock.add((dt) => gaps.push(dt))
+    lib.clock.step(10)
+    lib.config({ clock: 'auto' })
+    expect(frames.pending).toBe(1)
+    lib.config({ sound: true })
+    expect(frames.pending).toBe(1)
+    frames.frame(500)
+    frames.frame(16)
+    expect(gaps).toEqual([10, 0, 16])
+  })
+
   it('cannot be stepped in auto mode: a warning, and nothing runs', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const callback = vi.fn()

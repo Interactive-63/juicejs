@@ -55,11 +55,25 @@ progress.on((value) => panel.style.setProperty('--shown', value))
 progress.to(1)
 ```
 
-To hide something until its entrance, put a `js` class on `<html>` from script and:
+To hide something until its entrance, put this in the `<head>`. It takes the class off again if Juice JS never arrives, so nothing stays hidden:
+
+```html
+<script>
+  const page = document.documentElement
+  page.classList.add('js')
+  addEventListener('load', () => {
+    if (!window.juice) page.classList.remove('js')
+  })
+</script>
+```
+
+And in the CSS:
 
 ```css
 .js [juice-inview]:not([data-juice-seen]) { opacity: 0; }
 ```
+
+With a bundler, put `window.juice = true` after `bind()`, so the script above can tell that it is there.
 
 ## Every juice
 
@@ -865,7 +879,7 @@ A tuned set on plain HTML elements, with no attributes to write: `import { box }
 | `inviewThreshold` | `0.25` | how much of an element must be in view, 0 to 1 |
 | `hoverOnFocus` | `true` | `false` stops keyboard focus counting as a hover |
 | `prefix` | `juice` | what attributes start with; set it before `bind()` |
-| `clock` | `auto` | `manual` moves time only through `clock.step(ms)`, for tests |
+| `clock` | `auto` | `manual` moves the shared clock only through `clock.step(ms)`, for tests; the browser's own animations, delays and pauses play on |
 
 ## A juice of your own
 
@@ -877,7 +891,8 @@ use({
   kind: 'fired',
   defaults: { angle: 6, duration: 300 },
   args: ['angle'],      // the settings an attribute gives in order: juice-click="nod(10)"
-  motion: 'reduce',     // under reduced motion: 'safe' plays in full, 'reduce' at a fraction, 'skip' not at all
+  scales: ['angle'],    // the settings that get smaller with intensity, and under reduced motion
+  reduced: 'reduce',    // under reduced motion: 'safe' plays in full, 'reduce' at a fraction, 'skip' not at all
   play: (ctx, p) => ctx.animate([{}, { transform: `rotate(${p.angle}deg)` }, {}]),
 })
 
@@ -909,11 +924,11 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 - `blend(blend, options?)`: a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt`, what playing it again does to the last play: `settle` (the default) hurries it home underneath so nothing snaps, `restart` cuts it off, `stack` leaves it be, `ignore` keeps it and drops the new one.
 - `play(blend, el?, overrides?)`: plays a blend once and returns its run: `.finished`, `.stop()`, `.finish()`, `.pause()`, `.play()`, `.playbackRate`.
 - `attach(el, name, settings?)`: puts an attached juice on an element; returns a function that takes it off.
-- `feel(changes?)`: changes the feel set, and returns it.
+- `feel(changes?)`: changes the feel set, and returns it. A spring is `{ response, bounce }` or `'300 0.5'`.
 - `config(changes?)`: changes the configuration, and returns it.
 - `targets(resolver)`: lets a juice play on things that are not elements.
 - `time.scale(rate), time.freeze(ms), time.rate`: slows or holds Juice JS's own movement.
-- `clock.add(fn, phase?)`: runs a function every frame with the ms since the last; returns a function that stops it. Phases: `read`, `update`, `write`.
+- `clock.add(fn, phase?), clock.step(ms)`: `add` runs a function every frame with the ms since the last and returns a function that stops it. Phases: `read`, `update`, `write`. `step` moves a manual clock on by one frame, 50 ms at most.
 - `sounds({ name: url })`: names sound files.
 - `preload(...names)`: loads sounds ahead.
 

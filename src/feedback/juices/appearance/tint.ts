@@ -14,7 +14,7 @@ export const tint: FiredDef<TintParams> = {
   kind: 'fired',
   defaults: { color: '#fff', property: 'background-color', attack: 40, duration: 300 },
   args: ['color', 'property'],
-  motion: 'safe',
+  reduced: 'safe',
   paints: true,
   // The property's CSS name becomes the name a keyframe takes (background-color to backgroundColor).
   play: (ctx, p) =>

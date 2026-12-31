@@ -21,7 +21,7 @@ beforeEach(() => fakeTextDocument())
 afterEach(removeTextFakes)
 
 // Rolls an element to `to` and returns its handle with every animation it asked for.
-function fire(el: Element, spec: object, { reduced = false, delay = 0 } = {}): { handle?: Handle; played: Played[] } {
+function fire(el: Element, spec: object, { reduced = false, delay = 0, unreadable = false } = {}): { handle?: Handle; played: Played[] } {
   const rand = mulberry32(1)
   const p = params(roll, spec, { intensity: 1 }, rand, reduced)
   const played: Played[] = []
@@ -32,6 +32,7 @@ function fire(el: Element, spec: object, { reduced = false, delay = 0 } = {}): {
     el,
     reduced,
     animate: (keyframes: Keyframe[], options: KeyframeAnimationOptions, node: FakeElement) => {
+      if (unreadable) throw new TypeError('not a valid value for easing')
       let land!: () => void
       const finished = new Promise<void>((resolve) => (land = resolve))
       played.push({ keyframes, options, node, land })
@@ -82,6 +83,14 @@ it('rolls up for a rise: each changing digit through every one between, stacked 
   expect(lines(played)).toEqual([6, 1])
   expect((el.nodes[0] as FakeElement).getAttribute('aria-hidden')).toBe('true')
   expect((columns(el)[3]!.nodes[0] as FakeElement).nodes[1]).toMatchObject({ style: { cssText: expect.stringContaining('bottom:100%') } })
+})
+
+it('writes the new text plain where the browser cannot run its ease, as one without CSS linear() cannot', () => {
+  const el = fakeTextElement('1,284')
+  expect(() => fire(el, { to: '1,290' }, { unreadable: true })).toThrow(TypeError)
+  expect(el.textContent).toBe('1,290')
+  expect(el.childElementCount).toBe(0)
+  expect(el.getAttribute('aria-label')).toBeNull()
 })
 
 it('rolls down for a fall, the digits on the way stacked below', () => {

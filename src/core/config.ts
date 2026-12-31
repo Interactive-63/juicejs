@@ -41,7 +41,16 @@ const live: Config = {
   clock: 'auto',
 }
 
+let changed: (() => void) | undefined
+
+// Sets what runs after every change. The clock needs it, as one waiting under 'manual' has nothing else to wake it.
+export function onChange(fn: () => void): void {
+  changed = fn
+}
+
 // Merges a patch into the live configuration and returns it. Readers look values up when they act, so a change applies next time.
 export function config(patch?: Partial<Config>): Config {
-  return Object.assign(live, patch)
+  Object.assign(live, patch)
+  if (patch) changed?.()
+  return live
 }

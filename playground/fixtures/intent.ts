@@ -18,7 +18,7 @@ use(...transform, press, drag, edge, near, magnetic, tilt, {
   kind: 'fired',
   defaults: { note: '', duration: PROBE_DURATION_MS },
   args: ['note'],
-  motion: 'safe',
+  reduced: 'safe',
   // Records the play and runs a long opacity animation, so a hold can be seen filling.
   play(ctx, p) {
     const el = ctx.el as Element

@@ -18,7 +18,7 @@ export const scramble: FiredDef<ScrambleParams> = {
   kind: 'fired',
   defaults: { duration: 600, chars: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' },
   args: ['duration'],
-  motion: 'skip',
+  reduced: 'skip',
   // Reveals the text left to right over the duration on the clock, the rest showing glyphs drawn from `chars`
   // that change every SCRAMBLE_STEP_MS. Readers hear the real text through a label for the run. Finished or
   // stopped, the real text is back.

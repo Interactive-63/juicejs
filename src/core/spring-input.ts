@@ -1,5 +1,5 @@
 // Spring specifications, the inputs that name one (a spec, a feel role or 'response bounce'), and their range.
-import { feel, type FeelRole } from './feel.js'
+import { feel, readSpring, type FeelRole } from './feel.js'
 import { warn } from './warn.js'
 
 export interface SpringSpec {
@@ -30,18 +30,10 @@ export function clampSpring(spec: SpringSpec): SpringSpec {
 // The clamped spec an input names. A role is read from the live feel set at this moment, so a tuning change
 // reaches the next move. Anything unreadable falls back to the snap role rather than throwing.
 export function resolveSpring(input: SpringInput = 'snap'): SpringSpec {
-  let spec: Partial<SpringSpec> | undefined = input as SpringSpec
-  if (typeof input == 'string') {
-    const parts = input.trim().split(/\s+/)
-    spec = (feel() as unknown as Record<string, SpringSpec | undefined>)[input] ??
-      (parts.length == 2 ? { response: +parts[0]!, bounce: +parts[1]! } : undefined)
+  const spec = readSpring(input)
+  if (process.env.NODE_ENV !== 'production' && !spec) {
+    const named = typeof input == 'string' ? `"${input}"` : typeof input
+    warn(`spring ${named} is not a spec, a spring role or "response bounce"; using the snap role.`, input)
   }
-  if (!spec || !Number.isFinite(spec.response) || !Number.isFinite(spec.bounce)) {
-    if (process.env.NODE_ENV !== 'production') {
-      const named = typeof input == 'string' ? `"${input}"` : typeof input
-      warn(`spring ${named} is not a spec, a spring role or "response bounce"; using the snap role.`, input)
-    }
-    spec = feel().snap
-  }
-  return clampSpring(spec as SpringSpec)
+  return clampSpring(spec ?? feel().snap)
 }

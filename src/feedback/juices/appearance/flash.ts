@@ -14,7 +14,7 @@ export const flash: FiredDef<FlashParams> = {
   defaults: { amount: 0.8, attack: 30, duration: 220 },
   args: ['amount'],
   scales: ['amount'],
-  motion: 'safe',
+  reduced: 'safe',
   flashes: true,
   // The brightness adds to the element's own filter.
   play: (ctx, p) => ctx.animate(pulse(ctx, { filter: `brightness(${1 + p.amount})` }, p)),

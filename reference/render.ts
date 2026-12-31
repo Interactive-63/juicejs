@@ -73,7 +73,7 @@ function fired(def: FiredDef<any>): string[] {
   return [
     `#### ${def.name}`,
     '',
-    `${own.does}. \`${def.name}${def.args?.length ? `(${def.args.map((name) => kebab(String(name))).join(', ')})` : ''}\`.${starts.length ? ` Starts at ${starts.join(', ')}.` : ''} Reduced motion: ${REDUCED[def.motion]}.`,
+    `${own.does}. \`${def.name}${def.args?.length ? `(${def.args.map((name) => kebab(String(name))).join(', ')})` : ''}\`.${starts.length ? ` Starts at ${starts.join(', ')}.` : ''} Reduced motion: ${REDUCED[def.reduced]}.`,
     '',
     ...settings(def, own),
   ]
@@ -164,7 +164,8 @@ use({
   kind: 'fired',
   defaults: { angle: 6, duration: 300 },
   args: ['angle'],      // the settings an attribute gives in order: juice-click="nod(10)"
-  motion: 'reduce',     // under reduced motion: 'safe' plays in full, 'reduce' at a fraction, 'skip' not at all
+  scales: ['angle'],    // the settings that get smaller with intensity, and under reduced motion
+  reduced: 'reduce',    // under reduced motion: 'safe' plays in full, 'reduce' at a fraction, 'skip' not at all
   play: (ctx, p) => ctx.animate([{}, { transform: \`rotate(\${p.angle}deg)\` }, {}]),
 })
 
@@ -187,6 +188,16 @@ use({
 
 const HIDE = `
 .js [juice-inview]:not([data-juice-seen]) { opacity: 0; }
+`
+
+const HIDE_ONLY_IF = `
+<script>
+  const page = document.documentElement
+  page.classList.add('js')
+  addEventListener('load', () => {
+    if (!window.juice) page.classList.remove('js')
+  })
+</script>
 `
 
 // The whole page.
@@ -213,9 +224,14 @@ export function reference(): string {
     'From script:',
     '',
     ...code('js', FROM_SCRIPT),
-    'To hide something until its entrance, put a `js` class on `<html>` from script and:',
+    'To hide something until its entrance, put this in the `<head>`. It takes the class off again if Juice JS never arrives, so nothing stays hidden:',
+    '',
+    ...code('html', HIDE_ONLY_IF),
+    'And in the CSS:',
     '',
     ...code('css', HIDE),
+    'With a bundler, put `window.juice = true` after `bind()`, so the script above can tell that it is there.',
+    '',
     '## Every juice',
     '',
     'An attached juice is an attribute of its own (`juice-travel`) and stays on its element. A fired juice plays when something happens (`juice-click="pop"`) and ends.',

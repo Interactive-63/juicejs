@@ -26,7 +26,7 @@ export const blip: FiredDef<BlipParams> = {
   defaults: { note: 'mid', slide: 1, wave: 'triangle', duration: 80, volume: 0.2 },
   args: ['note', 'duration'],
   scales: ['volume'],
-  motion: 'safe',
+  reduced: 'safe',
   // An oscillator sliding exponentially from its frequency to `slide` times it over the duration, through a
   // gain that rises to `volume` in a moment and fades exponentially to silence by the end.
   play(ctx, p) {

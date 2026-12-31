@@ -15,7 +15,7 @@ export const shift: FiredDef<ShiftParams> = {
   defaults: { x: 0, y: 0, attack: 80, duration: 300, ease: 'ease-out' },
   args: ['x', 'y', 'duration'],
   scales: ['x', 'y'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // The peak is a translate.
   play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(${px(p.x)},${px(p.y)})` }, p)),
 }

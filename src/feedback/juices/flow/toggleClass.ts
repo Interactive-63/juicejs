@@ -11,7 +11,7 @@ export const toggleClass: FiredDef<ToggleClassParams> = {
   kind: 'fired',
   defaults: { class: '', duration: 0 },
   args: ['class', 'duration'],
-  motion: 'safe',
+  reduced: 'safe',
   // At a duration of 0 the class is toggled. Above 0 it is added, then removed once the duration has passed or
   // the run is stopped. In a hold it is added, and the handle's reverse takes it off again.
   play(ctx, p) {

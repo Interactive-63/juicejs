@@ -11,7 +11,7 @@ export { blend, define, play } from './feedback/blend.js'
 export { attach } from './motion/attach.js'
 export type { ClockCallback, ClockPhase } from './core/clock.js'
 export type { Config } from './core/config.js'
-export type { Feel, FeelRole } from './core/feel.js'
+export type { Feel, FeelPatch, FeelRole } from './core/feel.js'
 export type {
   AttachApi,
   AttachedDef,

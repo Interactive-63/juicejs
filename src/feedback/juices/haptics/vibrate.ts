@@ -13,7 +13,7 @@ export const vibrate: FiredDef<VibrateParams> = {
   defaults: { pattern: 10 },
   args: ['pattern'],
   raw: ['pattern'],
-  motion: 'skip',
+  reduced: 'skip',
   // Asks the device to vibrate in the pattern, unless haptics are off or it cannot (every iPhone).
   play(_ctx, p) {
     if (config().haptics) navigator.vibrate?.(typeof p.pattern == 'string' ? p.pattern.split(',').map(Number) : p.pattern)

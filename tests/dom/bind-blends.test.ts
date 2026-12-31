@@ -12,7 +12,7 @@ beforeEach(async () => {
   lib = await fresh()
   ;({ blendOf, bind } = await import('../../src/dom/bind.js'))
   await import('../../src/dom/parse.js')
-  lib.use({ name: 'blip', kind: 'fired', defaults: {}, args: ['note'], motion: 'safe', play() {} })
+  lib.use({ name: 'blip', kind: 'fired', defaults: {}, args: ['note'], reduced: 'safe', play() {} })
 })
 
 describe('define() after the binder has read an attribute', () => {

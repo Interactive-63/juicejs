@@ -5,7 +5,7 @@ import { use } from '../../src/core/registry.js'
 import { NOTHING_CHANGED, setupCode } from '../../src/dev/tune-code.js'
 
 beforeEach(() => {
-  use({ name: 'pop', kind: 'fired', defaults: { amount: 0.2 }, args: ['amount'], motion: 'safe', play() {} })
+  use({ name: 'pop', kind: 'fired', defaults: { amount: 0.2 }, args: ['amount'], reduced: 'safe', play() {} })
 })
 
 describe('the setup code', () => {

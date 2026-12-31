@@ -22,7 +22,7 @@ export const squash: FiredDef<SquashParams> = {
   defaults: { amount: 0.15, axis: 'y', anchor: 'center', duration: 320 },
   args: ['amount', 'duration'],
   scales: ['amount'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // Scales one way and then the other about the centre. An anchored edge stays put by moving the target
   // half its height change, measured once; the centre measures nothing.
   play(ctx, p) {

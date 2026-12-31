@@ -316,10 +316,10 @@ function detachIt(): void {
   detach = undefined
 }
 
-// A juice's reduced motion class: a fired juice's motion, or an attached juice's reduced.
+// A juice's reduced motion class.
 function classOf(name: string): string {
   const def = lookup(name)!
-  return def.kind == 'fired' ? def.motion : def.reduced
+  return def.reduced
 }
 
 // An element's box on screen.

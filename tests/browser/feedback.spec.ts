@@ -211,7 +211,7 @@ test('cancelling a run mid-flight raises nothing, and a blend holding a throwing
     await frames(5)
     const leftAfterCancel = el.getAnimations().length
 
-    use({ name: 'boom', kind: 'fired', defaults: {}, motion: 'safe', play: () => { throw new Error('a broken juice') } })
+    use({ name: 'boom', kind: 'fired', defaults: {}, reduced: 'safe', play: () => { throw new Error('a broken juice') } })
     const other = makeBox()
     let threw = false
     try {

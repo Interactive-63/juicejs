@@ -24,15 +24,16 @@ export const roll: FiredDef<RollParams> = {
   kind: 'fired',
   defaults: { stagger: 40, ease: 'spring(482, 0.18)' },
   args: ['to'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // Lines the new text up with the old from the right, after any words or sign both start with. A digit rolls from
   // the old one through every one between, up when the new number is not below the old and down otherwise, and any
   // other change rolls once, a place only one of them has rolling in from nothing or away to it. Each place goes
   // from its old width to its new one as it rolls, so the text starts and ends just where it is drawn plain. The
   // smallest place starts first, `stagger` apart. Readers hear the final text through a label for the run, and when
   // the last digit lands, or the run is stopped or finished, the element holds the final text as plain text. Under
-  // reduced motion it writes the final text at once. One asked for part way through another waits for the digits to
-  // land and rolls on from there, the newest alone if several wait.
+  // reduced motion it writes the final text at once, and so it does where the browser cannot run the ease, as one
+  // without CSS linear() cannot run a spring. One asked for part way through another waits for the digits to land and
+  // rolls on from there, the newest alone if several wait.
   play(ctx, p) {
     const el = ctx.el
     const next = String(p.to ?? attr(el, 'to') ?? '')
@@ -78,26 +79,32 @@ export const roll: FiredDef<RollParams> = {
     let delay = ctx.delay
     let final!: Animation
     holder.textContent = ''
-    for (let i = after.length; i--; ) {
-      const [was, wide] = before[i]!
-      const [now, width] = after[i]!
-      const from = +was || 0
-      // A digit goes through those between; anything else is one step away.
-      const steps = was == now ? 0 : (way * (+now - from) + 10) % 10 || 1
-      let passed = ''
-      for (let j = 0; j < steps; j++) {
-        const char = j ? (from + way * j + 10) % 10 : was
-        passed = way > 0 ? passed + char + '\n' : char + '\n' + passed
+    try {
+      for (let i = after.length; i--; ) {
+        const [was, wide] = before[i]!
+        const [now, width] = after[i]!
+        const from = +was || 0
+        // A digit goes through those between; anything else is one step away.
+        const steps = was == now ? 0 : (way * (+now - from) + 10) % 10 || 1
+        let passed = ''
+        for (let j = 0; j < steps; j++) {
+          const char = j ? (from + way * j + 10) % 10 : was
+          passed = way > 0 ? passed + char + '\n' : char + '\n' + passed
+        }
+        // The characters keep to the column's right edge, where the browser's own kerning leaves them. It is clipped
+        // above and below only, so its baseline does not move and nothing wide is cut.
+        const strip = span('position:relative', now, span(`position:absolute;right:0;${way > 0 ? 'bottom' : 'top'}:100%`, passed))
+        const column = span(`display:inline-flex;justify-content:flex-end;clip-path:inset(0 -1em);width:${width}px`, strip)
+        holder.prepend(column)
+        const go = (node: Element, start: Keyframe) => ctx.animate([start, {}], { delay, fill: 'backwards' }, node)
+        go(column, { width: `${wide}px` })
+        final = go(strip, { transform: `translateY(${way * steps * 100}%)` })
+        if (steps) delay += p.stagger as number
       }
-      // The characters keep to the column's right edge, where the browser's own kerning leaves them. It is clipped
-      // above and below only, so its baseline does not move and nothing wide is cut.
-      const strip = span('position:relative', now, span(`position:absolute;right:0;${way > 0 ? 'bottom' : 'top'}:100%`, passed))
-      const column = span(`display:inline-flex;justify-content:flex-end;clip-path:inset(0 -1em);width:${width}px`, strip)
-      holder.prepend(column)
-      const go = (node: Element, start: Keyframe) => ctx.animate([start, {}], { delay, fill: 'backwards' }, node)
-      go(column, { width: `${wide}px` })
-      final = go(strip, { transform: `translateY(${way * steps * 100}%)` })
-      if (steps) delay += p.stagger as number
+    } catch (error) {
+      el.textContent = next
+      unlabel()
+      throw error
     }
     // Writes the final text back as plain text, once: a roll that has ended is no longer the element's.
     const done = () => {

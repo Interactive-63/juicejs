@@ -1,6 +1,6 @@
 // The one frame loop for everything the browser does not run itself. Each frame runs every 'read'
 // callback, then 'update', then 'write', so a frame never measures the page after writing to it.
-import { config } from './config.js'
+import { config, onChange } from './config.js'
 import { rate } from './rate.js'
 import { warn } from './warn.js'
 
@@ -18,7 +18,8 @@ const subscribers = new Set<Subscriber>()
 
 let now = 0
 let frame = 0
-let last: number | undefined
+// When the last frame was drawn, or 0 when the loop has just started.
+let last = 0
 
 // Runs one frame with the given gap. A callback added to a phase that is already running waits for the
 // next frame, and one removed before its turn is skipped. A callback that throws is reported and the
@@ -41,11 +42,11 @@ function tick(gap: number): void {
 }
 
 // Requests the next frame unless one is pending, nothing is subscribed or frames are stepped by hand.
-// Starting from idle, the first frame has no gap to measure, so it advances by 0: the animation
+// Unless the loop is carrying on, the first frame has no gap to measure, so it advances by 0: the animation
 // timeline's time at the start is not consistent enough across engines to measure from.
-function schedule(fromIdle?: boolean): void {
+function schedule(carryOn?: boolean): void {
   if (!frame && subscribers.size && config().clock != 'manual') {
-    if (fromIdle) last = undefined
+    if (!carryOn) last = 0
     frame = requestAnimationFrame(loop)
   }
 }
@@ -54,20 +55,23 @@ function schedule(fromIdle?: boolean): void {
 // requested the next one, which is then left alone.
 function loop(timestamp: number): void {
   const pending = frame
-  tick(timestamp - (last ?? timestamp))
+  tick(timestamp - (last || timestamp))
   last = timestamp
   if (frame == pending) {
     frame = 0
-    schedule()
+    schedule(true)
   }
 }
+
+// Going back to 'auto' picks up whatever a manual clock left waiting.
+onChange(schedule)
 
 export const clock = {
   // Adds a callback to every frame in the given phase, starting the loop if it was idle. Returns its remover.
   add(fn: ClockCallback, phase: ClockPhase = 'update'): () => void {
     const subscriber: Subscriber = [PHASES.indexOf(phase), fn]
     subscribers.add(subscriber)
-    schedule(true)
+    schedule()
     return () => {
       subscribers.delete(subscriber)
       if (!subscribers.size && frame) {

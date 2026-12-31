@@ -13,7 +13,7 @@ const JUICE: FiredDef<{ x: number; y: number | string; attack: number }> = {
   kind: 'fired',
   defaults: { x: 4, y: 2, attack: 50, duration: 200, delay: 10 },
   scales: ['x', 'y'],
-  motion: 'reduce',
+  reduced: 'reduce',
   play() {},
 }
 
@@ -73,7 +73,7 @@ describe('intensity', () => {
   it('takes the reduced intensity and drops repeats for a reduce juice under reduced motion only', () => {
     const reduced = lib.params(JUICE, { repeat: 3 }, { intensity: 1 }, Math.random, true)
     expect([reduced.intensity, reduced.x, reduced.repeat]).toEqual([0.25, 1, 0])
-    const safe = lib.params({ ...JUICE, motion: 'safe' }, { repeat: 3 }, { intensity: 1 }, Math.random, true)
+    const safe = lib.params({ ...JUICE, reduced: 'safe' }, { repeat: 3 }, { intensity: 1 }, Math.random, true)
     expect([safe.intensity, safe.repeat]).toEqual([1, 3])
   })
 })

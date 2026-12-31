@@ -26,7 +26,7 @@ export const timeScale: FiredDef<TimeScaleParams> = {
   kind: 'fired',
   defaults: { rate: 0.3, duration: 400 },
   args: ['rate', 'duration'],
-  motion: 'safe',
+  reduced: 'safe',
   // Once a firing, at once or after its delay: the newest slow-down sets the rate for its duration of real
   // time. Stopping it ends it at once. A freeze running meanwhile returns to whichever rate holds when it ends.
   play(ctx, p) {

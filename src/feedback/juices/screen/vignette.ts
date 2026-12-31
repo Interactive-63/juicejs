@@ -15,7 +15,7 @@ export const vignette: FiredDef<VignetteParams> = {
   defaults: { color: '#000', amount: 0.5, attack: 80, duration: 500, target: 'channel:screen' },
   args: ['amount', 'color'],
   scales: ['amount'],
-  motion: 'safe',
+  reduced: 'safe',
   // A layer clear in the middle and the colour at the edges, once a firing.
   play: (ctx, p) => wash(ctx, p, `radial-gradient(transparent 55%,${p.color})`),
 }

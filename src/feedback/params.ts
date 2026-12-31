@@ -68,7 +68,7 @@ export function params(
       }
     }
   }
-  const reduce = reduced && def.motion == 'reduce'
+  const reduce = reduced && def.reduced == 'reduce'
   p.intensity *= options.intensity! * feel().intensity * (reduce ? config().reducedIntensity : 1)
   for (const key of (def.scales ?? []) as string[]) if (typeof p[key] == 'number') p[key] *= p.intensity
   if (reduce) p.repeat = 0

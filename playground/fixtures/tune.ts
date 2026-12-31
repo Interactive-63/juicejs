@@ -20,7 +20,7 @@ use(
     kind: 'fired',
     defaults: { amount: 1, x: 0, y: 0 },
     args: ['amount'],
-    motion: 'safe',
+    reduced: 'safe',
     // Records the play and the numbers it was given.
     play(ctx, p) {
       const el = ctx.el as Element

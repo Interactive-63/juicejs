@@ -16,7 +16,7 @@ export const setVar: FiredDef<SetVarParams> = {
   defaults: { name: '', duration: 0 },
   args: ['name', 'value'],
   raw: ['value'],
-  motion: 'safe',
+  reduced: 'safe',
   // Sets the property at once, or after its delay. Above a duration of 0 the inline value it replaced is put back,
   // or the property removed if there was none, when the duration has passed or the run is stopped.
   play(ctx, p) {

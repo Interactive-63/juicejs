@@ -40,7 +40,7 @@ describe("the dev tools' names", () => {
   it('hold the whens the binder owns', () => expect(WHENS).toEqual(binder.WHENS))
 
   it('hold the settings every fired juice takes', () => {
-    const bare: FiredDef = { name: 'bare', kind: 'fired', defaults: {}, motion: 'safe', play: () => undefined }
+    const bare: FiredDef = { name: 'bare', kind: 'fired', defaults: {}, reduced: 'safe', play: () => undefined }
     const given = Object.keys(params(bare, {}, { intensity: 1 }, () => 0, false))
     expect([...SHARED].sort()).toEqual([...new Set([...given, 'ease'])].sort())
   })

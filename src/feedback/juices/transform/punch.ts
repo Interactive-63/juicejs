@@ -15,7 +15,7 @@ export const punch: FiredDef<PunchParams> = {
   defaults: { x: 0, y: 6, attack: 50, ease: 'spring(257, 0.63)' },
   args: ['y', 'x'],
   scales: ['x', 'y'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // The peak is a translate; the spring ease gives the fall its overshoot and its duration.
   play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `translate(${px(p.x)},${px(p.y)})` }, p)),
 }

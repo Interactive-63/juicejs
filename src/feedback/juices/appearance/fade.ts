@@ -13,7 +13,7 @@ export const fade: FiredDef<FadeParams> = {
   kind: 'fired',
   defaults: { to: 0.4, attack: 80, duration: 200, ease: 'ease-out' },
   args: ['to', 'duration'],
-  motion: 'safe',
+  reduced: 'safe',
   // The peak replaces the element's opacity; at rest its own shows again.
   play: (ctx, p) => ctx.animate(pulse(ctx, { opacity: p.to }, p)),
 }

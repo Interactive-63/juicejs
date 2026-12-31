@@ -5,7 +5,7 @@ import { transform } from '../../src/feedback/index.js'
 import { drag, press } from '../../src/intent/index.js'
 
 const mine: AttachedDef = { name: 'mine', kind: 'attached', layer: 'motion', defaults: {}, args: ['size'], reduced: 'same', attach: () => () => {} }
-const own: FiredDef = { name: 'own', kind: 'fired', defaults: {}, motion: 'safe', play: () => undefined }
+const own: FiredDef = { name: 'own', kind: 'fired', defaults: {}, reduced: 'safe', play: () => undefined }
 
 use(...transform, press, drag, mine, own)
 define('mine', 'pop shake(4)')

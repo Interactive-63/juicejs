@@ -19,7 +19,7 @@ export const shake: FiredDef<ShakeParams> = {
   defaults: { amp: 6, rot: 0, axis: 'x', cycles: 3, freq: 30, duration: 300 },
   args: ['amp', 'duration'],
   scales: ['amp', 'rot'],
-  motion: 'skip',
+  reduced: 'skip',
   // On one axis a decaying sine; on both, seeded noise inside the same envelope. Either way it ends at rest.
   play: (ctx, p) =>
     ctx.animate(

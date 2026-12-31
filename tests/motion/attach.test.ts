@@ -78,7 +78,7 @@ describe('attach', () => {
   })
 
   it('warns about a name with no attached juice and returns a detach that does nothing', () => {
-    lib.use({ name: 'pop', kind: 'fired', defaults: {}, motion: 'safe', play() {} })
+    lib.use({ name: 'pop', kind: 'fired', defaults: {}, reduced: 'safe', play() {} })
     expect(() => attach(element(), 'missing')()).not.toThrow()
     attach(element(), 'pop')
     expect(warnings).toHaveLength(2)

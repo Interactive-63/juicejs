@@ -17,7 +17,7 @@ export const scale: FiredDef<ScaleParams> = {
   defaults: { amount: 0.1, x: undefined, y: undefined, attack: 80, duration: 300, ease: 'ease-out' },
   args: ['amount', 'duration'],
   scales: ['amount', 'x', 'y'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // The peak is a scale of 1 plus each axis's amount.
   play: (ctx, p) => ctx.animate(pulse(ctx, { transform: `scale(${1 + (p.x ?? p.amount)},${1 + (p.y ?? p.amount)})` }, p)),
 }

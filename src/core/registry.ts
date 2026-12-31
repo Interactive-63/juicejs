@@ -111,7 +111,8 @@ export interface FiredDef<P = Record<string, unknown>, T extends object = Elemen
   scales?: (keyof P)[]
   /** Params the runtime leaves as written, so a `[min, max]` pair reaches the juice unrolled. */
   raw?: (keyof P)[]
-  motion: 'safe' | 'reduce' | 'skip'
+  /** Under reduced motion: plays in full, plays at a fraction, or does not play. */
+  reduced: 'safe' | 'reduce' | 'skip'
   flashes?: boolean
   paints?: boolean
   play(ctx: PlayContext<T>, p: P & Required<Shared>): Handle | void
@@ -187,6 +188,7 @@ export interface AttachedDef<P = Record<string, unknown>> {
   defaults: P
   args?: (keyof P)[]
   companions?: string[]
+  /** Under reduced motion: unchanged, jumps to where it would settle, or is left off. */
   reduced: 'same' | 'instant' | 'off'
   when?: 'hold' | 'play'
   /** The attribute's value is the juice's state, which it watches itself: it attaches with no arguments. */

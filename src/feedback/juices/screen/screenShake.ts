@@ -17,7 +17,7 @@ export const screenShake: FiredDef<ScreenShakeParams> = {
   defaults: { amp: 5, rot: 0, duration: 220, freq: 30, target: 'channel:screen' },
   args: ['amp', 'duration'],
   scales: ['amp', 'rot'],
-  motion: 'skip',
+  reduced: 'skip',
   // The shake on both axes: seeded noise in a falling envelope, ending at rest.
   play: (ctx, p) => ctx.animate(rattle(p, ctx.rand)),
 }

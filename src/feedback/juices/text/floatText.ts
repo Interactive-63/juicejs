@@ -23,7 +23,7 @@ export const floatText: FiredDef<FloatTextParams> = {
   defaults: { rise: 40, drift: [-10, 10], duration: 800, at: 'pointer' },
   args: ['text'],
   scales: ['rise', 'drift'],
-  motion: 'reduce',
+  reduced: 'reduce',
   // Puts a span with the class juice-float on the body, fixed and centred on the point, in the target's font
   // and colour, and floats it up and sideways while it fades. It is hidden until it plays and goes when it
   // ends or is stopped. Every mode plays the same; the rest of its look is the author's, through the class.

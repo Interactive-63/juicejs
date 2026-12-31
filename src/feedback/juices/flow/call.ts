@@ -15,7 +15,7 @@ export const call: FiredDef<CallParams> = {
   name: 'call',
   kind: 'fired',
   defaults: {},
-  motion: 'safe',
+  reduced: 'safe',
   // Calls fn at once, or after its delay. A handle it returns is the juice's handle; a promise is waited for, and a
   // rejection is reported, never raised. An attribute cannot hold a function, so from one it does nothing.
   play(ctx, p) {

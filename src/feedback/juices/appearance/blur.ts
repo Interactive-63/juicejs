@@ -14,7 +14,7 @@ export const blur: FiredDef<BlurParams> = {
   defaults: { amount: 4, attack: 80, duration: 250 },
   args: ['amount', 'duration'],
   scales: ['amount'],
-  motion: 'safe',
+  reduced: 'safe',
   // The blur adds to the element's own filter.
   play: (ctx, p) => ctx.animate(pulse(ctx, { filter: `blur(${p.amount}px)` }, p)),
 }

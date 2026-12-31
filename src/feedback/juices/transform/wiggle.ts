@@ -15,7 +15,7 @@ export const wiggle: FiredDef<WiggleParams> = {
   defaults: { angle: 4, cycles: 2, duration: 400, decay: true },
   args: ['angle', 'duration'],
   scales: ['angle'],
-  motion: 'skip',
+  reduced: 'skip',
   // A rotation sine that ends at rest.
   play: (ctx, p) => ctx.animate(sine(p.cycles, p.decay, (value) => ({ transform: `rotate(${value * p.angle}deg)` }))),
 }

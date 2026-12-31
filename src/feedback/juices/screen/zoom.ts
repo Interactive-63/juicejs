@@ -22,7 +22,7 @@ export const zoom: FiredDef<ZoomParams> = {
   defaults: { amount: 0.04, at: 'center', attack: 60, duration: 260, ease: 'ease-out', target: 'channel:screen' },
   args: ['amount', 'duration'],
   scales: ['amount'],
-  motion: 'skip',
+  reduced: 'skip',
   // Scales about the pointer when asked and there is one, otherwise about the viewport's centre, measuring the
   // target once. It assumes the target turns about its own centre, the default.
   play(ctx, p) {

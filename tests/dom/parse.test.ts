@@ -9,7 +9,7 @@ let parseArgs: typeof import('../../src/dom/parse.js').parseArgs
 let warnings: string[]
 
 // A fired juice that only names its arguments, for the parser to map values in order to.
-const fired = (name: string, args: string[]) => ({ name, kind: 'fired' as const, defaults: {}, args, motion: 'safe' as const, play() {} })
+const fired = (name: string, args: string[]) => ({ name, kind: 'fired' as const, defaults: {}, args, reduced: 'safe' as const, play() {} })
 
 beforeEach(async () => {
   lib = await fresh()

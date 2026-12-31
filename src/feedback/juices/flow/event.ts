@@ -15,7 +15,7 @@ export const event: FiredDef<EventParams> = {
   defaults: { name: '' },
   args: ['name'],
   raw: ['detail'],
-  motion: 'safe',
+  reduced: 'safe',
   // Dispatches the event at once, or after its delay. With no name there is nothing to say.
   play(ctx, p) {
     if (!p.name) {

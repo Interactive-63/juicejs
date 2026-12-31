@@ -21,7 +21,7 @@ export const reveal: FiredDef<RevealParams> = {
   kind: 'fired',
   defaults: { from: 'left', duration: 500, ease: 'circ', mode: 'from' },
   args: ['from', 'duration'],
-  motion: 'reduce',
+  reduced: 'reduce',
   paints: true,
   // Opens from fully clipped to the whole box, which is written out, since a clip cannot blend into the
   // element's own none; mode to closes it and keeps it closed. Under reduced motion it fades instead.

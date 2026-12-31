@@ -12,7 +12,7 @@ export const draw: FiredDef<{}> = {
   kind: 'fired',
   defaults: { duration: 360, ease: 'circ', mode: 'from' },
   args: ['duration'],
-  motion: 'reduce',
+  reduced: 'reduce',
   paints: true,
   // One dash the length of the line moves along it: in from before its start to draw it, or, in half the
   // time, on past its far end to remove it, staying removed. The drawn state is written out, since a dash
