@@ -1,0 +1,492 @@
+/* The small live things that sit on an opened piece. */
+
+/* Small live pieces that sit on an opened one */
+.demo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: auto;
+}
+.demo.over,
+.of-patience {
+  pointer-events: none;
+}
+.live:not(.edge) .juice {
+  transform: translateY(calc(83% - 99% * var(--h, 0)));
+}
+/* What the pointer is near to: the word's own box, its reach as a line round it, and the colour it brings */
+.sense {
+  position: absolute;
+}
+.sense::before {
+  content: '';
+  position: absolute;
+  inset: -3000px;
+  background: var(--plum);
+  opacity: var(--juice-near, 0);
+}
+.sense::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--reach));
+  border: 3px solid var(--yoghurt);
+  border-radius: var(--reach);
+  opacity: 0.4;
+  mask:
+    linear-gradient(#000 0 0),
+    linear-gradient(#000 0 0) 50% calc(100% - var(--reach) + 46px) / 340px 34px no-repeat;
+  mask-composite: exclude;
+}
+.sense.cramped::after {
+  display: none;
+}
+.live.edge .juice {
+  background: var(--plum);
+  transition-duration: 0.7s;
+}
+.closeness {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--yoghurt);
+  font-size: 19px;
+  font-weight: 600;
+}
+.closeness i {
+  width: clamp(130px, 17vw, 250px);
+  height: 20px;
+  border-radius: 12px 12px 12px 4px;
+  background: linear-gradient(var(--orange) 0 0) 0 0 / calc(var(--now, 0) * 100%) 100% no-repeat rgb(43 15 42/0.45);
+}
+.came {
+  position: absolute;
+  left: clamp(17%, var(--juice-in-x, 0.5) * 100%, 83%);
+  top: clamp(13%, var(--juice-in-y, 0.5) * 100%, 90%);
+  width: clamp(44px, 6vw, 84px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 0;
+  color: var(--orange);
+  transition: scale 0.34s var(--bounce);
+}
+.came svg {
+  display: block;
+}
+.edge[data-juice-in] .came {
+  scale: 1;
+}
+.edge[data-juice-in='top'] .came {
+  rotate: 90deg;
+}
+.edge[data-juice-in='right'] .came {
+  rotate: 180deg;
+}
+.edge[data-juice-in='bottom'] .came {
+  rotate: -90deg;
+}
+.trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--drop);
+  z-index: 7;
+  pointer-events: none;
+  width: calc(var(--size) * var(--part, 1px));
+  height: calc(var(--size) * var(--part, 1px));
+  margin: calc(var(--size) * var(--part, 1px) / -2);
+  background: var(--burnt);
+  --size: 92;
+}
+.trail-1 {
+  --size: 80;
+  background: #9db03c;
+}
+.trail-2 {
+  --size: 69;
+  background: var(--yoghurt);
+}
+.trail-3 {
+  --size: 59;
+  background: #c9d96b;
+}
+.trail-4 {
+  --size: 50;
+}
+.trail-5 {
+  --size: 42;
+  background: #9db03c;
+}
+.trail-6 {
+  --size: 34;
+  background: var(--yoghurt);
+}
+.trail[data-juice-idle],
+.trail[data-juice-idle] ~ .trail {
+  visibility: hidden;
+}
+/* A card and the page it becomes */
+.of-become {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--tall) * 0.06);
+  width: var(--wide);
+  height: var(--tall);
+  color: var(--plum);
+}
+.card,
+.page {
+  background: var(--yoghurt);
+  border-radius: calc(var(--tall) * 0.24) calc(var(--tall) * 0.24) calc(var(--tall) * 0.24) calc(var(--tall) * 0.07);
+  transition: border-radius 0.34s var(--bounce);
+}
+.card {
+  position: relative;
+}
+/* The gold edge is cut from a layer of its own, so its widths can be any part of a px */
+.card::after,
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--edge-y, 3px) var(--edge-x, 3px);
+  border-radius: inherit;
+  background: var(--deep);
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.card:hover {
+  border-radius: calc(var(--tall) * 0.24) calc(var(--tall) * 0.24) calc(var(--tall) * 0.07) calc(var(--tall) * 0.24);
+}
+.card svg {
+  transition: rotate 0.5s var(--bounce);
+}
+.card:hover svg {
+  rotate: 45deg;
+}
+.card {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: calc(var(--tall) * 0.05);
+}
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--tall) * 0.12);
+  padding: 0 calc(var(--tall) * 0.1);
+  text-align: left;
+}
+.of-become i,
+.of-become svg {
+  display: block;
+  flex: none;
+  width: calc(var(--tall) * 0.56);
+  height: calc(var(--tall) * 0.56);
+}
+.page i,
+.page svg {
+  width: calc(var(--tall) * 0.84);
+  height: calc(var(--tall) * 0.84);
+}
+.of-become b,
+.of-become small {
+  display: block;
+  width: max-content;
+  font:
+    400 calc(var(--tall) * 0.15)/1 Shrikhand,
+    Georgia,
+    serif;
+}
+.page b {
+  font-size: calc(var(--tall) * 0.34);
+}
+.page small {
+  margin-top: calc(var(--tall) * 0.05);
+  font:
+    600 calc(9px + var(--tall) * 0.045)/1.25 Gabarito,
+    system-ui,
+    sans-serif;
+  white-space: pre;
+}
+.card:focus-visible,
+.page:focus-visible {
+  outline: 4px solid var(--plum);
+  outline-offset: 3px;
+}
+/* A menu whose lists open beside it, and the way across to the open one */
+.of-intent {
+  display: grid;
+  grid-template-columns: 230px auto 230px;
+  gap: 72px;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--plum);
+}
+.menu {
+  grid-column: 2;
+  display: grid;
+  gap: 8px;
+}
+.item {
+  width: 210px;
+  padding: 22px 30px 24px;
+  border-radius: var(--drop);
+  background: var(--lassi-hover);
+  cursor: default;
+}
+.item[data-juice-active] {
+  background: var(--orange);
+}
+.shelfful {
+  grid-area: 1/3;
+  display: grid;
+  width: 230px;
+  padding: 10px 0;
+  border-radius: 42px 42px 42px 14px;
+  background: var(--yoghurt);
+  opacity: 0;
+  transform: translateX(-14px);
+  pointer-events: none;
+  transition:
+    opacity 0.16s,
+    transform 0.3s var(--bounce);
+  cursor: default;
+}
+.shelfful.here {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.shelfful span {
+  display: grid;
+  align-items: center;
+  padding: 0 34px;
+}
+.shelfful span:hover {
+  color: var(--burnt);
+}
+.cut {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  fill: var(--pale);
+  opacity: 0.72;
+}
+/* Two things loading, and the wait one of them shows */
+.of-patience {
+  display: flex;
+  gap: 26px;
+  color: var(--yoghurt);
+  text-align: center;
+}
+.order {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 270px;
+  height: 112px;
+  margin-bottom: 10px;
+  border-radius: 56px 56px 56px 14px;
+  background: var(--yoghurt);
+  color: var(--plum);
+  font:
+    400 44px/1 Shrikhand,
+    Georgia,
+    serif;
+}
+.order b {
+  font-weight: 400;
+}
+.order em {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  opacity: 0;
+}
+.order em i {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px 999px 999px 4px;
+  background: var(--burnt);
+  animation: hop 0.7s ease-in-out infinite alternate paused;
+}
+.order em i:nth-child(2) {
+  animation-delay: -0.23s;
+}
+.order em i:nth-child(3) {
+  animation-delay: -0.46s;
+}
+.order[data-juice-waiting] {
+  background: var(--pale);
+}
+.order[data-juice-waiting] b {
+  opacity: 0;
+}
+.order[data-juice-waiting] em {
+  opacity: 1;
+}
+.order[data-juice-waiting] em i {
+  animation-play-state: running;
+}
+@keyframes hop {
+  from {
+    transform: translateY(11px);
+  }
+  to {
+    transform: translateY(-11px);
+  }
+}
+.cup small {
+  font-size: 19px;
+  font-weight: 600;
+}
+.steps {
+  display: flex;
+  gap: 16px;
+}
+.step {
+  width: 70px;
+  height: 70px;
+  border-radius: var(--drop);
+  background: var(--yoghurt);
+  color: var(--plum);
+  font:
+    400 32px/1 Shrikhand,
+    Georgia,
+    serif;
+}
+.step[aria-current='step'] {
+  background: var(--orange);
+}
+.way {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  color: var(--yoghurt);
+  opacity: 0.55;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
+}
+.way svg {
+  width: 44px;
+}
+.way.back svg {
+  rotate: 180deg;
+}
+.way:hover,
+.way.went {
+  opacity: 1;
+}
+.way.went {
+  color: var(--orange);
+}
+
+.of-linger {
+  pointer-events: none;
+}
+.slip-room {
+  --slip: clamp(330px, 31vw, 450px);
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 128px;
+}
+/* Where the next message will be */
+.slip-room::before {
+  content: '';
+  grid-area: 1/1;
+  width: var(--slip);
+  height: clamp(54px, 6vw, 86px);
+  border-radius: 48px 48px 48px 14px;
+  background: var(--plum);
+  opacity: 0.16;
+}
+.slip-room::after {
+  content: 'Messages land here';
+  grid-area: 1/1;
+  color: var(--yoghurt);
+  opacity: 0.7;
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 600;
+}
+.slip-room:has(.slip)::after {
+  content: none;
+}
+.slip {
+  grid-area: 1/1;
+  width: var(--slip);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  padding: 26px 40px 28px;
+  border-radius: 48px 48px 48px 14px;
+  background: var(--lassi-hover);
+  color: var(--plum);
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: default;
+}
+.slip.behind {
+  z-index: -1;
+  filter: brightness(0.86);
+}
+.slip:focus-visible {
+  outline: 4px solid var(--yoghurt);
+  outline-offset: 4px;
+}
+.slip b {
+  position: relative;
+  font-weight: 800;
+}
+.drain {
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform-origin: 0 50%;
+  transform: scaleX(calc(1 - var(--juice-life, 0)));
+}
+.field input {
+  width: min(440px, 60vw);
+  padding: 20px 30px 22px;
+  border: 5px solid transparent;
+  border-radius: 48px 48px 48px 14px;
+  background: var(--yoghurt);
+  color: var(--plum);
+  font-size: 28px;
+  font-weight: 600;
+  outline: 0;
+  transition: border-color 0.2s;
+}
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.field input:focus {
+  border-color: var(--orange);
+}
+.field input[data-juice-verdict='invalid']:not([data-juice-typing]) {
+  border-color: var(--plum);
+  background: var(--pale);
+}
+.field input[data-juice-verdict='valid']:not([data-juice-typing]) {
+  border-color: var(--orange);
+}

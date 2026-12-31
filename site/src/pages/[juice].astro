@@ -1,0 +1,12 @@
+---
+// A juice's own page: the crate with that one open.
+import type { GetStaticPaths } from 'astro'
+import Site from '../components/Site.astro'
+import { juices, type Juice } from '../data/juices'
+
+export const getStaticPaths = (() => juices.map((juice) => ({ params: { juice: juice.name }, props: { juice } }))) satisfies GetStaticPaths
+
+const { juice } = Astro.props as { juice: Juice }
+---
+
+<Site juice={juice} />

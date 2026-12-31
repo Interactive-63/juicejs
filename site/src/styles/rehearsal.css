@@ -1,0 +1,62 @@
+/* What the page draws out of sight as it loads. */
+
+/* Samples of everything the page will draw, what hides them, and what a slow computer sees meanwhile. The menu stays */
+.rehearsal,
+.curtain,
+.waiting {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2147483645;
+}
+.curtain {
+  background: var(--lassi);
+  z-index: 2147483646;
+}
+.waiting {
+  display: grid;
+  place-items: center;
+  z-index: 2147483647;
+  color: var(--burnt);
+  font:
+    400 clamp(30px, 3.4vw, 52px)/1 Shrikhand,
+    Georgia,
+    serif;
+}
+.waiting span {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.waiting[data-juice-waiting] span {
+  opacity: 1;
+}
+.still .top {
+  position: relative;
+  z-index: 2147483647;
+}
+.rehearsal .wash {
+  position: absolute;
+  inset: 0;
+}
+.rehearsal .scrap {
+  position: absolute;
+  font-size: 90px;
+}
+.rehearsal .column {
+  position: absolute;
+  clip-path: inset(0);
+  left: 300px;
+  top: 100px;
+  font:
+    400 260px Shrikhand,
+    Georgia,
+    serif;
+}
+.ruler {
+  position: fixed;
+  visibility: hidden;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}

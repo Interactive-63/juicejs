@@ -1,0 +1,900 @@
+/* The juice bar: the real things that show a juice on its opened piece. A scene is ten ems tall, and bar.ts sets how big
+   an em is, so everything in here is in ems. */
+.demo.through {
+  pointer-events: none;
+}
+.scene {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.4em;
+  width: calc(var(--wide) * 1em);
+  height: 10em;
+  font-size: var(--em, 20px);
+  line-height: 1.2;
+  color: var(--plum);
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  --corner: 1.5em 1.5em 1.5em 0.4em;
+}
+.scene svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.scene > *,
+.hears > *,
+.lanes > *,
+.shelf > *,
+.pulls > * {
+  flex: none;
+}
+.scene b {
+  font-weight: 800;
+}
+.scene small {
+  font-size: 1.15em;
+  font-weight: 600;
+}
+.scene ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The basket, with how many are in it */
+.holds {
+  position: relative;
+  flex: none;
+}
+.basket {
+  position: relative;
+  width: 10.5em;
+  height: 9em;
+}
+.basket .back,
+.basket .front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fruits {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 13%;
+  height: 44%;
+}
+.fruits .slice,
+.falling {
+  position: absolute;
+  width: 45%;
+  top: 12%;
+}
+.fruits .slice:nth-child(2) {
+  left: 28%;
+  top: -8%;
+}
+.fruits .slice:nth-child(3) {
+  right: 0;
+  top: 14%;
+}
+.falling {
+  left: 33%;
+  width: 35%;
+  top: 8%;
+}
+.scene .count {
+  position: absolute;
+  right: -0.3em;
+  top: -0.1em;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--plum);
+  color: var(--pale);
+  font:
+    400 2.5em/1.62 Shrikhand,
+    Georgia,
+    serif;
+}
+.of-punch .scene {
+  align-items: flex-end;
+}
+.of-punch .basket {
+  width: 8.75em;
+  height: 7.5em;
+}
+.of-floatText .scene {
+  align-items: flex-end;
+}
+.of-floatText .basket {
+  width: 7.6em;
+  height: 6.5em;
+}
+.of-floatText .count {
+  font-size: 1.9em;
+  right: -0.7em;
+  top: 0.35em;
+}
+.count .from {
+  position: absolute;
+  left: 50%;
+  top: -0.1em;
+  width: 0;
+  height: 0;
+  font-size: 1.25em;
+  color: var(--burnt-juice);
+}
+.of-roll .basket,
+.of-hold .basket {
+  width: 7em;
+  height: 6em;
+}
+.of-roll .count,
+.of-hold .count {
+  font-size: 1.8em;
+}
+.of-roll .bill {
+  width: 15.5em;
+}
+/* On a piece the basket's own colour it is a pale one */
+.of-hold .front path:first-child {
+  fill: var(--pale);
+}
+.of-hold .front path + path {
+  stroke: var(--deep);
+}
+.of-hold .front rect {
+  fill: var(--deep);
+}
+.of-hold .back path {
+  stroke: var(--deep);
+}
+
+/* A figure and what it counts */
+.bill {
+  flex: none;
+  width: 13em;
+  text-align: left;
+}
+.bill small,
+.bill b {
+  display: block;
+}
+.sum {
+  width: max-content;
+  font:
+    400 3.5em/1.1 Shrikhand,
+    Georgia,
+    serif;
+}
+.board {
+  width: 21em;
+  text-align: center;
+}
+.board .sum {
+  margin: 0 auto;
+  font-size: 5em;
+}
+.of-countUp .old {
+  opacity: 0.8;
+}
+.of-call .bill {
+  width: 8em;
+  text-align: center;
+}
+.of-call .sum {
+  margin: 0 auto;
+  font-size: 5em;
+}
+.code-card {
+  margin: 0;
+  padding: 1.3em 1.4em;
+  border-radius: var(--corner);
+  background: var(--plum);
+  color: var(--pale);
+  font:
+    600 0.98em/1.6 ui-monospace,
+    Consolas,
+    monospace;
+  text-align: left;
+  white-space: pre;
+}
+
+/* Rows of an order, down or across */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34em;
+  width: 17em;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  height: 2.24em;
+  padding: 0 1.1em 0 0.5em;
+  border-radius: 1.2em 1.2em 1.2em 0.4em;
+  background: var(--yoghurt);
+  box-shadow: inset 0 0 0 0.16em var(--deep);
+  position: relative;
+  text-align: left;
+}
+.rows i {
+  flex: none;
+  width: 1.7em;
+}
+.rows b {
+  flex: 1;
+  font-size: 1.2em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.of-travel .rows {
+  height: 10em;
+}
+/* A new row shows once the others have made room for it, and then it is solid */
+.of-travel li[data-juice-entering] {
+  visibility: hidden;
+}
+.rows.held li {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  outline: 0;
+  transition: background-color 0.2s;
+}
+.rows.held li:hover {
+  background: #fff;
+}
+.rows.held li:focus-visible {
+  outline: 0.2em solid var(--plum);
+  outline-offset: 0.12em;
+}
+.rows.held li[data-juice-lifted] {
+  position: relative;
+  z-index: 1;
+  background: var(--pale);
+  box-shadow:
+    inset 0 0 0 0.16em var(--deep),
+    0 0.5em 1em -0.3em rgb(43 15 42/0.45);
+  cursor: grabbing;
+}
+.rows.across {
+  flex-direction: row;
+  gap: 0.5em;
+}
+.rows.across li {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+  height: 7em;
+  padding: 0.4em;
+}
+.rows.across i {
+  width: 2.6em;
+}
+.rows.across b {
+  flex: none;
+  display: grid;
+  align-items: center;
+  height: 2.3em;
+  font-size: 1em;
+  line-height: 1.12;
+  text-align: center;
+  white-space: normal;
+}
+.rows.across small {
+  display: none;
+}
+
+/* The sign on the door */
+.door {
+  perspective: 40em;
+}
+.cord {
+  width: 7em;
+  height: 2.1em;
+  margin: 0 auto -0.25em;
+}
+.sign {
+  position: relative;
+  width: 14em;
+  height: 6.6em;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--bounce);
+}
+.sign b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.4em 0.4em 0.4em 0.12em;
+  background: var(--plum);
+  color: var(--pale);
+  font:
+    400 3.2em/1 Shrikhand,
+    Georgia,
+    serif;
+  transition: visibility 0s 0.1s;
+}
+/* Each side is taken away once the sign is past edge on: browsers do not agree on when the back of one shows */
+.sign b + b,
+.sign.is-open b {
+  visibility: hidden;
+}
+.sign b + b {
+  background: #c9d96b;
+  color: var(--plum);
+  transform: rotateY(180deg);
+}
+.sign.is-open b + b {
+  visibility: visible;
+}
+.sign.is-open {
+  transform: rotateY(180deg);
+}
+
+/* The counter: a field, a tag, buttons and a bell */
+.entry {
+  width: 16em;
+  padding: 1em 1.7em 1.1em;
+  border: 0.3em solid var(--deep);
+  border-radius: var(--corner);
+  background: var(--yoghurt);
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.entry small,
+.entry b {
+  display: block;
+}
+.entry b {
+  font-size: 3em;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+}
+.refused .entry {
+  border-color: var(--burnt);
+  background: #ffd3bc;
+}
+.fruit-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.5em;
+  width: 13em;
+  height: 9.8em;
+  border-radius: var(--corner);
+  background: var(--yoghurt);
+}
+.fruit-card .slice {
+  width: 5.4em;
+}
+.fruit-card b {
+  font-size: 1.5em;
+}
+.tag {
+  position: absolute;
+  right: -2.3em;
+  top: 0.35em;
+  padding: 1.05em 0.8em 0.5em;
+  border-radius: 0.9em 0.9em 0.9em 0.25em;
+  background: var(--burnt);
+  color: var(--yoghurt);
+  font-size: 1.35em;
+  font-weight: 800;
+  transform-origin: 50% 0.5em;
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0.32em;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: -0.25em;
+  border-radius: 50%;
+  background: var(--pale);
+}
+.refused .tag {
+  background: var(--plum);
+}
+.blending {
+  width: 20em;
+  text-align: left;
+}
+.track {
+  position: relative;
+  height: 3.4em;
+  margin-top: 2em;
+  cursor: pointer;
+  touch-action: none;
+}
+.blending small {
+  font-size: 1.4em;
+}
+.track progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 1.7em;
+  background: var(--yoghurt);
+  overflow: hidden;
+}
+.track progress::-webkit-progress-bar {
+  background: var(--yoghurt);
+}
+.track progress::-webkit-progress-value {
+  background: var(--burnt);
+}
+.track progress::-moz-progress-bar {
+  background: var(--burnt);
+}
+.track .to {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  top: -1.5em;
+  width: 1.3em;
+  height: 1.3em;
+  margin-left: -0.65em;
+  border-radius: 50% 50% 12% 50%;
+  background: var(--plum);
+  rotate: 45deg;
+  pointer-events: none;
+}
+.hold-it {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 12em;
+  height: 4.4em;
+  border-radius: 2.2em 2.2em 2.2em 0.6em;
+  background: var(--pale);
+  color: var(--plum);
+  touch-action: none;
+}
+.hold-it i {
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--juice-progress, 0));
+}
+.hold-it span {
+  position: relative;
+  font-size: 1.35em;
+  font-weight: 800;
+}
+.hold-it:focus-visible,
+.ask:focus-visible {
+  outline: 0.2em solid var(--yoghurt);
+  outline-offset: 0.2em;
+}
+.like {
+  position: relative;
+  width: 8em;
+  height: 8em;
+}
+.like .slice {
+  width: 100%;
+}
+.big-button {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.8em 1.35em 0.85em;
+  border-radius: 2em 2em 2em 0.5em;
+  background: var(--pale);
+  color: var(--plum);
+  font:
+    400 2.5em/1.1 Shrikhand,
+    Georgia,
+    serif;
+  letter-spacing: 0.045em;
+  word-spacing: 0.06em;
+  white-space: nowrap;
+}
+.big-button.strong {
+  background: var(--plum);
+  color: var(--pale);
+}
+.big-button .slice {
+  width: 1.5em;
+  margin: -0.2em 0;
+}
+.hears {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.of-event .big-button,
+.of-scale .big-button {
+  font-size: 1.8em;
+}
+.hearing {
+  display: grid;
+  justify-items: center;
+  gap: 1em;
+}
+.hearing .bell {
+  width: 6.6em;
+  transform-origin: 50% 0;
+}
+.hearing small {
+  padding: 0.45em 0.9em 0.5em;
+  border-radius: 1em 1em 1em 0.3em;
+  background: var(--plum);
+  color: var(--pale);
+  font:
+    600 0.84em/1.3 ui-monospace,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+}
+
+/* A glass, and the level in it */
+.glass {
+  height: 10em;
+  width: 8.57em;
+}
+.level {
+  transform: translateY(calc((1 - var(--fill, 1)) * 92px));
+  transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+.fills {
+  position: relative;
+  --fill: 0;
+}
+.marks {
+  position: absolute;
+  left: 100%;
+  top: 2.6em;
+  bottom: 0.7em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.marks small {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.6em;
+  font-weight: 800;
+  line-height: 1;
+}
+.marks small::before {
+  content: '';
+  width: 1em;
+  height: 0.16em;
+  border-radius: 1em;
+  background: var(--plum);
+}
+/* It turns about the middle of all that is drawn, so it stays in its own height at any angle */
+.of-rotate .glass {
+  transform-origin: 55% 50%;
+}
+
+/* Cards */
+.picture {
+  color: var(--plum);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.7em;
+  width: 7em;
+  height: 8.6em;
+  border-radius: var(--corner);
+  background: var(--yoghurt);
+}
+/* The glass on a card the colour of its own glass */
+.picture .glass > path:first-of-type {
+  fill: var(--lassi-hover);
+}
+.picture b {
+  font-size: 1.15em;
+  line-height: 1.1;
+}
+.picture .slice {
+  width: 4.2em;
+}
+.picture .glass {
+  height: 6.4em;
+  width: 5.5em;
+}
+.of-fade .picture,
+.of-vignette .picture {
+  width: 10em;
+  height: 10em;
+}
+.of-fade .picture b,
+.of-vignette .picture b {
+  font-size: 1.5em;
+}
+.shelf {
+  display: flex;
+  gap: 0.9em;
+}
+.shelf .picture {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.special {
+  position: relative;
+  width: 12em;
+  height: 10em;
+  display: grid;
+  place-items: center;
+  border-radius: var(--corner);
+  background: var(--plum);
+  color: var(--pale);
+}
+.special > b {
+  width: 5em;
+  font:
+    400 2.1em/1.1 Shrikhand,
+    Georgia,
+    serif;
+}
+.special .picture {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+.special .picture b {
+  font-size: 1.5em;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding: 1.5em 2em 1.5em 1.5em;
+  border-radius: var(--corner);
+  background: var(--yoghurt);
+  text-align: left;
+  white-space: nowrap;
+}
+.notice .slice {
+  width: 4.4em;
+}
+.notice b,
+.notice small {
+  display: block;
+}
+.notice b {
+  font-size: 1.75em;
+}
+.notice small {
+  margin-top: 0.2em;
+  font-size: 1.25em;
+}
+.of-screenFlash .notice {
+  width: 22em;
+}
+.over-it {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10em;
+  margin: -2.6em 0 0 -5em;
+  padding: 1em;
+  border-radius: var(--corner);
+  background: var(--plum);
+  color: var(--pale);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.over-it.up {
+  opacity: 1;
+}
+.over-it b,
+.over-it small {
+  display: block;
+}
+.over-it b {
+  font-size: 1.6em;
+}
+.chalk {
+  width: 22em;
+  padding: 1.6em 0 1.8em;
+  border: 0.45em solid var(--burnt-juice);
+  border-radius: var(--corner);
+  background: var(--plum);
+  color: var(--yoghurt);
+}
+.chalk small {
+  color: var(--pale);
+}
+.chalk b {
+  display: block;
+  margin-top: 0.25em;
+  font:
+    400 2.05em/1.15 Shrikhand,
+    Georgia,
+    serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Two in step, one of them the page's own */
+.lanes {
+  display: flex;
+  gap: 3em;
+  align-items: flex-end;
+  height: 10em;
+}
+.lanes > div {
+  display: grid;
+  justify-items: center;
+  width: 8em;
+}
+.hop {
+  width: 4.4em;
+}
+/* The ground each one lands on */
+.lanes small {
+  padding-top: 0.5em;
+  border-top: 0.18em solid var(--plum);
+  width: 6.4em;
+}
+.hop.css.go {
+  animation: lane 0.76s infinite;
+}
+@keyframes lane {
+  0% {
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-3.2em);
+    animation-timing-function: ease-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes lane {
+    0% {
+      animation-timing-function: ease-out;
+    }
+    50% {
+      opacity: 0.35;
+      animation-timing-function: ease-in;
+    }
+  }
+}
+
+/* What makes a noise, and what buzzes */
+.speaker {
+  height: 10em;
+  width: 7.86em;
+}
+.cone {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.scope {
+  width: 13em;
+  height: 4.7em;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scope .faint {
+  opacity: 0.28;
+}
+.buzzer {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+}
+.handset {
+  width: 5.4em;
+  height: 9.6em;
+  padding: 0.6em 0.5em 0.9em;
+  border-radius: 1.3em 1.3em 1.3em 0.5em;
+  background: var(--plum);
+}
+.handset i {
+  display: block;
+  height: 100%;
+  border-radius: 0.9em 0.9em 0.9em 0.3em;
+  background: var(--lassi) radial-gradient(circle, var(--burnt) 0 1.1em, transparent 1.15em);
+}
+.phone-line {
+  width: 2.6em;
+  height: 7.8em;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.buzzing .phone-line {
+  opacity: 1;
+}
+
+/* The ones that answer a hand */
+.pulls {
+  display: flex;
+  gap: 2.5em;
+}
+.pulls span {
+  display: grid;
+  place-items: center;
+  width: 5.8em;
+  height: 5.8em;
+  border-radius: 50% 50% 50% 16%;
+  background: var(--yoghurt);
+  cursor: pointer;
+}
+.pulls .slice {
+  width: 4em;
+}
+.answers {
+  width: 20em;
+  overflow: hidden;
+  border-radius: var(--corner);
+  background: var(--yoghurt);
+  text-align: left;
+}
+.of-open .scene {
+  align-items: flex-start;
+}
+.ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1em 1.4em 1.05em;
+  text-align: left;
+}
+.ask i {
+  position: relative;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  transition: rotate 0.5s var(--bounce);
+}
+.ask i::before,
+.ask i::after {
+  content: '';
+  position: absolute;
+  inset: 0.5em 0;
+  border-radius: 1em;
+  background: var(--burnt);
+}
+.ask i::after {
+  rotate: 90deg;
+}
+.ask[aria-expanded='true'] i {
+  rotate: 45deg;
+}
+.ask::first-line {
+  font-weight: 800;
+}
+.answers p {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  margin: 0;
+  padding: 0.2em 1.4em 1.3em;
+}
+.answers p .slice {
+  width: 4em;
+}
+.answers p span {
+  font-size: 1.1em;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}

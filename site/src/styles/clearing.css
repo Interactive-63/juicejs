@@ -1,0 +1,83 @@
+/* The clearing in the middle: the logo, the words under it and what a search with no answer says. */
+
+.hello {
+  position: absolute;
+  left: 0;
+  top: 0;
+  text-align: center;
+  font-size: clamp(18px, 1.5vw, 23px);
+  font-weight: 600;
+  line-height: 1.32;
+}
+.hello p {
+  margin: 0;
+  text-wrap: balance;
+}
+.slot {
+  aspect-ratio: 3611/1210;
+  margin-bottom: 14px;
+}
+/* What a search with no answer says. It hangs under the words, so it moves nothing else */
+.nothing {
+  position: absolute;
+  inset: 100% 0 auto;
+  padding-top: 22px;
+}
+.sought {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.show-all {
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 12px 28px 13px;
+  border-radius: var(--drop);
+  background: var(--burnt);
+  color: var(--yoghurt);
+  font-weight: 800;
+  line-height: 1;
+  transition: border-radius 0.34s var(--bounce);
+}
+.show-all:hover {
+  border-radius: var(--drop-over);
+}
+.key {
+  padding: 1px 10px 3px;
+  margin: 2px -1px;
+  border-radius: 999px 999px 999px 7px;
+  background: var(--skin);
+  color: var(--ink);
+  font-weight: 600;
+  transition: border-radius 0.34s var(--bounce);
+}
+.key:hover,
+.key[aria-pressed='true'] {
+  border-radius: 999px 999px 7px 999px;
+}
+.key[aria-pressed='true'] {
+  outline: 3px solid var(--plum);
+  outline-offset: 2px;
+}
+.place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  transform-origin: 0 0;
+}
+/* The header's controls sit over the logo while it is flying */
+.top > * {
+  position: relative;
+  z-index: 1;
+}
+.place a {
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.place svg {
+  overflow: visible;
+  display: block;
+}

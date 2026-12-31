@@ -1,0 +1,117 @@
+/* The header: its links, the search box and the switch that shows the juice. */
+
+/* What leaves the crate is cut at the page's own edges, so a piece can rise over the header */
+.site {
+  position: relative;
+  overflow: clip;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 6px clamp(14px, 2vw, 30px);
+  padding: 0 var(--edge);
+  height: 84px;
+}
+.mark {
+  width: 0;
+  height: 44px;
+  margin-right: calc(-1 * clamp(14px, 2vw, 30px));
+}
+.opened .mark {
+  width: 122px;
+  margin-right: 0;
+}
+.nav {
+  display: flex;
+  gap: clamp(12px, 1.7vw, 26px);
+}
+.nav a {
+  color: var(--plum);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 3px 3px 4px;
+  background:
+    linear-gradient(var(--burnt), var(--burnt)) 0 100%/100% 3px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) 0 100%/100% 0% no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.22, 1.35, 0.4, 1);
+}
+.nav a:hover,
+.nav a:focus-visible {
+  background-size:
+    100% 3px,
+    100% 100%;
+}
+.find {
+  margin-left: auto;
+  width: min(230px, 24vw);
+}
+.find input {
+  width: 100%;
+  height: 46px;
+  padding: 0 20px 2px;
+  border: 3px solid var(--deep);
+  border-radius: var(--drop);
+  background: var(--yoghurt);
+  outline: 0;
+  transition: border-radius 0.34s var(--bounce);
+}
+.find input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+.find input:hover {
+  border-color: var(--orange);
+}
+.find input:focus-visible {
+  border-color: var(--plum);
+  border-radius: var(--drop-over);
+}
+.show {
+  padding: 7px 0 7px 14px;
+  margin-left: -14px;
+  border-radius: var(--drop);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rail {
+  position: relative;
+  width: 62px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--pale);
+  overflow: hidden;
+}
+.rail i {
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform: translateX(-101%);
+}
+.rail b {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px 999px 999px 7px;
+  background: var(--burnt);
+}
+.nav a:focus-visible,
+.show:focus-visible,
+.key:focus-visible,
+.copy:focus-visible,
+.step:focus-visible,
+.way:focus-visible,
+.place a:focus-visible,
+.every:focus-visible,
+.show-all:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 4px;
+}

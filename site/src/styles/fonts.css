@@ -1,0 +1,15 @@
+/* The two faces, served by the site itself. */
+
+@font-face {
+  font-family: Shrikhand;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Gabarito;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2') format('woff2');
+}

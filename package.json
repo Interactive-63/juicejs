@@ -45,6 +45,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "site": "npm --prefix site run dev",
+    "site:build": "npm --prefix site run build",
     "build": "vite build && npm run build:script && tsc -p tsconfig.build.json",
     "build:script": "vite build -c vite.script.config.ts && vite build -c vite.script.config.ts --mode development",
     "check": "tsc --noEmit",

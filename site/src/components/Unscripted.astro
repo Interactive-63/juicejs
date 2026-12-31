@@ -1,0 +1,46 @@
+---
+// What a browser with scripts off shows in place of the crate: the juices with their words and lines, or the one whose
+// page it is.
+import mark from '../../../logo/juice-js-logo.svg?url'
+import { addressOf, HOME, titleOf } from '../data/address'
+import { juices, type Juice } from '../data/juices'
+import { attributeOf, LINES, startsAt, write } from '../data/lines'
+
+interface Props {
+  juice?: Juice
+}
+
+const { juice } = Astro.props
+
+// A juice's line as it goes on an element. `call` is all in its attribute's place, and some have no value.
+function whole(def: Juice): string {
+  const own = LINES[def.name], values = startsAt(def, own?.start), value = write(def, values, own)
+  return attributeOf(def, values) + (value && `="${value}"`)
+}
+---
+
+<noscript>
+  <div class="unscripted">
+    <a href={addressOf(HOME)}><img src={mark} alt={titleOf(HOME)} width="244" height="82" /></a>
+    {
+      juice ? (
+        <>
+          <h1>{juice.name}</h1>
+          <p>{juice.words[0]}</p>
+          <p class="detail">{juice.words[1]}</p>
+          <p><code>{whole(juice)}</code></p>
+        </>
+      ) : (
+        <ul>
+          {juices.map((each) => (
+            <li>
+              <a href={addressOf(each.name)}>{each.name}</a>
+              <span>{each.words[0]}</span>
+              <code>{whole(each)}</code>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</noscript>

@@ -1,0 +1,39 @@
+---
+// The whole page: the crate, with one juice open on that juice's own page, and the table of its settings below.
+import { settingsTable } from '../crate/markup'
+import { HOME, titleOf } from '../data/address'
+import { shared, type Juice } from '../data/juices'
+import Page from '../layouts/Page.astro'
+import Clearing from './Clearing.astro'
+import Crate from './Crate.astro'
+import Foot from './Foot.astro'
+import Header from './Header.astro'
+import Logo from './Logo.astro'
+import Unscripted from './Unscripted.astro'
+
+interface Props {
+  juice?: Juice
+}
+
+const { juice } = Astro.props
+const table = juice ? settingsTable(juice, shared) : ''
+---
+
+<Page title={titleOf(juice?.name ?? HOME)} description={juice?.words[0] ?? 'Easy ways to add movement and motion to frontend design.'}>
+  <div class="site" juice-channel="screen">
+    <h1 class="away" id="name">{juice?.name ?? titleOf(HOME)}</h1>
+    <Header />
+    <main class="stage">
+      <Clearing />
+      <Crate />
+      <Foot juice={juice} />
+    </main>
+    <Logo />
+  </div>
+  <Unscripted juice={juice} />
+  <section class="settings" id="settings" hidden={!table} set:html={table} />
+</Page>
+
+<script>
+  import '../crate/main'
+</script>

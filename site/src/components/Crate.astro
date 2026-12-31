@@ -1,0 +1,24 @@
+---
+// The crate: a link to each juice's page, which the scripts pack round the clearing, with the juices themselves as data for
+// those scripts.
+import { innards } from '../crate/markup'
+import { addressOf } from '../data/address'
+import { juices, shared, type Juice } from '../data/juices'
+
+// Every third feedback piece is a lighter one.
+const LIGHT = 3
+// Juices that fill their piece themselves, and empty it in their own time.
+const FILLED = ['edge', 'hold']
+
+// The classes a piece starts with.
+const classesOf = ({ name, layer }: Juice, i: number) => ['piece', layer, { light: layer == 'feedback' && i % LIGHT == 0, edge: name == 'edge', fills: FILLED.includes(name) }]
+
+const data = JSON.stringify({ juices, shared }).replaceAll('<', '\\u003c')
+---
+
+<div class="crate">
+  {juices.map((juice, i) => <a class:list={classesOf(juice, i)} href={addressOf(juice.name)} draggable="false" aria-label={`${juice.name}: ${juice.words[0]}`} set:html={innards(juice.name)} />)}
+</div>
+<svg class="ring" aria-hidden="true"><path></path></svg>
+<p class="tip" aria-hidden="true"></p>
+<script is:inline type="application/json" id="juices" set:html={data} />

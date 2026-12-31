@@ -1,0 +1,144 @@
+/* An opened piece: its words and line, and the marks that show what moved. */
+
+.still .place,
+.still .stage {
+  visibility: hidden;
+}
+.foot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+}
+.foot {
+  display: grid;
+  gap: 14px 28px;
+  grid-template-columns: minmax(430px, 1fr) auto;
+  align-items: center;
+}
+.say {
+  margin: 0;
+  font-size: clamp(20px, 1.75vw, 26px);
+  line-height: 1.25;
+  font-weight: 600;
+  max-width: 32em;
+  text-wrap: balance;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* The line runs on as text does, so it wraps and its closing quote stays with its last character */
+.code {
+  display: block;
+  min-width: 0;
+  max-width: min(100%, calc(58vw + 54px));
+  min-height: 54px;
+  padding: 10px 22px 11px;
+  line-height: 1.3;
+  cursor: text;
+  overflow-wrap: break-word;
+  border: 3px solid var(--deep);
+  border-radius: var(--drop);
+  background: var(--yoghurt);
+  font-weight: 600;
+  font-size: clamp(17px, 1.4vw, 21px);
+  transition: border-radius 0.34s var(--bounce);
+}
+.code:focus-within {
+  border-color: var(--plum);
+  border-radius: var(--drop-over);
+}
+.code span {
+  white-space: pre;
+  color: var(--muted);
+}
+.code.bare:not(:focus-within) .quote {
+  display: none;
+}
+.code #line {
+  white-space: pre-wrap;
+  color: inherit;
+  outline: 0;
+  padding-right: 3px;
+}
+.code.bare #line {
+  display: inline-block;
+  min-width: 14px;
+}
+.copy {
+  flex: none;
+  padding: 16px 26px 17px;
+  border-radius: var(--drop);
+  background: var(--burnt);
+  color: var(--yoghurt);
+  font-weight: 800;
+  line-height: 1;
+  transition: border-radius 0.34s var(--bounce);
+}
+.copy:hover {
+  border-radius: var(--drop-over);
+}
+.under {
+  margin: 6px 0 0;
+  max-width: 44em;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+/* Down to the table, underlined as the header's links are */
+.every {
+  color: var(--plum);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 2px 1px 3px;
+  margin-left: 4px;
+  background:
+    linear-gradient(var(--burnt), var(--burnt)) 0 100%/100% 2px no-repeat,
+    linear-gradient(var(--orange), var(--orange)) 0 100%/100% 0% no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.22, 1.35, 0.4, 1);
+}
+.every:hover,
+.every:focus-visible {
+  background-size:
+    100% 2px,
+    100% 100%;
+}
+/* The place a piece had before it moved, and the frame round the page while a juice plays on all of it */
+.ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 4;
+  stroke-dasharray: 0 13;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.framed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  border: 7px solid var(--burnt);
+  pointer-events: none;
+}
+/* What holds one part of a piece still */
+.pin {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  border-radius: 50%;
+  background: var(--burnt);
+  border: 6px solid var(--yoghurt);
+}

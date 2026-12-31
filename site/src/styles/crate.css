@@ -1,0 +1,298 @@
+/* The crate: its pieces, the juice that fills them, their words and what a setting says about itself. */
+
+.stage {
+  position: relative;
+}
+.crate {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  z-index: 1;
+  pointer-events: none;
+}
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--burnt);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: 0;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.piece:not(.knob) {
+  --h: 0;
+  transition: --h 0.32s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.piece.full:not(.knob) {
+  --h: 1;
+}
+.piece:hover {
+  z-index: 2;
+}
+.piece.live {
+  z-index: 4;
+}
+.skin {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: var(--skin);
+  overflow: hidden;
+  transition: background-color 0.35s;
+}
+.juice {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 0;
+  height: 125%;
+  background: var(--rise);
+  transform: translateY(calc(83% - 99% * clamp(0, max(var(--h, 0), var(--juice-progress, 0), var(--juice-value, 0)), 1)));
+  -webkit-mask:
+    var(--wave) 0 0/90px 13px repeat-x,
+    linear-gradient(#000 0 0) 0 100%/100% calc(100% - 12px) no-repeat;
+  mask:
+    var(--wave) 0 0/90px 13px repeat-x,
+    linear-gradient(#000 0 0) 0 100%/100% calc(100% - 12px) no-repeat;
+  transition: background-color 0.15s;
+  animation: drift 1.4s linear infinite paused;
+}
+.piece:hover .juice,
+.piece.live .juice {
+  animation-play-state: running;
+}
+/* An empty piece has its wave out of sight below it, where a masked wave takes as long to draw as one that shows. It is
+   left out there, once it has had the time to sink. The .fills ones are filled by their juice too, which has its own time */
+.piece:not(.full, .knob, .live, .fills) .juice {
+  visibility: hidden;
+  transition:
+    background-color 0.15s,
+    visibility 0s 0.34s;
+}
+@keyframes drift {
+  to {
+    -webkit-mask-position:
+      -90px 0,
+      0 100%;
+    mask-position:
+      -90px 0,
+      0 100%;
+  }
+}
+.motion {
+  --skin: var(--orange);
+  --rise: var(--pale);
+  --ink: var(--plum);
+}
+.intent {
+  --skin: var(--burnt);
+  --rise: var(--burnt-juice);
+  --ink: var(--yoghurt);
+}
+.feedback {
+  --skin: var(--pale);
+  --rise: var(--orange);
+  --ink: var(--plum);
+}
+.feedback.light {
+  --skin: var(--lassi-hover);
+}
+.knob {
+  --skin: var(--yoghurt);
+  --rise: var(--orange);
+  --ink: var(--plum);
+  cursor: grab;
+  touch-action: none;
+}
+.knob:active {
+  cursor: grabbing;
+}
+.knob.choice {
+  cursor: pointer;
+}
+.seat,
+.big,
+.ink,
+.small {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+/* The seat goes where the word belongs, the big moves about it for a juice, and the ink is the word at its size */
+.seat,
+.big {
+  width: 0;
+  height: 0;
+}
+.ink,
+.small {
+  white-space: pre;
+  text-align: center;
+  transform-origin: 50% 50%;
+  transition:
+    color 0.35s,
+    opacity 0.2s;
+}
+.ink {
+  font:
+    400 100px/0.92 Shrikhand,
+    Georgia,
+    serif;
+}
+/* Shrikhand leans past its box at both ends, and WebKit cuts a see-through or moving word off at its box. This widens
+   what it draws without widening the word */
+.ink::after,
+.juice-float::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.16em;
+}
+/* Windows tints the edges of text on an opaque layer, which looks jagged on letters this big */
+.live .ink {
+  opacity: 0.999;
+}
+.ink.plain {
+  font:
+    600 100px/0.92 Gabarito,
+    system-ui,
+    sans-serif;
+}
+.ink.line {
+  font:
+    600 100px/1.12 Gabarito,
+    system-ui,
+    sans-serif;
+}
+.small {
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* How close the pointer is, as a deepening colour */
+.piece:has(> .skin) {
+  --deepen: calc(var(--juice-near, 0) * 100%);
+}
+.piece:not(.knob) > .skin {
+  background: color-mix(in oklab, var(--rise) var(--deepen), var(--skin));
+}
+.live.dark {
+  --skin: var(--plum);
+  --rise: var(--burnt-juice);
+  --ink: var(--pale);
+}
+/* Pressed, so the press is answered before an effect with a delay starts */
+.piece.live:active .juice {
+  background: color-mix(in oklab, var(--rise) 84%, var(--burnt));
+}
+.penned .ink {
+  opacity: 0;
+}
+.pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--plum) 72%, var(--burnt)) 62%, transparent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.small {
+  transition: opacity 0.2s;
+}
+/* The note steps aside while its piece throws something */
+.acting .small {
+  opacity: 0;
+}
+/* Left out by the search or the layer that is on */
+.quiet:not(:hover):not(:focus-visible) {
+  --skin: #fbe0a6;
+  --ink: var(--muted);
+}
+/* Where juices play from */
+.spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.spot.red {
+  color: var(--burnt);
+}
+.ringlet {
+  position: absolute;
+  border-radius: 50%;
+  border: 9px solid var(--burnt);
+  pointer-events: none;
+}
+/* The juice comes in from the side the pointer did */
+.edge .juice {
+  inset: 0;
+  height: auto;
+  transform: none;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: circle(0% at calc(var(--juice-out-x, 0.5) * 100%) calc(var(--juice-out-y, 0.5) * 100%));
+  transition: clip-path 0.55s cubic-bezier(0.22, 1.2, 0.4, 1);
+}
+.edge[data-juice-in] .juice {
+  clip-path: circle(150% at calc(var(--juice-in-x, 0.5) * 100%) calc(var(--juice-in-y, 0.5) * 100%));
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--plum);
+  stroke-width: 3;
+}
+/* What a setting does, over it */
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  margin: 0;
+  width: max-content;
+  max-width: min(19em, calc(100% - 24px));
+  padding: 10px 18px 12px;
+  border-radius: 22px 22px 22px 7px;
+  background: var(--plum);
+  color: var(--lassi);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.28;
+  text-wrap: balance;
+  transform: translate(-50%, -100%);
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.tip.here {
+  opacity: 1;
+}

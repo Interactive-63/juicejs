@@ -1,0 +1,20 @@
+---
+// The header: the links, the search box and the switch that turns every name into the line that moves it. The logo
+// flies into the empty mark once a piece is open.
+---
+
+<header class="top" juice-travel>
+  <span class="mark"></span>
+  <nav class="nav" aria-label="Main">
+    <a href="#start" juice-press juice-hover="lift">Start</a>
+    <a href="#examples" juice-press juice-hover="rotate(-4)">Examples</a>
+    <a href="#feel" juice-press juice-hover="squash(0.2)">Feel</a>
+    <a href="#further" juice-press juice-hover="shift(5)">Going further</a>
+  </nav>
+  <div class="find">
+    <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Find a juice" aria-label="Find a juice" />
+  </div>
+  <button class="show" id="show" role="switch" aria-checked="false" juice-press>
+    <span class="text">Show the juice</span><span class="rail"><i></i><b></b></span>
+  </button>
+</header>

@@ -30,11 +30,11 @@ export const layers: [string, AttachedDef<any>[]][] = [
   ['intent', attachedIn(intent)],
 ]
 
-// A setting's name as an attribute writes it.
-const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+/** A setting's name as an attribute writes it. */
+export const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 
-// A value as an attribute writes it.
-function written(value: unknown): string {
+/** A value as an attribute writes it. */
+export function written(value: unknown): string {
   if (Array.isArray(value)) return typeof value[0] == 'number' && value.length == 2 ? value.join('..') : `'${value.join(',')}'`
   const text = String(value)
   return typeof value == 'string' && /[\s,|]/.test(text) && !/^[a-z]+\(.*\)$/.test(text) ? `'${text}'` : text
@@ -48,18 +48,22 @@ const table = (head: string[], rows: string[][]) =>
 const list = (entries: Record<string, string> | undefined, show: (name: string) => string) =>
   Object.entries(entries ?? {}).map(([name, does]) => `${show(name)} (${does})`)
 
-// The settings of a juice, its arguments first, then what else it has: each with its default.
-function settings(def: FiredDef<any> | AttachedDef<any>, own: JuiceWords): string[] {
+/** The settings of a juice, its arguments first, then what else it has: each one's name, default and words. */
+export function settingsOf(def: FiredDef<any> | AttachedDef<any>, own: JuiceWords): [name: string, starts: string, does: string][] {
   const args = (def.args ?? []) as string[]
   const names = [...new Set([...args, ...Object.keys(def.defaults), ...(JUICES[def.name]?.settings ?? [])])].filter((name) => !SHARED.includes(name) || own.settings?.[name])
-  return table(
-    ['Setting', 'Default', ''],
-    names.map((name) => {
-      const value = def.defaults[name]
-      return [`\`${kebab(name)}\``, value == null || value === '' ? '' : `\`${written(value)}\``, own.settings?.[name] ?? '']
-    }),
-  )
+  return names.map((name) => {
+    const value = def.defaults[name]
+    return [kebab(name), value == null || value === '' ? '' : written(value), own.settings?.[name] ?? '']
+  })
 }
+
+// Those settings as a table.
+const settings = (def: FiredDef<any> | AttachedDef<any>, own: JuiceWords) =>
+  table(
+    ['Setting', 'Default', ''],
+    settingsOf(def, own).map(([name, starts, does]) => [`\`${name}\``, starts && `\`${starts}\``, does]),
+  )
 
 // One fired juice.
 function fired(def: FiredDef<any>): string[] {
