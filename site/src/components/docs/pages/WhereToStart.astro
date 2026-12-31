@@ -1,0 +1,34 @@
+---
+// The docs' first page: what the library does, one example to try, and which juice does which job.
+import { GLOSSARY, JOBS } from '../../../data/docs/answers'
+import { marked } from '../../../data/docs/marked'
+import { placeOf } from '../../../data/docs/pages'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+---
+
+<Part id="try-one">
+  <Example names="first" />
+  <p>Not on your page yet? <a class="link" href={placeOf('get-started')}>Get started</a> has the install and the files you need.</p>
+</Part>
+<Part id="what-for">
+  <div class="table-box">
+    <table class="table jobs">
+      <tbody>
+        {JOBS.map(([job, use, to]) => <tr><th scope="row"><a class="link" href={placeOf(to)}>{job}</a></th><td set:html={marked(use)} /></tr>)}
+      </tbody>
+    </table>
+  </div>
+</Part>
+<Part id="words-used">
+  <Table rows={GLOSSARY} />
+</Part>
+<Part id="these-pages">
+  <ul class="notes">
+    <li><b>All of the code runs.</b> Change it and the result beside it changes too. Undo puts it back.</li>
+    <li><b>The CSS is only what the juice needs.</b> These pages dress the buttons and cards themselves, so yours will look like your own.</li>
+    <li><b>The code runs in a sealed window.</b> It cannot read or change this page and it cannot load or send anything. The one sound it can play, <code>plop.wav</code>, is already inside. Nothing you type is kept.</li>
+    <li><b>Press <code>/</code> to search.</b> It finds every juice, setting and function by name.</li>
+  </ul>
+</Part>

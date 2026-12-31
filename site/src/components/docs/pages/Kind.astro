@@ -1,0 +1,25 @@
+---
+// One kind of juice: how to register it, then each of its juices.
+import type { Kind } from '../../../data/docs/kinds'
+import { marked } from '../../../data/docs/marked'
+import Chip from '../Chip.astro'
+import Code from '../Code.astro'
+import Juice from '../Juice.astro'
+
+interface Props {
+  kind: Kind
+}
+
+const { kind: { groups, from, juices } } = Astro.props
+const names = groups ?? juices
+const registering = `import { use } from 'juicejs'\nimport { ${names.join(', ')} } from '${from}'\n\nuse(${names.map((name) => (groups ? `...${name}` : name)).join(', ')})`
+const words = `With npm, add ${juices.length > 2 ? 'them' : 'both'} to your set-up file.${groups ? ` To load fewer, name the ones you want: \`use(${juices[0]})\`` : ' Leave out any you do not use.'}`
+---
+
+<p class="chips">{juices.map((name) => <Chip name={name} />)}</p>
+<div class="register">
+  <p data-for="tag">The script tag has all of these in it already.</p>
+  <p data-for="npm" set:html={marked(words)} />
+  <Code text={registering} only="npm" />
+</div>
+{juices.map((name) => <Juice name={name} />)}

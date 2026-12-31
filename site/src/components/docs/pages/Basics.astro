@@ -1,0 +1,50 @@
+---
+// The five ideas behind a line of Juice JS: its parts, when it plays, how much, more than one, and on something else.
+import { OTHER, SHARED, TARGETS, WHENS } from '../../../data/docs/facts'
+import { placeOf } from '../../../data/docs/pages'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+
+const WRITTEN = [
+  ['`pop(0.3)`', 'The first setting. They go in the order the juice lists them'],
+  ['`pop(delay:300)`', 'Any setting by its name'],
+  ['`pop(0.3, delay:300)`', 'Both, with the named ones last'],
+  ['`wiggle(4..20)`', 'A new number between the two each time'],
+  ['`0.3s` `300ms` `6px` `8deg`', 'Units, where they make it easier to read'],
+  ['`spring:500 0.4`', 'A spring for an attached juice: roughly how long in ms and then how much it bounces'],
+  ['`ease:spring(500, 0.4)`', 'The same for a fired juice'],
+  ["`target:'.a, .b'`", 'Quotes, round a value with a space or a comma in it'],
+]
+---
+
+<Part id="the-line">
+  <p class="anatomy" aria-label={'juice-click="pop(0.3)"'}><span><b>juice-click</b><small>When it plays</small></span><i>="</i><span><b>pop</b><small>What it does</small></span><span><b>(0.3)</b><small>How much</small></span><i>"</i></p>
+  <p>There are two kinds of juice. A fired one plays when something happens and then it is over, like <code>juice-click="pop"</code>. An attached one stays on its element and is an attribute of its own, like <code>juice-drag</code>.</p>
+</Part>
+<Part id="when">
+  <Example names="click hover held inview row event" />
+  <Table rows={WHENS} heads={['Attribute', 'Plays on']} />
+  <p>An event of your own can be sent on <code>window</code>, which plays every element that names it. Sent from an element, it plays that one and whatever it sits inside.</p>
+</Part>
+<Part id="how-much">
+  <Example names="settings" />
+  <Table rows={WRITTEN} heads={['Written', 'Means']} />
+  <h3 id="shared">Settings every fired juice has</h3>
+  <p>These work on all of them, on top of the settings each one lists for itself.</p>
+  <Table rows={SHARED} heads={['Setting', 'What it does']} />
+  <p>An easing is how the speed changes along the way. <code>circ</code> starts fast and slows down. <code>back</code> goes a little past and returns. A spring can do that more than once. The roles are the names on <a class="link" href={placeOf('feel')}>Feel</a>, such as <code>quick</code> for a time and <code>press</code> for a spring.</p>
+  <h3>Which way it goes</h3>
+  <p><code>mode</code> turns the same juice into an entrance or an exit.</p>
+  <Example names="mode" />
+</Part>
+<Part id="together">
+  <Example names="together" />
+</Part>
+<Part id="elsewhere">
+  <Example names="card channel" />
+  <Table rows={TARGETS.map(([name, words]) => [name.replace(/^`/, '`target:'), words])} heads={['Target', 'Plays on']} />
+</Part>
+<Part id="other-attributes">
+  <Table rows={OTHER} heads={['Attribute', 'What it does']} />
+</Part>

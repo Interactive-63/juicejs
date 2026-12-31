@@ -1,0 +1,93 @@
+---
+// Get started: the repo, the install, one line to try, and the files each kind of project needs.
+import Code from '../components/docs/Code.astro'
+import Example from '../components/docs/Example.astro'
+import { SIZE } from '../data/docs/library'
+import { marked } from '../data/docs/marked'
+import { placeOf } from '../data/docs/pages'
+import { INSTALL, PROJECTS } from '../data/docs/projects'
+import { colour, plain, rowOf, treeOf } from '../docs/code'
+import DocsPageFrame from '../layouts/DocsPage.astro'
+
+const WAYS = ['tag', 'npm'] as const
+const names = Object.keys(PROJECTS), first = PROJECTS[names[0]]
+const tree = treeOf(Object.entries(first.files).map(([path, code]) => ({ path, opens: !!code })))
+---
+
+<DocsPageFrame title="Get started | Juice JS" description="Juice JS is one small script. Add it to a page and any element can move with one line of HTML." view="get-started">
+  <main id="page-get-started" class="view start">
+    <div class="hello">
+      <div>
+        <h1>Get started</h1>
+        <p class="lede">Juice JS is one small script. Add it to a page and any element can move with one line of HTML.</p>
+        <ul class="facts"><li>{SIZE} KB gzipped with everything in it</li><li>No dependencies</li><li>MIT licence</li></ul>
+      </div>
+      <a class="github" href="https://github.com/Interactive-63/juicejs" juice-press>
+        <i class="rise"></i>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
+        <span><b>View it on GitHub</b><small>Interactive-63/juicejs</small></span>
+      </a>
+    </div>
+
+    <section id="add-it">
+      <h2>Add it</h2>
+      <div class="seg" role="radiogroup" aria-label="How you are adding it">
+        <button role="radio" aria-checked="true" data-way="tag" juice-press>Script tag</button>
+        <button role="radio" aria-checked="false" tabindex="-1" data-way="npm" juice-press>npm</button>
+      </div>
+      <div class="block big" id="install">{WAYS.map((way) => <pre data-for={way}><code set:html={colour(INSTALL[way][0])} /></pre>)}<button class="btn y sm" data-copy juice-press>Copy</button></div>
+      {WAYS.map((way) => <p data-for={way} set:html={marked(INSTALL[way][1])} />)}
+    </section>
+
+    <section id="first-line">
+      <h2>Write a line</h2>
+      <p>The attribute’s name says when and its value says what. Press the button, then change the code and press it again.</p>
+      <Example names="first" />
+    </section>
+
+    <section id="set-up">
+      <h2>Set up your project</h2>
+      <p>Pick what you build with to see which files you need and what goes in them.</p>
+      <div class="seg" role="radiogroup" aria-label="What you build with" id="kinds">
+        {names.map((name, i) => <button role="radio" aria-checked={i ? 'false' : 'true'} tabindex={i ? -1 : 0} juice-press>{name}</button>)}
+      </div>
+      <div class="explorer">
+        <svg class="skin" aria-hidden="true"><path class="pale"></path><path class="dark"></path></svg>
+        <div class="files"><p id="root-name">{first.root}/</p><div class="tree-box"><i class="marker"></i><ul id="tree" juice-travel>{tree.map((row) => <li data-path={row.path} style={`--depth: ${row.depth}`} set:html={rowOf(row)} />)}</ul></div></div>
+        <div class="file"><div class="bar"><b id="file-name">{first.show}</b><button class="btn y sm" data-copy juice-press>Copy</button></div><pre id="file-code" tabindex="0" aria-label="The file"><code set:html={colour(first.files[first.show])} /></pre></div>
+      </div>
+      <h3 id="notes-name">Worth knowing in {names[0]}</h3>
+      <ul class="notes" id="notes">{first.notes.map((note) => <li set:html={marked(note)} />)}</ul>
+      <div class="projects" hidden>
+        {
+          Object.entries(PROJECTS).map(([name, { root, show, files, notes }]) => (
+            <div data-project={name} data-root={root} data-show={show}>
+              <h4>{name}</h4>
+              {Object.entries(files).map(([path, code]) => <div data-file={path}><h5>{path}</h5>{code && <pre><code set:html={plain(code)} /></pre>}</div>)}
+              <ul class="notes">{notes.map((note) => <li set:html={marked(note)} />)}</ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="assistant">
+      <h2>Writing it with an AI</h2>
+      <p>An assistant will not know Juice JS by heart, so give it the list to work from. Paste this in with what you want made:</p>
+      <Code name="ask" />
+      <p>With the script tag, attach <a class="link" href="https://github.com/Interactive-63/juicejs/blob/main/REFERENCE.md">REFERENCE.md</a> from GitHub instead. After that plain words work: “make the press bouncier” or “bring the cards in one at a time”.</p>
+    </section>
+
+    <section id="any-project">
+      <h2>In any project</h2>
+      <ul class="notes">
+        <li><b>Nothing to style.</b> Juice JS moves what is already on the page. It brings no CSS or markup for you to look after. Particles are drawn on a layer over the top.</li>
+        <li><b>Any server or language.</b> It reads the HTML that arrives, so it makes no difference what wrote it.</li>
+        <li><b>Late arrivals work.</b> Anything added or swapped in after the page loads is picked up by itself.</li>
+        <li><b>Both spellings work.</b> <code>juice-click</code> and <code>data-juice-click</code> are the same, for tools that only take data attributes.</li>
+        <li><b>Less motion is respected.</b> If a visitor asks for less movement they get less. <a class="link" href={placeOf('less-motion')}>See what changes</a></li>
+      </ul>
+      <p class="on"><a class="btn" href={placeOf('docs')} juice-press><i class="rise"></i>Read the docs</a><a class="link" href="/">or play with all 55 juices</a></p>
+    </section>
+  </main>
+</DocsPageFrame>

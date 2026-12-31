@@ -6,7 +6,7 @@ import { juices } from '../../site/src/data/juices'
 const names = juices.map((juice) => juice.name)
 
 // The header's own pages, which no juice may take the address of.
-const PAGES = [HOME, 'start', 'examples', 'feel', 'further']
+const PAGES = [HOME, 'get-started', 'docs', 'ui', 'play']
 
 describe('namedIn', () => {
   it('reads back every address that is given out', () => {

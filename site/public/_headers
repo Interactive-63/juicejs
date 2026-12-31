@@ -1,0 +1,8 @@
+# Read by Cloudflare. The code windows in the docs are sealed by their own sandbox and policy; these two keep them so when
+# somebody opens or frames the page on its own.
+
+/play/*
+  Content-Security-Policy: sandbox allow-scripts allow-forms; frame-ancestors 'self'
+
+/*
+  Content-Security-Policy: frame-src 'self'

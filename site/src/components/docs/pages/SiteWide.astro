@@ -1,0 +1,50 @@
+---
+// What is set once for a whole site: the feel set, sound, less motion and the options.
+import { CONFIG, FACTS, FEEL, SPRINGS } from '../../../data/docs/facts'
+import Chip from '../Chip.astro'
+import Code from '../Code.astro'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+
+// What becomes of a juice for somebody who asks for less motion, and the reference's words for each.
+const LESS: [name: string, kinds: string[]][] = [
+  ['Plays in full', ['in full', 'the same']],
+  ['Gets there at once', ['arrives at once']],
+  ['Plays at a quarter of its strength', ['at a fraction of its strength']],
+  ['Is left out', ['not played', 'left off']],
+]
+const all = Object.values(FACTS)
+const others = FEEL.filter((role) => !SPRINGS.includes(role)).map(({ name, value, use }) => [`\`${name}\``, value, use])
+---
+
+<Part id="feel">
+  <Code name="feel" />
+  <p>These are the defaults. Press a spring to see it move.</p>
+  <div id="spring-list">
+    {SPRINGS.map(({ name, value, use }) => <button class="lane" data-role={name}><b>{name}</b><code>{value}</code><span>{use}</span><i class="rail-line"><i class="drop"></i></i></button>)}
+  </div>
+  <h3>The other values</h3>
+  <Table rows={others} heads={['Name', 'Default', 'For']} />
+  <p>All of these were set by eye and by hand on small working pieces, such as a toggle, a drawer and a list. They are a good place to start and not the result of a study.</p>
+  <p>To set your own the same way, call <code>juice.tune()</code> in the console with <code>juice.dev.js</code> on the page. It opens a panel of sliders and gives you the code to keep.</p>
+</Part>
+<Part id="sound">
+  <Example names="sound" />
+  <p><code>blip</code> makes its own sound and works anywhere. <code>sound</code> plays a file, so the page has to come from a server and not from a file you opened.</p>
+</Part>
+<Part id="less-motion">
+  <Code name="less" />
+  <div class="table-box">
+    <table class="table">
+      <tbody>
+        {LESS.map(([name, kinds]) => <tr><th scope="row">{name}</th><td class="chips">{all.filter(({ less }) => kinds.includes(less)).map((each) => <Chip name={each.name} />)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>One that plays at a quarter of its strength plays once and never loops. So <code>pulse</code> beats once, and <code>attention</code> is left out because it is a <code>wiggle</code>.</p>
+</Part>
+<Part id="config">
+  <Code name="config" />
+  <Table rows={CONFIG} heads={['Setting', 'Default', 'What it does']} />
+</Part>

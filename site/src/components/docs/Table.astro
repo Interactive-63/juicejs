@@ -1,0 +1,20 @@
+---
+// A table of the docs. The first cell of each row names it. Cells have their code in backticks.
+import { marked } from '../../data/docs/marked'
+
+interface Props {
+  rows: readonly (readonly string[])[]
+  heads?: string[]
+}
+
+const { rows, heads = [] } = Astro.props
+---
+
+<div class="table-box">
+  <table class="table">
+    {heads.length > 0 && <thead><tr>{heads.map((head) => <th scope="col">{head}</th>)}</tr></thead>}
+    <tbody>
+      {rows.map(([first, ...rest]) => <tr><th scope="row" set:html={marked(first)} />{rest.map((cell) => <td set:html={marked(cell)} />)}</tr>)}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,36 @@
+---
+// What runs on the page and what it costs: for a reader who wants to know before they trust it.
+import { SIZES, SPEED, TOUCHES } from '../../../data/docs/answers'
+import Code from '../Code.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+---
+
+<Part id="two-ways">
+  <p>An attached juice can be sent somewhere new at any moment, so it is worked out frame by frame. So are the fired ones that draw or write as they go: particles, <code>countUp</code> and <code>scramble</code>. All of these share one clock, with one <code>requestAnimationFrame</code> for the page. Each frame does all of its measuring before any of its writing. When nothing is moving the clock stops.</p>
+  <p><code>freeze</code> and <code>timeScale</code> move nothing themselves. They change the speed of this clock and of every browser animation Juice JS has running, and they count how long to do it for on the same clock.</p>
+  <p>Clicks and hovers are heard through one listener for each kind of event and not one for each element. One <code>MutationObserver</code> watches for juice attributes being added, changed or removed. An <code>IntersectionObserver</code> says what has come into view. The listeners for scrolling and for where the pointer is are passive, so they never hold up a scroll.</p>
+</Part>
+<Part id="touches">
+  <Table rows={TOUCHES} />
+</Part>
+<Part id="tidying-up">
+  <ul class="notes">
+    <li><b>A mistake stays where it is.</b> A juice that fails is stopped and the rest of the page carries on. <code>juice.dev.js</code> says so in the console. <code>juice.js</code> keeps quiet.</li>
+    <li><b>What leaves the page is let go.</b> When an element is removed its attached juices come off and anything it was holding is released.</li>
+    <li><b>All of it can be stopped.</b> <code>bind()</code> gives back a function that takes away its listeners, its observers and every attached juice. <code>attach()</code> and <code>box()</code> do the same for what they started.</li>
+    <li><b>Starting twice does no harm.</b> A second <code>bind()</code> on the same page gives back the first one’s function.</li>
+  </ul>
+</Part>
+<Part id="maths">
+  <Code name="maths" />
+  <p>A bounce of 0 is critical damping, the quickest way there without going past. That equation has an exact solution, and each frame is read from it and never added up in small steps. A slow computer draws fewer frames of the same curve. <code>springAt()</code> gives the value at any moment and <code>settleTime()</code> says when it comes to rest.</p>
+</Part>
+<Part id="sizes">
+  <Table rows={SIZES} heads={['Part', 'KB', 'What it is for']} />
+</Part>
+<Part id="speed">
+  <Table rows={SPEED} heads={['What', 'Time']} />
+  <p>With nothing moving it runs no frames at all. It only waits to hear about a click, a scroll or a change to the page.</p>
+</Part>
+<Part id="browsers" />

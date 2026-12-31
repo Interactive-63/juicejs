@@ -1,11 +1,12 @@
 // The pieces: each one a site on springs and the button it is drawn as, and how it answers a hover, a press and focus.
+import { elsewhere } from '../data/address'
 import { PIECES } from './definitions'
 import { pressed } from './demos'
 import { wake } from './drawing'
 import * as J from './juice'
 import { starting } from './lines'
 import { rests } from './mouse'
-import { elsewhere, go } from './opening'
+import { go } from './opening'
 import { $, crate } from './page'
 import { pieces, state, things } from './state'
 import { taste } from './taste'

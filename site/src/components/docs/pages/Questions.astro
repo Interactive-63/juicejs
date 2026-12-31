@@ -1,0 +1,11 @@
+---
+// The questions people ask, by when they ask them.
+import { QUESTIONS } from '../../../data/docs/answers'
+import { slug } from '../../../data/docs/pages'
+import Answers from '../Answers.astro'
+import Part from '../Part.astro'
+---
+
+<div id="question-list">
+  {Object.entries(QUESTIONS).map(([name, list]) => <Part id={slug(name)}><Answers list={list} id={`ask-${slug(name)}`} /></Part>)}
+</div>

@@ -1,8 +1,6 @@
 ---
-// The frame of every page: the head, the styles and what goes round the page's own content.
-import badge from '../../../logo/juice-js-badge.svg?url'
-import shrikhand from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url'
-import gabarito from '@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url'
+// The frame of home and of each juice's page: the head, the crate's styles and what goes round the page's own content.
+import Head from '../components/Head.astro'
 import '../styles/fonts.css'
 import '../styles/bar.css'
 import '../styles/base.css'
@@ -26,13 +24,7 @@ const { title, description } = Astro.props
 <!doctype html>
 <html lang="en-AU" class="still">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={badge} />
-    <link rel="preload" href={shrikhand} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />
+    <Head title={title} description={description} />
     <noscript>
       <style is:inline>
         .site {

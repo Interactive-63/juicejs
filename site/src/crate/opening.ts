@@ -1,5 +1,5 @@
 // Opening and closing a piece, and laying the page out again for whatever is open or looked for.
-import { addressOf, HOME, namedIn, titleOf } from '../data/address'
+import { addressOf, elsewhere, HOME, namedIn, titleOf } from '../data/address'
 import { attributeOf } from '../data/lines'
 import { PIECES } from './definitions'
 import { demos } from './demos'
@@ -131,9 +131,6 @@ export function route(first?: Arrival): void {
   p ? open(p, first) : close()
 }
 
-// Whether a press on a link asks for another tab or window, which is left to the browser.
-export const elsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
-
 // Keeps to the address, and gives the logo and the Escape key their way back to the crate.
 export function followAddress(): void {
   // An address that changes while the page loads is read when it starts.
@@ -143,7 +140,6 @@ export function followAddress(): void {
     e.preventDefault()
     if (state.open) go(HOME)
   })
-  $('.nav').addEventListener('click', (e) => e.preventDefault())
   addEventListener('keydown', (e) => {
     if (e.key != 'Escape') return
     if (find.value) return (find.value = ''), search()

@@ -1,0 +1,54 @@
+---
+// An example: its code on the left and what the code does on the right. Every piece of code it can show is in the page
+// once, as text, where docs/examples.ts reads it and a page without scripts shows it.
+import { EXAMPLES, type Sample } from '../../data/docs/examples'
+import { barOf, colour, forTag, LANGUAGES, plain, type Language } from '../../docs/code'
+
+interface Props {
+  /** The examples to choose from, by name with a space between. */
+  names?: string
+  /** Or the pieces of code themselves. */
+  options?: Sample[]
+  /** What it is called in the page, for finding it again. */
+  id?: string
+  /** What choosing between them does. */
+  label?: string
+  /** Whether one that is chosen plays by itself. */
+  plays?: boolean
+}
+
+const { names = '', options = names.split(' ').map((name) => EXAMPLES[name]!), id = names, label = '', plays = false } = Astro.props
+const parts = Object.keys(LANGUAGES) as Language[]
+const [first] = options
+const open = first.open ?? 'html'
+const shown = open == 'js' ? forTag(first.js) : first[open]
+// The least room a result has, px: what .holder starts with in examples.css.
+const SHORTEST = 200
+---
+
+{
+  options.length > 1 && (
+    <div class="seg small" role="radiogroup" aria-label={label || 'Example'}>
+      {label && <b aria-hidden="true">{label}</b>}
+      {options.map(({ name }, i) => <button role="radio" aria-checked={i ? 'false' : 'true'} tabindex={i ? -1 : 0} data-at={i} juice-press>{name}</button>)}
+    </div>
+  )
+}
+<div class="example" data-example={id} data-plays={plays ? '' : undefined}>
+  <svg class="skin" aria-hidden="true"><path class="dark"></path><path class="pale"></path></svg>
+  <div class="code">
+    <div class="bar" set:html={barOf(parts.filter((part) => first[part]), open, !!first.again)} />
+    <div class="scroller"><div class="sheet"><pre aria-hidden="true"><code set:html={colour(shown) + '\n'} /></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Code, which you can change" set:html={plain(shown)} /></div></div>
+  </div>
+  <div class="live"><div class="holder" style={`--tall: ${first.tall ?? SHORTEST}px`}></div><p class="wrong" role="status"></p></div>
+  <div class="options" hidden>
+    {
+      options.map((option, i) => (
+        <div data-open={option.open} data-tall={option.tall} data-again={option.again ? '' : undefined} data-same={(i && parts.filter((part) => option[part] && option[part] == first[part]).join(' ')) || undefined}>
+          {option.name && <h4>{option.name}</h4>}
+          {parts.filter((part) => option[part] && !(i && option[part] == first[part])).map((part) => <pre data-part={part}><code set:html={plain(option[part])} /></pre>)}
+        </div>
+      ))
+    }
+  </div>
+</div>

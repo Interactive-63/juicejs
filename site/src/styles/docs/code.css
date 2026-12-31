@@ -1,0 +1,117 @@
+/* Code: a block of it, its colours and the bar over it. */
+
+.block {
+  position: relative;
+  max-width: 1080px;
+  border-radius: 28px 34px 28px 12px;
+  background: var(--plum);
+  color: var(--yoghurt);
+}
+pre,
+.sheet textarea {
+  margin: 0;
+  padding: 6px 26px 24px;
+  font: 500 15.5px/1.62 var(--code);
+  tab-size: 2;
+  white-space: pre;
+}
+/* Two signs in a row are never drawn as one, so an arrow is what has to be typed */
+code,
+pre,
+.sheet textarea {
+  font-variant-ligatures: none;
+}
+pre code {
+  font: inherit;
+}
+.block pre,
+.file pre,
+.scroller {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.ours {
+  color: var(--orange);
+}
+.word {
+  color: var(--pale);
+}
+.quiet {
+  color: rgb(255 250 236 / 0.68);
+}
+.block.big {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 22px 24px 34px;
+}
+.block.big pre {
+  flex: 1;
+  padding: 0;
+  font-size: clamp(17px, 1.9vw, 26px);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-height: 52px;
+  padding: 8px 18px 2px 26px;
+}
+.tools {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.tool,
+.tabs button,
+.spelling button {
+  min-height: 36px;
+  padding: 3px 10px 5px;
+  border-radius: 14px 15px 14px 5px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pale);
+}
+.tool:hover,
+.tabs button:hover,
+.spelling button:hover {
+  background: var(--orange);
+  color: var(--plum);
+}
+.tabs,
+.spelling {
+  display: flex;
+  gap: 2px;
+  margin-left: -10px;
+}
+.tabs button {
+  min-width: 48px;
+}
+.tabs button[aria-checked='true'] {
+  color: var(--yoghurt);
+  background: var(--muted);
+}
+.spelling {
+  flex: none;
+  margin: 0 10px 0 0;
+}
+.spelling button {
+  flex: none;
+  white-space: nowrap;
+}
+/* A line under the one chosen, so it is not taken for one of the tabs */
+.spelling button[aria-checked='true'] {
+  color: var(--yoghurt);
+  box-shadow: inset 0 -3px var(--orange);
+  border-radius: 0;
+}
+.spelling button[aria-checked='true']:hover {
+  background: none;
+}
+:is(.block, .code, .file) :focus-visible {
+  outline-color: var(--orange);
+  outline-offset: 0;
+}

@@ -1,0 +1,13 @@
+---
+// A juice's name, in the colour of its layer, leading to its part of the docs.
+import { FACTS } from '../../data/docs/facts'
+import { placeOf } from '../../data/docs/pages'
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props
+---
+
+<a class:list={['juice-name', FACTS[name].layer]} href={placeOf(`juice-${name}`)} juice-press>{name}</a>

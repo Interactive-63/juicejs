@@ -1,0 +1,51 @@
+---
+// Everything there is to say about one juice: what it does, a demonstration with ways to change it, its settings, and what
+// it tells the page.
+import { addressOf } from '../../data/address'
+import { NOTES } from '../../data/docs/answers'
+import { CHANGES } from '../../data/docs/changes'
+import { FACTS } from '../../data/docs/facts'
+import { marked } from '../../data/docs/marked'
+import { optionsOf } from '../../data/docs/options'
+import Example from './Example.astro'
+import Table from './Table.astro'
+
+interface Props {
+  name: string
+}
+
+const { name } = Astro.props
+const { say, layer, args, settings, starts, css, events, keys, less } = FACTS[name]
+const fired = layer == 'feedback'
+
+// The settings every fired juice has, for the ones this juice starts somewhere of its own.
+const STARTS: Record<string, string> = {
+  duration: 'ms from start to finish',
+  ease: 'how it moves over that time',
+  mode: '`pulse`, `from` or `to`',
+  stagger: 'ms between one and the next',
+  target: 'what it plays on',
+}
+const rows = [...settings, ...Object.entries(starts).map(([key, value]) => [`\`${key}\``, `\`${value}\``, STARTS[key] ?? ''])]
+const list = args.map((each) => `\`${each}\``).join(', ').replace(/, ([^,]*)$/, ' then $1')
+const order = args.length ? `${fired ? 'In the brackets' : 'In the value'} without a name: ${list}. ` : ''
+const shared = fired ? 'It also takes [the settings every fired juice has](#shared).' : ''
+const tells = [
+  ...css.map(([value, words]) => [`\`${value}\``, value.startsWith('--') ? 'CSS value' : 'State', words]),
+  ...events.map(([event, words]) => [`\`${event}\``, 'Event', words]),
+]
+---
+
+<section id={`juice-${name}`} class="juice">
+  <h2>{name}</h2>
+  <p set:html={marked(say)} />
+  <Example options={optionsOf(CHANGES[name])} id={name} label="Change it" plays={!CHANGES[name].quiet} />
+  {rows.length > 0 && <h3>Settings</h3><Table rows={rows} heads={['Name', 'Default', 'What it is']} />}
+  {(order || shared) && <p set:html={marked(order + shared)} />}
+  {tells.length > 0 && <h3>What it tells your page</h3><Table rows={tells} heads={['Name', 'Kind', 'When']} />}
+  <ul class="notes">
+    {keys && <li><b>Keyboard.</b> <Fragment set:html={marked(keys)} /></li>}
+    <li><b>Less motion.</b> {NOTES[less]}.</li>
+  </ul>
+  <p><a class="link" href={addressOf(name)}>Play with {name} on its own page</a></p>
+</section>

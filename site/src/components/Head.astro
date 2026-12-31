@@ -1,0 +1,21 @@
+---
+// What every page has in its head: its title, what it is about, the badge and the two faces.
+import badge from '../../../logo/juice-js-badge.svg?url'
+import shrikhand from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url'
+import gabarito from '@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2?url'
+
+interface Props {
+  title: string
+  description: string
+}
+
+const { title, description } = Astro.props
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="icon" type="image/svg+xml" href={badge} />
+<link rel="preload" href={shrikhand} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={gabarito} as="font" type="font/woff2" crossorigin />

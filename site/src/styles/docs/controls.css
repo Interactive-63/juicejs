@@ -1,0 +1,86 @@
+/* Buttons, and choosing one of a few. */
+
+.btn,
+.dab {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  justify-self: start;
+  min-height: 52px;
+  padding: 10px 28px 12px;
+  border-radius: var(--drop);
+  background: var(--burnt);
+  color: var(--yoghurt);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-radius 0.34s var(--bounce);
+}
+.btn:hover,
+.dab:hover {
+  border-radius: var(--drop-over);
+}
+.btn.sm {
+  min-height: 40px;
+  padding: 6px 18px 8px;
+  font-size: 16px;
+}
+.btn.y {
+  background: var(--yoghurt);
+  color: var(--plum);
+}
+.btn.y:hover {
+  background: var(--orange);
+}
+.dab {
+  min-height: 40px;
+  min-width: 116px;
+  padding: 6px 16px 8px;
+  background: var(--orange);
+  color: var(--plum);
+}
+.rise {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  top: 0;
+  height: 120%;
+  z-index: -1;
+  background: var(--burnt-juice);
+  transform: translateY(105%);
+  transition: transform 0.52s var(--rise);
+  mask:
+    var(--wave) 0 0/60px 14px repeat-x,
+    linear-gradient(#000 0 0) 0 100%/100% calc(100% - 13px) no-repeat;
+}
+:hover > .rise {
+  transform: translateY(-12%);
+}
+
+/* Choosing one of a few */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seg button {
+  min-height: 46px;
+  padding: 6px 20px 8px;
+  border-radius: 23px 23px 23px 8px;
+  font-weight: 600;
+  background: var(--pale);
+}
+.seg.small button {
+  min-height: 40px;
+  padding: 4px 16px 6px;
+  border-radius: 20px 20px 20px 7px;
+}
+.seg button:hover {
+  background: var(--orange);
+}
+.seg button[aria-checked='true'] {
+  background: var(--burnt);
+  color: var(--yoghurt);
+}

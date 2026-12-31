@@ -1,0 +1,175 @@
+// Turning from one page to another without loading it whole, so the header and the menu stay and can move. Every page is
+// one of its own as well: a link opened in another tab, or with scripts off, goes to the same place.
+import { play } from '../crate/juice'
+import { elsewhere } from '../data/address'
+import { startExamples } from './examples'
+import { startFiles } from './files'
+import { relabel } from './labels'
+import { startLists } from './lists'
+import { turnLogo } from './logo'
+import { readingNow, startMenu, turnMenu } from './menu'
+import { $, $$, after } from './page'
+import { startSearch } from './search'
+import { markWay } from './way'
+
+// The pages that share this header. Home is not one of them.
+const OURS = /^\/(get-started|docs|ui)\/([\w-]+\/)?$/
+// How long the pointer rests on a link before its page is fetched, and how long after the last scroll the place is kept, ms.
+const MEANT = 70, SETTLED = 120
+
+const pages = new Map<string, Promise<Document>>()
+// Ends whatever the view, or the page of the docs in it, started.
+let viewEnds = new AbortController(), pageEnds = new AbortController()
+let path = '', scrolled = 0
+let latest: object
+
+const viewOf = (page: Document) => $('main', page).id
+
+// A page as it is sent, fetched once.
+function fetched(at: string): Promise<Document> {
+  let page = pages.get(at)
+  if (!page) {
+    page = fetch(at)
+      .then((answer) => (answer.ok ? answer.text() : Promise.reject(answer.status)))
+      .then((text) => new DOMParser().parseFromString(text, 'text/html'))
+    page.catch(() => pages.delete(at))
+    pages.set(at, page)
+  }
+  return page
+}
+
+// Starts what is on the page.
+function startPage(): void {
+  pageEnds = new AbortController()
+  markWay(document)
+  startExamples(pageEnds.signal)
+  startLists()
+  if ($('.explorer')) startFiles(pageEnds.signal)
+}
+
+// Starts what stays while pages of the docs are turned.
+function startView(): void {
+  viewEnds = new AbortController()
+  if ($('#menu')) startMenu(viewEnds.signal)
+  startSearch((address) => go(new URL(address, location.origin)))
+}
+
+// Puts a fetched page in place of the one being shown.
+function swap(page: Document): void {
+  const lost = $('main').contains(document.activeElement), docs = viewOf(page) == 'page-docs' && viewOf(document) == 'page-docs'
+  pageEnds.abort()
+  document.title = page.title
+  const replace = (at: string) => $(at).replaceWith(document.importNode($(at, page), true))
+  if (docs) {
+    replace('.words')
+    turnMenu()
+  } else {
+    viewEnds.abort()
+    replace('#header-find')
+    replace('main')
+    startView()
+    for (const link of $$('.nav a')) {
+      if (`page-${link.dataset.view}` == viewOf(page)) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    }
+    turnLogo(viewOf(page) == 'page-ui' ? 'ui' : 'js')
+  }
+  startPage()
+  // What had the focus may have gone with the old page, and a screen reader is told what the new one is
+  if (!lost || $('main').contains(document.activeElement)) return
+  const title = $('h1')
+  title.tabIndex = -1
+  title.focus({ preventScroll: true })
+}
+
+// Scrolls to where an address leads: a place that was kept, a part of the page, or its top. Something smaller than a
+// part is marked, since it is not at the top of the window.
+function land(hash: string, y?: number): void {
+  const part = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+  if (y != null) scrollTo(0, y)
+  else if (part) {
+    const whole = part.matches('section')
+    part.scrollIntoView({ block: whole ? 'start' : 'center' })
+    if (!whole) play('tint(#ff9e2c, duration:900)', part)
+  } else scrollTo(0, 0)
+  readingNow(true)
+  relabel()
+}
+
+// Shows what an address names. `arrive` runs just before the page changes.
+async function show(to: URL, { y, arrive }: { y?: number; arrive?: () => void } = {}): Promise<void> {
+  const asked = (latest = {})
+  let page: Document | undefined
+  if (to.pathname != path) {
+    try {
+      page = await fetched(to.pathname)
+    } catch {
+      // The browser may manage it, and says what is wrong if not
+      location.assign(to)
+      return
+    }
+    // Something else was asked for while it came
+    if (asked != latest) return
+  }
+  clearTimeout(scrolled)
+  arrive?.()
+  path = to.pathname
+  if (page) swap(page)
+  land(to.hash, y)
+}
+
+// Keeps how far down the page the reader is, for when they come back to it.
+const remember = () => history.replaceState({ y: scrollY }, '')
+
+/** Goes to one of these pages. */
+export function go(to: URL): void {
+  show(to, {
+    arrive() {
+      remember()
+      if (to.href != location.href) history.pushState(null, '', to)
+    },
+  })
+}
+
+// The link an event is on, when it leads to one of these pages.
+function linkAt({ target }: Event): HTMLAnchorElement | null {
+  const link = (target as Element).closest?.<HTMLAnchorElement>('a[href]')
+  return link && link.origin == location.origin && !link.target && OURS.test(link.pathname) ? link : null
+}
+
+/** Listens to the links, to the switch between the site's two sides and to the browser's own buttons. */
+export function listenToLinks(): void {
+  document.addEventListener('click', (event) => {
+    const link = linkAt(event)
+    if (!link || event.defaultPrevented || event.button || elsewhere(event)) return
+    event.preventDefault()
+    go(new URL(link.href))
+  })
+  // A page is fetched as soon as it looks wanted, so that it is there by the press
+  let resting = 0
+  document.addEventListener('pointerover', (event) => {
+    clearTimeout(resting)
+    const link = linkAt(event)
+    if (link && link.pathname != path) resting = after(MEANT, () => void fetched(link.pathname).catch(() => {}))
+  })
+  $('.which').addEventListener('picked', ({ target }) => go(new URL((target as HTMLElement).dataset.side == 'ui' ? '/ui/' : '/get-started/', location.origin)))
+  addEventListener('popstate', ({ state }) => {
+    clearTimeout(scrolled)
+    show(new URL(location.href), { y: state?.y })
+  })
+  addEventListener('scroll', () => {
+    clearTimeout(scrolled)
+    scrolled = after(SETTLED, remember)
+  }, { passive: true })
+}
+
+/** Starts the page that was loaded, at the place its address names or the one the reader left. */
+export function startHere(): void {
+  history.scrollRestoration = 'manual'
+  path = location.pathname
+  startView()
+  startPage()
+  const y = history.state?.y
+  if (y != null || location.hash) land(location.hash, y)
+  else readingNow(true)
+}

@@ -1,0 +1,21 @@
+---
+// Using the library from a script: playing a juice, springs, and adding one later.
+import Code from '../Code.astro'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+---
+
+<Part id="play">
+  <Example names="play" />
+  <h3>Stop it or wait for it</h3>
+  <Code name="loop" />
+  <h3>From a list</h3>
+  <p>A list says the same thing as the text, for when the numbers come from your own code. A <code>pause</code> does what a bar does: this waits for the pop to finish and then 200 ms more.</p>
+  <Code name="data" />
+</Part>
+<Part id="springs">
+  <Example names="move spring" />
+</Part>
+<Part id="later">
+  <Code name="later" />
+</Part>

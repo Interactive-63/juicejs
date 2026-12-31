@@ -11,7 +11,8 @@ import * as motion from '../src/motion/index.js'
 import * as words from './words.js'
 import type { JuiceWords } from './words.js'
 
-const REDUCED = {
+/** What each juice does for somebody who asks for less motion. */
+export const REDUCED = {
   safe: 'in full',
   reduce: 'at a fraction of its strength',
   skip: 'not played',
@@ -96,8 +97,8 @@ function attached(def: AttachedDef<any>): string[] {
   ]
 }
 
-// A blend as an attribute writes it.
-const blend = (spec: JuiceSpec[]) =>
+/** A blend as an attribute writes it. */
+export const blend = (spec: JuiceSpec[]) =>
   spec
     .map(({ type, ...given }) =>
       type == 'pause' && !given.duration
@@ -106,14 +107,23 @@ const blend = (spec: JuiceSpec[]) =>
     )
     .join(' ')
 
-// A feel role's value, and for a spring what it does.
-function role(name: string): string[] {
+/** A feel role's value, and for a spring what it does. */
+export function role(name: string): string[] {
   const value = (feel() as unknown as Record<string, unknown>)[name]
   if (typeof value != 'object') return [`\`${value}\``, '']
   const { response, bounce, settle, overshoot, peak } = report(name) as SpringReport
   const past = overshoot ? `, ${(overshoot * 100).toFixed(1)}% past at ${peak} ms` : ', never past'
   return [`\`${response} ${bounce}\``, `stops in ${settle} ms${past}`]
 }
+
+/** Every attribute a fired juice can go in, and what it plays on. */
+export const whens: string[][] = [
+  ...Object.entries(words.WHENS).map(([name, does]) => [`\`juice-${name}\``, does]),
+  ['`juice-press`', 'pressed; held until it is let go. Needs `press` registered'],
+  ['`juice-hold`', 'held to the end. Needs `hold` registered'],
+  ['`juice-on-<event>`', 'an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added`'],
+  ['`juice-hover-end`, `juice-focus-end`, `juice-press-end`', 'the end of a hold'],
+]
 
 const code = (language: string, text: string) => [`\`\`\`${language}`, text.trim(), '```', '']
 
@@ -250,13 +260,7 @@ export function reference(): string {
     ...groups.flatMap(([name, defs]) => [`### ${name}: ${words.GROUPS[name]}`, '', ...defs.flatMap(fired)]),
     '## When a fired juice plays',
     '',
-    ...table(['Attribute', 'Plays on'], [
-      ...Object.entries(words.WHENS).map(([name, does]) => [`\`juice-${name}\``, does]),
-      ['`juice-press`', 'pressed; held until it is let go. Needs `press` registered'],
-      ['`juice-hold`', 'held to the end. Needs `hold` registered'],
-      ['`juice-on-<event>`', 'an event called `<event>` or `juice:<event>`, such as `juice-on-cart-added`'],
-      ['`juice-hover-end`, `juice-focus-end`, `juice-press-end`', 'the end of a hold'],
-    ]),
+    ...table(['Attribute', 'Plays on'], whens),
     'A hold plays to its strongest and stays there, then goes back.',
     '',
     '## Other attributes',

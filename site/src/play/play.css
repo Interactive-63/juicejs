@@ -1,0 +1,310 @@
+/* What an example draws: plain elements dressed for the docs, so the code can stay bare. Every rule is a :where(), so
+   anything an example's own CSS says wins. */
+:root {
+  --pale: #ffd98a;
+  --deep: #db9a26;
+  --orange: #ff9e2c;
+  --burnt: #c93a14;
+  --plum: #2b0f2a;
+  --yoghurt: #fffaec;
+  --drop: 999px 999px 999px 14px;
+  --display: Shrikhand, Georgia, serif;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  padding: 30px clamp(18px, 7vw, 34px);
+  color-scheme: light;
+  color: var(--plum);
+  font: 400 18px/1.45 Gabarito, system-ui, sans-serif;
+}
+#result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+:where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+:where(button) {
+  min-height: 54px;
+  padding: 10px 26px 12px;
+  border: 0;
+  border-radius: var(--drop);
+  background: var(--burnt);
+  color: var(--yoghurt);
+  font-weight: 800;
+  font-size: 19px;
+  line-height: 1.05;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(p) {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+:where(b, output) {
+  display: inline-block;
+  padding: 9px 20px 11px;
+  border-radius: 20px 22px 20px 7px;
+  background: var(--yoghurt);
+  font-weight: 600;
+}
+:where(.big) {
+  padding: 6px 24px 12px;
+  font: 400 46px/1.1 var(--display);
+}
+:where(.card) {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 26px 30px 30px;
+  border-radius: 34px 42px 36px 14px;
+  background: var(--yoghurt);
+}
+:where(.card b) {
+  padding: 0;
+  background: none;
+  font: 400 27px/1 var(--display);
+}
+:where(.card p) {
+  font-size: 18px;
+}
+:where(main) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+
+/* A track to slide in and a field to move about in */
+:where(.track) {
+  width: 100%;
+  padding: 7px;
+  border-radius: 999px 999px 999px 24px;
+  background: var(--yoghurt);
+}
+:where(.knob) {
+  display: block;
+  cursor: grab;
+}
+:where(.field) {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  border-radius: 34px 42px 36px 14px;
+  background: var(--yoghurt);
+  cursor: pointer;
+  overflow: hidden;
+}
+:where(.ball) {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px 999px 999px 10px;
+  background: var(--burnt);
+  pointer-events: none;
+}
+:where(.dot) {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 14px);
+  top: 26px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px 999px 999px 7px;
+  background: var(--orange);
+  pointer-events: none;
+}
+:where(.glass) {
+  width: 130px;
+  height: 180px;
+  border-radius: 14px 14px 48px 48px;
+  color: var(--plum);
+}
+:where(.bar) {
+  width: 100%;
+  height: 34px;
+  border-radius: 17px 17px 17px 6px;
+}
+:where(progress) {
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  border: 0;
+  border-radius: 17px 17px 17px 6px;
+  overflow: hidden;
+  background: var(--yoghurt);
+}
+progress::-webkit-progress-bar {
+  background: var(--yoghurt);
+}
+progress::-webkit-progress-value {
+  background: var(--burnt);
+}
+progress::-moz-progress-bar {
+  background: var(--burnt);
+}
+:where(.tile) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 130px;
+  border-radius: 34px 42px 36px 14px;
+  background: var(--yoghurt);
+  color: var(--plum);
+}
+:where(.scene) {
+  perspective: 600px;
+}
+:where(.scene .card) {
+  padding: 46px 56px 50px;
+}
+
+/* Lists, panels and forms */
+:where(ul) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+:where(li) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px 12px;
+  border-radius: 20px 22px 20px 7px;
+  background: var(--yoghurt);
+  font-weight: 600;
+}
+[juice-reorder] li {
+  cursor: grab;
+}
+:where(.grip) {
+  width: 26px;
+  height: 16px;
+  border: solid var(--burnt);
+  border-width: 4px 0;
+  cursor: grab;
+}
+:where(details, #panel) {
+  width: 100%;
+  border-radius: 24px 28px 26px 10px;
+  background: var(--yoghurt);
+}
+:where(summary) {
+  padding: 13px 20px 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: inherit;
+}
+:where(details p, #panel p) {
+  padding: 16px 20px 18px;
+  font-size: 18px;
+  text-align: left;
+}
+:where(details p) {
+  padding-top: 2px;
+}
+:where(dialog) {
+  padding: 26px 32px 28px;
+  border: 0;
+  border-radius: 36px 44px 38px 14px;
+  background: var(--yoghurt);
+  color: var(--plum);
+}
+:where(dialog[open]) {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+dialog::backdrop {
+  background: rgb(43 15 42 / 0.45);
+}
+:where(form) {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+:where(dialog form) {
+  justify-items: center;
+}
+:where(label) {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  font-weight: 600;
+}
+:where(input, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 16px 6px;
+  border: 3px solid var(--deep);
+  border-radius: 17px 19px 17px 7px;
+  background: var(--yoghurt);
+}
+:where(details textarea) {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 0 14px 14px;
+}
+:where(nav) {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  width: 220px;
+}
+:where(#messages) {
+  width: 100%;
+  min-height: 130px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+:where(.note) {
+  padding: 13px 20px 15px;
+  border-radius: 20px 22px 20px 7px;
+  font-size: 18px;
+}
+:where(.spinner) {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px 999px 999px 10px;
+  background: var(--burnt);
+}
+:where(svg) {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

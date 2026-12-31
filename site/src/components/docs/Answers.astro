@@ -1,0 +1,16 @@
+---
+// A list of names or questions, each with what there is to say about it. With an id, each one can be linked to.
+import type { Pair } from '../../data/docs/answers'
+import { marked } from '../../data/docs/marked'
+
+interface Props {
+  list: Pair[]
+  id: string
+}
+
+const { list, id } = Astro.props
+---
+
+<dl class="calls">
+  {list.map(([name, words], i) => <div id={`${id}-${i}`}><dt set:html={marked(name)} /><dd set:html={marked(words)} /></div>)}
+</dl>

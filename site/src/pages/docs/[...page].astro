@@ -1,0 +1,53 @@
+---
+// The docs: a menu down the left and one page of words, examples and tables beside it. `/docs/` is the first of them.
+import type { GetStaticPaths } from 'astro'
+import Menu from '../../components/docs/Menu.astro'
+import Basics from '../../components/docs/pages/Basics.astro'
+import Blends from '../../components/docs/pages/Blends.astro'
+import Box from '../../components/docs/pages/Box.astro'
+import CssAndEvents from '../../components/docs/pages/CssAndEvents.astro'
+import Every from '../../components/docs/pages/Every.astro'
+import Functions from '../../components/docs/pages/Functions.astro'
+import Kind from '../../components/docs/pages/Kind.astro'
+import Questions from '../../components/docs/pages/Questions.astro'
+import Script from '../../components/docs/pages/Script.astro'
+import SiteWide from '../../components/docs/pages/SiteWide.astro'
+import Stuck from '../../components/docs/pages/Stuck.astro'
+import Underneath from '../../components/docs/pages/Underneath.astro'
+import WhereToStart from '../../components/docs/pages/WhereToStart.astro'
+import YourOwn from '../../components/docs/pages/YourOwn.astro'
+import { KINDS } from '../../data/docs/kinds'
+import { bare, marked } from '../../data/docs/marked'
+import { DOCS, docsAddress, FIRST, type DocsPage } from '../../data/docs/pages'
+import DocsPageFrame from '../../layouts/DocsPage.astro'
+
+export const getStaticPaths = (() => DOCS.map((page) => ({ params: { page: page.id == FIRST ? undefined : page.id }, props: { page } }))) satisfies GetStaticPaths
+
+// What is written on each page. The kinds of juice share one.
+const WRITTEN = {
+  docs: WhereToStart, basics: Basics, 'css-and-events': CssAndEvents, blends: Blends, box: Box, script: Script, 'your-own': YourOwn, 'site-wide': SiteWide,
+  every: Every, functions: Functions, underneath: Underneath, questions: Questions, stuck: Stuck,
+}
+
+const { page } = Astro.props as { page: DocsPage }
+const kind = KINDS.find((each) => each.id == page.id)
+const Words = WRITTEN[page.id]
+const at = DOCS.indexOf(page), before = DOCS[at - 1], next = DOCS[at + 1]
+---
+
+<DocsPageFrame title={`${page.name} | Juice JS`} description={bare(page.lede ?? 'The questions people ask about Juice JS, with their answers.')} view="docs">
+  <main id="page-docs" class="view docs">
+    <Menu page={page} />
+    <div class="words">
+      <article data-page={page.id}>
+        <h1>{page.name}</h1>
+        {page.lede && <p class="lede" set:html={marked(page.lede)} />}
+        {kind ? <Kind kind={kind} /> : <Words />}
+      </article>
+      <nav class="onwards" aria-label="The next page">
+        {before && <a class="btn y back" href={docsAddress(before.id)} juice-press><small>Back to</small>{before.name}</a>}
+        {next && <a class="btn next" href={docsAddress(next.id)} juice-press><i class="rise"></i><small>Next</small>{next.name}</a>}
+      </nav>
+    </div>
+  </main>
+</DocsPageFrame>

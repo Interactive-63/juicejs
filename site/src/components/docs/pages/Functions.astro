@@ -1,0 +1,27 @@
+---
+// What to import for npm, then every function by the entry it comes from.
+import { FUNCTIONS, nameOf } from '../../../data/docs/facts'
+import { KINDS } from '../../../data/docs/kinds'
+import { marked } from '../../../data/docs/marked'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+
+const coded = (names: string[]) => names.map((name) => `\`${name}\``).join(' ')
+const imports = KINDS.map(({ id, name, groups, from, juices }) => [`[${name}](#${id})`, groups ? coded(groups) : 'Each by its name', `\`${from}\``, coded(juices)])
+---
+
+<Part id="imports">
+  <Table rows={imports} heads={['Kind', 'Import', 'From', 'What is in it']} />
+</Part>
+<div id="function-list">
+  {
+    Object.entries(FUNCTIONS).map(([entry, functions]) => (
+      <section id={entry.replace('/', '-')}>
+        <h2 class="entry"><code>{entry}</code></h2>
+        <dl class="calls">
+          {functions.map(({ call, does }) => <div id={`function-${nameOf(call)}`}><dt><code>{call}</code></dt><dd set:html={marked(does)} /></div>)}
+        </dl>
+      </section>
+    ))
+  }
+</div>

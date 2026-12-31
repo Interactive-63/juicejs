@@ -1,0 +1,18 @@
+---
+// All the juices by what they are for, each with a line on what it does.
+import { FACTS } from '../../../data/docs/facts'
+import { KINDS } from '../../../data/docs/kinds'
+import { docsAddress } from '../../../data/docs/pages'
+import Chip from '../Chip.astro'
+---
+
+<div id="all">
+  {
+    KINDS.map(({ id, name, juices }) => (
+      <Fragment>
+        <h2><a href={docsAddress(id)}>{name}</a></h2>
+        <ul class="names">{juices.map((each) => <li><Chip name={each} /><span>{FACTS[each].short}</span></li>)}</ul>
+      </Fragment>
+    ))
+  }
+</div>

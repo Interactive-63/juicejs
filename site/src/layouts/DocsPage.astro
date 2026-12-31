@@ -1,0 +1,80 @@
+---
+// The frame of Get started, the docs and Juice UI: their styles, the header they share, and what they fall back to with
+// scripts off.
+import Head from '../components/Head.astro'
+import Header from '../components/docs/Header.astro'
+import '../styles/docs.css'
+
+interface Props {
+  title: string
+  description: string
+  view: 'get-started' | 'docs' | 'ui'
+}
+
+const { title, description, view } = Astro.props
+---
+
+<!doctype html>
+<html lang="en-AU" class="still">
+  <head>
+    <Head title={title} description={description} />
+    <script is:inline>
+      // The way code is written was chosen on another page, and is put back before anything is drawn.
+      try {
+        if (localStorage.getItem('juice-way') == 'npm') document.documentElement.dataset.way = 'npm'
+      } catch {}
+    </script>
+    <noscript>
+      <style is:inline>
+        .which,
+        .find,
+        .show,
+        .here,
+        .bar,
+        [data-copy],
+        .marker,
+        .seg,
+        .explorer,
+        .live,
+        #notes-name,
+        #notes,
+        .example > :is(.skin, .code) {
+          display: none !important;
+        }
+        .still .menu {
+          display: block;
+        }
+        .block:not(.big) pre {
+          padding-top: 22px;
+        }
+        [data-for][data-for] {
+          display: revert !important;
+        }
+        .example {
+          display: block;
+          border-radius: 28px 34px 28px 12px;
+          background: var(--plum);
+        }
+        .projects {
+          border-radius: 28px 34px 28px 12px;
+          background: var(--plum);
+        }
+        .options[hidden],
+        .projects[hidden] {
+          display: grid !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div class="site opened" juice-channel="screen">
+      <Header view={view} />
+      <slot />
+    </div>
+    <div class="labels" aria-hidden="true"></div>
+  </body>
+</html>
+
+<script>
+  import '../docs/main'
+</script>

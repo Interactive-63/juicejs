@@ -1,0 +1,52 @@
+/* The way code is written, chosen on the page's root, and what is shown while the scripts are on their way or off. */
+
+/* The form that was not chosen */
+html:not([data-way='npm']) [data-for='npm'],
+html[data-way='npm'] [data-for='tag'] {
+  display: none;
+}
+/* The menu starts folded on a phone, where the script would have to fold it after it was seen */
+@media (max-width: 820px) {
+  .still .menu {
+    display: none;
+  }
+}
+/* An example's other code, which is only text for the script to read, and all there is without one */
+.options,
+.projects {
+  color: var(--yoghurt);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 22px 0 6px;
+}
+/* A long line scrolls in its own box, never the page */
+:is(.options, .projects) pre {
+  overflow-x: auto;
+}
+:is(.options, .projects) :is(h4, h5, p) {
+  margin: 0;
+  max-width: none;
+  padding: 0 26px;
+}
+:is(.options, .projects) :is(h4, h5) {
+  color: var(--pale);
+  font-weight: 800;
+}
+:is(.options, .projects) .notes {
+  margin: 16px 26px 26px;
+}
+:is(.options, .projects) .notes code {
+  color: var(--plum);
+}
+:is(.options, .projects) .link:not(:hover, :focus-visible) {
+  color: inherit;
+}
+@media (max-width: 820px) {
+  :is(.options, .projects) :is(h4, h5, p) {
+    padding: 0 20px;
+  }
+  :is(.options, .projects) .notes {
+    margin: 16px 20px 26px;
+  }
+}

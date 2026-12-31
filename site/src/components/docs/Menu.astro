@@ -1,0 +1,44 @@
+---
+// The docs' menu: every page by its group, with the parts of the page being read open under its name. On a phone it folds
+// into a bar that says where the reader is.
+import { DOCS, docsAddress, type DocsPage } from '../../data/docs/pages'
+import Find from './Find.astro'
+
+interface Props {
+  page: DocsPage
+}
+
+const { page } = Astro.props
+const groups = [...new Set(DOCS.map((each) => each.group))]
+---
+
+<div class="side">
+  <button class="here" id="here" aria-expanded="false" aria-controls="menu" juice-press><span>{page.name}{page.parts[0] && <small>{page.parts[0].name}</small>}</span><i></i></button>
+  <div class="menu" id="menu">
+    <div class="find" id="menu-find"><Find /></div>
+    <nav aria-label="Docs">
+      {
+        groups.map((group) => (
+          <Fragment>
+            <p>{group}</p>
+            <ul>
+              {DOCS.filter((each) => each.group == group).map(({ id, name, parts }) => (
+                <li data-page={id}>
+                  <a href={docsAddress(id)} aria-current={id == page.id ? 'page' : undefined}>{name}</a>
+                  {parts.length > 0 && (
+                    <div class="inner" juice-open={String(id == page.id)} hidden={id != page.id}>
+                      <div>
+                        <i class="marker"></i>
+                        <ul>{parts.map((part) => <li><a href={`${docsAddress(id)}#${part.id}`}>{part.name}</a></li>)}</ul>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        ))
+      }
+    </nav>
+  </div>
+</div>

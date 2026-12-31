@@ -1,0 +1,26 @@
+---
+// Writing a juice the library does not have, fired or attached, with everything it says about itself and is handed.
+import { API, ATTACHED, CTX, FIRED } from '../../../data/docs/answers'
+import Code from '../Code.astro'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+---
+
+<Part id="own-fired">
+  <Example names="nod" />
+  <h3>What it says about itself</h3>
+  <Table rows={FIRED} />
+  <h3>What it is handed</h3>
+  <Table rows={CTX} />
+</Part>
+<Part id="own-attached">
+  <Example names="sway" />
+  <h3>What it says about itself</h3>
+  <Table rows={ATTACHED} />
+  <h3>What it is handed</h3>
+  <Table rows={API} />
+</Part>
+<Part id="own-types">
+  <Code name="types" />
+</Part>

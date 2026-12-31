@@ -1,0 +1,44 @@
+---
+// The named blends, each a button that plays it, then making one and playing it again too soon.
+import { NAMED } from '../../../data/docs/facts'
+import { marked } from '../../../data/docs/marked'
+import { placeOf } from '../../../data/docs/pages'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+
+const INTERRUPT = [
+  ['`settle`', 'The default. The last play hurries home underneath, so nothing jumps'],
+  ['`restart`', 'Cuts the last play off and starts again'],
+  ['`stack`', 'Lets both carry on'],
+  ['`ignore`', 'Keeps the first and drops the new one'],
+]
+---
+
+<Part id="ten-blends">
+  <div class="table-box">
+    <table class="table blends">
+      <thead><tr><th scope="col">Name</th><th scope="col">For</th><th scope="col">What it plays</th></tr></thead>
+      <tbody>
+        {
+          NAMED.map(({ name, use, plays }) => (
+            <tr>
+              <th scope="row"><button class="dab" data-blend={name} data-endless={plays.includes('Infinity') ? '' : undefined} juice-press>{name}</button></th>
+              <td set:html={marked(use.split(';')[0])} />
+              <td><code>{plays}</code></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p><code>attention</code> and <code>pulse</code> go on until something stops them. On <code>juice-hover</code> that is the pointer leaving. Anywhere else, start them <a class="link" href={placeOf('play')}>from your script</a> and stop them there.</p>
+</Part>
+<Part id="own-blend">
+  <Example names="blend" />
+  <p>You can turn a whole blend up or down where you use it: <code>nope(intensity:2)</code></p>
+</Part>
+<Part id="interrupt">
+  <Table rows={INTERRUPT} heads={['interrupt', 'What happens']} />
+  <p>There are three more. <code>intensity</code> multiplies the whole blend, <code>cooldown</code> is how many ms before it may play again and <code>defaults</code> holds settings for every juice in it.</p>
+</Part>

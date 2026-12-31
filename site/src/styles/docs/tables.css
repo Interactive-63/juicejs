@@ -1,0 +1,170 @@
+/* Tables and lists to look things up in, and the lanes that show the springs. */
+
+.table-box {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.table :is(td, th) {
+  padding: 9px 24px 11px 0;
+  vertical-align: baseline;
+  border-bottom: 2px solid var(--pale);
+  font-weight: 400;
+}
+.table :is(td, th):last-child {
+  padding-right: 0;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table thead th {
+  padding-bottom: 7px;
+  font-weight: 800;
+  border-color: var(--deep);
+}
+.table tbody th {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.table tbody th > code {
+  margin-left: -5px;
+}
+.jobs tbody th {
+  width: 52%;
+  white-space: normal;
+}
+#imports td:not(:last-child) code {
+  white-space: nowrap;
+}
+/* Words to give somebody else, not lines of code */
+[data-code='ask'] pre {
+  max-width: 74ch;
+  white-space: pre-wrap;
+}
+/* The words after a name and a default are the ones that need the room */
+.juice .table td:nth-child(2) {
+  width: 1%;
+  min-width: 130px;
+}
+.blends :is(td, th) {
+  vertical-align: middle;
+}
+.blends td:nth-child(2) {
+  min-width: 210px;
+}
+.names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 380px;
+  column-gap: 34px;
+}
+.names li {
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: 122px 1fr;
+  gap: 14px;
+  align-items: baseline;
+  padding: 5px 0 6px;
+  font-size: 17px;
+  line-height: 1.3;
+  border-radius: 14px;
+}
+.juice-name {
+  display: inline-block;
+  justify-self: start;
+  padding: 4px 11px 6px;
+  border-radius: 14px 16px 13px 5px;
+  color: var(--plum);
+  background: var(--pale);
+  font-weight: 600;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.juice-name.motion {
+  background: var(--orange);
+}
+.juice-name.intent {
+  background: var(--burnt);
+  color: var(--yoghurt);
+}
+.juice-name:hover {
+  border-radius: 14px 16px 5px 13px;
+}
+.calls {
+  margin: 0;
+  display: grid;
+}
+.calls > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: 4px 28px;
+  align-items: baseline;
+  padding: 10px 0 12px;
+  border-bottom: 2px solid var(--pale);
+}
+.calls > div:last-child {
+  border-bottom: 0;
+}
+.calls dt {
+  font-weight: 600;
+}
+.calls dt > code {
+  margin-left: -5px;
+}
+.calls dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A spring each: a drop crosses its lane on the spring the lane is named for */
+#spring-list {
+  display: grid;
+  gap: 8px;
+}
+.lane {
+  display: grid;
+  grid-template-columns: 74px 84px minmax(0, 0.8fr) minmax(0, 1.1fr);
+  gap: 4px 16px;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 12px 9px 22px;
+  text-align: left;
+  border-radius: 28px 30px 28px 9px;
+  background: var(--lassi-hover);
+}
+.lane:hover {
+  background: var(--pale);
+}
+.lane b {
+  font-weight: 800;
+}
+.lane code {
+  font: 600 16px/1 var(--code);
+}
+.lane span {
+  line-height: 1.2;
+}
+.rail-line {
+  position: relative;
+  display: block;
+  height: 38px;
+  margin-right: 14px;
+  border-radius: 19px 19px 19px 7px;
+  background: var(--yoghurt);
+}
+.drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px 999px 999px 9px;
+  background: var(--burnt);
+}

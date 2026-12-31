@@ -1,0 +1,24 @@
+---
+// Code that is only read, with a button to copy it. Script that imports from Juice JS is in the page both ways it can be
+// written, and the page shows the one that is chosen.
+import { CODES } from '../../data/docs/codes'
+import { colour, forTag, wayPicker } from '../../docs/code'
+
+interface Props {
+  /** Which of CODES it is. */
+  name?: string
+  /** Or the code itself. */
+  text?: string
+  /** The one way of adding the library that it is for. */
+  only?: 'tag' | 'npm'
+}
+
+const { name, text = CODES[name!]!, only } = Astro.props
+const both = text.startsWith('import')
+---
+
+<div class="block" data-code={name} data-for={only}>
+  <div class="bar"><span class="tools"><Fragment set:html={both ? wayPicker() : ''} /><button class="tool" data-copy>Copy</button></span></div>
+  {both && !only && <pre tabindex="0" aria-label="Code" data-for="tag"><code set:html={colour(forTag(text))} /></pre>}
+  <pre tabindex="0" aria-label="Code" data-for={both && !only ? 'npm' : undefined}><code set:html={colour(text)} /></pre>
+</div>

@@ -1,0 +1,20 @@
+---
+// One part of a page of the docs: its heading, its first paragraph and whatever is put inside it. Both come from pages.ts,
+// which the menu and the search read too.
+import { marked } from '../../data/docs/marked'
+import { DOCS } from '../../data/docs/pages'
+
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+const part = DOCS.flatMap((page) => page.parts).find((each) => each.id == id)
+if (!part) throw new Error(`No page of the docs has a part called "${id}".`)
+---
+
+<section id={id}>
+  <h2>{part.name}</h2>
+  {part.say && <p set:html={marked(part.say)} />}
+  <slot />
+</section>

@@ -1,0 +1,19 @@
+/* Everything Get started, the docs and Juice UI are drawn with, in one file so that home's own order of styles is left
+   alone. The order matters: each file may lean on the ones before it. */
+
+@import './fonts.css';
+@import './base.css';
+@import './header.css';
+@import './small-screens.css';
+@import './docs/words.css';
+@import './docs/header.css';
+@import './docs/controls.css';
+@import './docs/code.css';
+@import './docs/examples.css';
+@import './docs/get-started.css';
+@import './docs/menu.css';
+@import './docs/pages.css';
+@import './docs/tables.css';
+@import './docs/labels.css';
+@import './docs/small.css';
+@import './docs/unscripted.css';

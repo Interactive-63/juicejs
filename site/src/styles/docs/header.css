@@ -1,0 +1,111 @@
+/* The header these pages share: the logo, the switch between its two sides and the search. */
+
+.logo {
+  flex: none;
+  width: 122px;
+  color: var(--burnt);
+}
+.logo svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.logo path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.which {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--pale);
+}
+.which button {
+  position: relative;
+  width: 42px;
+  height: 30px;
+  font-weight: 800;
+  font-size: 16px;
+  transition: color 0.2s;
+}
+.which [aria-checked='true'] {
+  color: var(--yoghurt);
+}
+.which .thumb {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 42px;
+  height: 30px;
+  border-radius: 999px 999px 999px 8px;
+  background: var(--burnt);
+}
+.nav a[aria-current] {
+  background-size:
+    100% 3px,
+    100% 100%;
+}
+.show {
+  margin-left: 0;
+}
+#header-find[hidden] + .show {
+  margin-left: auto;
+}
+
+/* The search and what it finds */
+.find {
+  position: relative;
+}
+#found {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max(100%, 300px);
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: 24px 24px 26px 10px;
+  background: var(--plum);
+  color: var(--yoghurt);
+}
+/* The menu scrolls, so it would cut off a list that is wider than it is */
+#menu-find #found {
+  width: 100%;
+}
+#found li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 9px 14px 11px;
+  border-radius: 16px 17px 16px 6px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+#found small {
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--pale);
+}
+@media (min-width: 821px) {
+  #menu-find #found li {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+#found [aria-selected='true'],
+#found [role='option']:hover {
+  background: var(--orange);
+  color: var(--plum);
+}
+#found [aria-selected='true'] small,
+#found [role='option']:hover small {
+  color: inherit;
+}
+#found .none {
+  cursor: default;
+}

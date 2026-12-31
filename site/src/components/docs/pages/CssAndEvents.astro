@@ -1,0 +1,37 @@
+---
+// What an attached juice tells a page: values and states for CSS, events for a script, and hiding an entrance until then.
+import { FACTS } from '../../../data/docs/facts'
+import Code from '../Code.astro'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+
+const all = Object.values(FACTS)
+const from = (name: string) => `[${name}](#juice-${name})`
+const values = [
+  ['`data-juice-seen`', '[juice-inview](#when)', 'it has come into view once'],
+  ...all.flatMap(({ name, css }) => css.map(([value, words]) => [`\`${value}\``, from(name), words])),
+]
+const events = all.flatMap(({ name, events }) => events.map(([event, words]) => [`\`${event}\``, from(name), words]))
+---
+
+<Part id="css">
+  <Example names="fill near" />
+  <h3>Every value and state</h3>
+  <Table rows={values} heads={['Name', 'From', 'When']} />
+</Part>
+<Part id="events">
+  <Example names="events" />
+  <h3>Every event</h3>
+  <Table rows={events} heads={['Event', 'From', 'When']} />
+</Part>
+<Part id="hide">
+  <Code name="marked" />
+  <p>And this in your CSS:</p>
+  <Code name="hide" />
+  <p>Juice JS adds <code>data-juice-seen</code> the moment the element comes into view. If Juice JS never arrives the class is taken off again, so nothing stays hidden by mistake.</p>
+  <ul class="notes">
+    <li><b>With npm</b>, put <code>window.juice = true</code> after <code>bind()</code> in your set-up file, so the first script can tell that it is there.</li>
+    <li><b>With a strict Content Security Policy</b>, keep the first script in a file of its own.</li>
+  </ul>
+</Part>

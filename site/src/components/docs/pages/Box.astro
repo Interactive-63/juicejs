@@ -1,0 +1,17 @@
+---
+// Juice Box: turning it on, what it covers and how to change it.
+import { BOX } from '../../../data/docs/facts'
+import Code from '../Code.astro'
+import Example from '../Example.astro'
+import Part from '../Part.astro'
+import Table from '../Table.astro'
+---
+
+<Part id="box-on">
+  <Example names="box" />
+</Part>
+<Part id="box-changes">
+  <Table rows={BOX} heads={['Name', 'What it does']} />
+  <p>Change one part or leave it out. An attribute of your own on an element always wins.</p>
+  <Code name="boxed" />
+</Part>

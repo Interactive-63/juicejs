@@ -9,6 +9,9 @@ export const addressOf = (name: string) => (name == HOME ? '/' : `/${name}/`)
 /** What the browser's tab says on that page. */
 export const titleOf = (name: string) => (name == HOME ? 'Juice JS' : `${name} | Juice JS`)
 
+/** Whether a press on a link asks for another tab or window, which is left to the browser. */
+export const elsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+
 /** Which of these juices an address names, or the home page. One written as `/#pop` counts as `/pop/`. */
 export function namedIn(path: string, hash: string, names: string[]): string {
   const asked = hash.slice(1), page = path.split('/').find(Boolean) ?? ''
