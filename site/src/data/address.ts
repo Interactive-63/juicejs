@@ -12,6 +12,9 @@ export const titleOf = (name: string) => (name == HOME ? 'Juice JS' : `${name} |
 /** Whether a press on a link asks for another tab or window, which is left to the browser. */
 export const elsewhere = (e: MouseEvent) => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
 
+/** Whether a path is one of the pages that share the docs' header, which turn without loading whole. Home is not. */
+export const turns = (path: string) => /^\/(get-started|docs)\/([\w-]+\/)?$/.test(path)
+
 /** Which of these juices an address names, or the home page. One written as `/#pop` counts as `/pop/`. */
 export function namedIn(path: string, hash: string, names: string[]): string {
   const asked = hash.slice(1), page = path.split('/').find(Boolean) ?? ''

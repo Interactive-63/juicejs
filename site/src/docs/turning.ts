@@ -1,7 +1,7 @@
 // Turning from one page to another without loading it whole, so the header and the menu stay and can move. Every page is
 // one of its own as well: a link opened in another tab, or with scripts off, goes to the same place.
 import { play } from '../crate/juice'
-import { elsewhere } from '../data/address'
+import { elsewhere, turns } from '../data/address'
 import { startExamples } from './examples'
 import { startFades } from './fades'
 import { startFiles } from './files'
@@ -13,8 +13,6 @@ import { $, $$, after } from './page'
 import { startSearch } from './search'
 import { markWay } from './way'
 
-// The pages that share this header. Home is not one of them.
-const OURS = /^\/(get-started|docs)\/([\w-]+\/)?$/
 // How long the pointer rests on a link before its page is fetched, and how long after the last scroll the place is kept, ms.
 const MEANT = 70, SETTLED = 120
 
@@ -26,11 +24,12 @@ let latest: object
 
 const viewOf = (page: Document) => $('main', page).id
 
-// A page as it is sent, fetched once.
+// A page as it is sent, fetched once. The path is joined to this site's own address, since one that starts with two
+// slashes would by itself name another site, and what is fetched here is put in the page.
 function fetched(at: string): Promise<Document> {
   let page = pages.get(at)
   if (!page) {
-    page = fetch(at)
+    page = fetch(location.origin + at)
       .then((answer) => (answer.ok ? answer.text() : Promise.reject(answer.status)))
       .then((text) => new DOMParser().parseFromString(text, 'text/html'))
     page.catch(() => pages.delete(at))
@@ -99,16 +98,22 @@ function land(hash: string, y?: number): void {
   relabel()
 }
 
-// Shows what an address names. `arrive` runs just before the page changes.
+// Has the browser load an address whole. Going back has already put it in the bar, where asking for it does nothing if
+// it names a part of the page.
+const leave = (to: URL) => (to.href == location.href ? location.reload() : location.assign(to))
+
+// Shows what an address names, when it is a page that turns. Any other is left to the browser. `arrive` runs just
+// before the page changes.
 async function show(to: URL, { y, arrive }: { y?: number; arrive?: () => void } = {}): Promise<void> {
   const asked = (latest = {})
   let page: Document | undefined
   if (to.pathname != path) {
+    if (!turns(to.pathname)) return leave(to)
     try {
       page = await fetched(to.pathname)
     } catch {
       // The browser may manage it, and says what is wrong if not
-      location.assign(to)
+      leave(to)
       return
     }
     // Something else was asked for while it came
@@ -137,7 +142,7 @@ export function go(to: URL): void {
 // The link an event is on, when it leads to one of these pages.
 function linkAt({ target }: Event): HTMLAnchorElement | null {
   const link = (target as Element).closest?.<HTMLAnchorElement>('a[href]')
-  return link && link.origin == location.origin && !link.target && OURS.test(link.pathname) ? link : null
+  return link && link.origin == location.origin && !link.target && turns(link.pathname) ? link : null
 }
 
 // Has the skip link take the focus past the header and the menu. It is handled on the link itself, so it is over before

@@ -78,8 +78,9 @@ export function listen(start: () => void): void {
   let taken = false
   addEventListener('message', ({ source, origin, data }) => {
     // Nothing runs while this page has an origin, which is what the sandbox takes away: opened on its own, or framed
-    // by a site that left the sandbox off, it does nothing. Only the page holding it may send code, and only once.
-    if (self.origin !== 'null' || taken || parent === window || source !== parent || (origin !== home && origin !== 'null')) return
+    // by a site that left the sandbox off, it does nothing. Only a page of this site that holds it may send code, and
+    // only once.
+    if (self.origin !== 'null' || taken || parent === window || source !== parent || origin !== home) return
     const code = data?.juiceDocs
     if (typeof code?.html != 'string') return
     taken = true

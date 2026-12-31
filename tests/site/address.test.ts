@@ -1,12 +1,23 @@
 // The site's addresses: each juice has one of its own, and an address says which juice is open.
 import { describe, expect, it } from 'vitest'
-import { addressOf, HOME, namedIn } from '../../site/src/data/address'
+import { addressOf, HOME, namedIn, turns } from '../../site/src/data/address'
 import { juices } from '../../site/src/data/juices'
 
 const names = juices.map((juice) => juice.name)
 
 // The header's own pages, which no juice may take the address of.
 const PAGES = [HOME, 'get-started', 'docs', 'play']
+
+describe('turns', () => {
+  it('knows the pages that share the docs\' header', () => {
+    for (const path of ['/docs/', '/docs/site-wide/', '/get-started/']) expect(turns(path)).toBe(true)
+    for (const path of ['/', '/pop/', '/docs', '/play/']) expect(turns(path)).toBe(false)
+  })
+
+  it('takes no path that would name another site, or one that leads out of the docs', () => {
+    for (const path of ['//elsewhere.example/docs/', '//docs/x/', '/\\elsewhere.example/', '/docs//elsewhere.example/', '/docs/../x/', '/nothing/here/']) expect(turns(path)).toBe(false)
+  })
+})
 
 describe('namedIn', () => {
   it('reads back every address that is given out', () => {
