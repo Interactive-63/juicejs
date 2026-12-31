@@ -6,7 +6,6 @@ import { startExamples } from './examples'
 import { startFiles } from './files'
 import { relabel } from './labels'
 import { startLists } from './lists'
-import { turnLogo } from './logo'
 import { readingNow, startMenu, turnMenu } from './menu'
 import { $, $$, after } from './page'
 import { startSearch } from './search'
@@ -72,7 +71,6 @@ function swap(page: Document): void {
       if (`page-${link.dataset.view}` == viewOf(page)) link.setAttribute('aria-current', 'page')
       else link.removeAttribute('aria-current')
     }
-    turnLogo(viewOf(page) == 'page-ui' ? 'ui' : 'js')
   }
   startPage()
   // What had the focus may have gone with the old page, and a screen reader is told what the new one is
@@ -137,7 +135,7 @@ function linkAt({ target }: Event): HTMLAnchorElement | null {
   return link && link.origin == location.origin && !link.target && OURS.test(link.pathname) ? link : null
 }
 
-/** Listens to the links, to the switch between the site's two sides and to the browser's own buttons. */
+/** Listens to the links and to the browser's own buttons. */
 export function listenToLinks(): void {
   document.addEventListener('click', (event) => {
     const link = linkAt(event)
@@ -152,7 +150,6 @@ export function listenToLinks(): void {
     const link = linkAt(event)
     if (link && link.pathname != path) resting = after(MEANT, () => void fetched(link.pathname).catch(() => {}))
   })
-  $('.which').addEventListener('picked', ({ target }) => go(new URL((target as HTMLElement).dataset.side == 'ui' ? '/ui/' : '/get-started/', location.origin)))
   addEventListener('popstate', ({ state }) => {
     clearTimeout(scrolled)
     show(new URL(location.href), { y: state?.y })

@@ -1,4 +1,4 @@
-/* Show the juice: each line beside the thing that carries it. Then the stand-in for Juice UI. */
+/* Show the juice: each line beside the thing that carries it. */
 
 .labels {
   position: fixed;
@@ -19,11 +19,4 @@
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-}
-.ui {
-  display: grid;
-  gap: 16px;
-  align-content: center;
-  min-height: 70vh;
-  padding: 0 var(--edge);
 }

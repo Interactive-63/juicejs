@@ -1,4 +1,4 @@
-// Starts Get started, the docs and Juice UI: each part in the order they need each other.
+// Starts Get started and the docs: each part in the order they need each other.
 import { bind } from '../crate/juice'
 import { listenToControls } from './controls'
 import { listenToShow } from './labels'

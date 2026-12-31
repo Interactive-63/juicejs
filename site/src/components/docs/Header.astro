@@ -1,16 +1,15 @@
 ---
-// The header of Get started, the docs and Juice UI: the logo, the switch between the site's two sides, the links, the
-// search and the switch that shows every juice on the page.
+// The header of Get started and the docs: the logo, the links, the search and the switch that shows every juice on the
+// page.
 import { LETTERING } from '../../data/docs/lettering'
 import Find from './Find.astro'
 
 interface Props {
-  /** Which of the three pages it is on. */
-  view: 'get-started' | 'docs' | 'ui'
+  /** Which of the two it is on. */
+  view: 'get-started' | 'docs'
 }
 
 const { view } = Astro.props
-const side = view == 'ui' ? 'ui' : 'js'
 const LINKS = [
   { id: 'get-started', to: '/get-started/', name: 'Get started', hover: 'lift' },
   { id: 'docs', to: '/docs/', name: 'Docs', hover: 'rotate(-4)' },
@@ -18,16 +17,11 @@ const LINKS = [
 ---
 
 <header class="top">
-  <a class="logo" href="/" aria-label={side == 'ui' ? 'Juice UI' : 'Juice JS'} data-side={side}>
-    <svg viewBox={LETTERING.js.box.join(' ')} fill="currentColor" aria-hidden="true">
-      {Object.entries(LETTERING[side].letters).map(([name, d]) => <path data-letter={name} d={d} />)}
+  <a class="logo" href="/" aria-label="Juice JS">
+    <svg viewBox={LETTERING.box.join(' ')} fill="currentColor" aria-hidden="true">
+      {Object.entries(LETTERING.letters).map(([name, d]) => <path data-letter={name} d={d} />)}
     </svg>
   </a>
-  <div class="which" role="radiogroup" aria-label="Which one">
-    <i class="thumb"></i>
-    <button role="radio" aria-checked={side == 'js' ? 'true' : 'false'} tabindex={side == 'js' ? 0 : -1} data-side="js" aria-label="Juice JS" juice-press>JS</button>
-    <button role="radio" aria-checked={side == 'ui' ? 'true' : 'false'} tabindex={side == 'ui' ? 0 : -1} data-side="ui" aria-label="Juice UI" juice-press>UI</button>
-  </div>
   <nav class="nav" aria-label="Main">
     {LINKS.map(({ id, to, name, hover }) => <a href={to} aria-current={id == view ? 'page' : undefined} data-view={id} juice-press juice-hover={hover}>{name}</a>)}
   </nav>

@@ -1,4 +1,4 @@
-/* Everything Get started, the docs and Juice UI are drawn with, in one file so that home's own order of styles is left
+/* Everything Get started and the docs are drawn with, in one file so that home's own order of styles is left
    alone. The order matters: each file may lean on the ones before it. */
 
 @import './fonts.css';

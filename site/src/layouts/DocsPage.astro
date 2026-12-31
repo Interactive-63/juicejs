@@ -1,5 +1,5 @@
 ---
-// The frame of Get started, the docs and Juice UI: their styles, the header they share, and what they fall back to with
+// The frame of Get started and the docs: their styles, the header they share, and what they fall back to with
 // scripts off.
 import Head from '../components/Head.astro'
 import Header from '../components/docs/Header.astro'
@@ -8,7 +8,7 @@ import '../styles/docs.css'
 interface Props {
   title: string
   description: string
-  view: 'get-started' | 'docs' | 'ui'
+  view: 'get-started' | 'docs'
 }
 
 const { title, description, view } = Astro.props
@@ -26,7 +26,6 @@ const { title, description, view } = Astro.props
     </script>
     <noscript>
       <style is:inline>
-        .which,
         .find,
         .show,
         .here,

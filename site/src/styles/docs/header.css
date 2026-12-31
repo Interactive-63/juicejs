@@ -1,4 +1,4 @@
-/* The header these pages share: the logo, the switch between its two sides and the search. */
+/* The header these pages share: the logo and the search. */
 
 .logo {
   flex: none;
@@ -13,33 +13,6 @@
 .logo path {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-}
-.which {
-  position: relative;
-  display: flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--pale);
-}
-.which button {
-  position: relative;
-  width: 42px;
-  height: 30px;
-  font-weight: 800;
-  font-size: 16px;
-  transition: color 0.2s;
-}
-.which [aria-checked='true'] {
-  color: var(--yoghurt);
-}
-.which .thumb {
-  position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 42px;
-  height: 30px;
-  border-radius: 999px 999px 999px 8px;
-  background: var(--burnt);
 }
 .nav a[aria-current] {
   background-size:
