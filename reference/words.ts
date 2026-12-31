@@ -322,7 +322,7 @@ export const ATTRIBUTES: Record<string, string> = {
   channel: 'names this element answers to, for `target:channel:<name>`',
   intensity: 'multiplies every juice on this element and inside it',
   off: 'switches off every juice on this element and inside it',
-  threshold: 'how much of it must be in view, 0 to 1, for `inview`, `enter` and `leave`',
+  threshold: 'how much of it must be in view, 0 to 1, for `inview`, `enter` and `leave`; how much of the screen it must cover when it is taller than that',
   text: 'what `floatText` says',
   to: 'what `countUp` and `roll` go to',
 }
@@ -365,7 +365,7 @@ export const CONFIG: Record<string, string> = {
   flashLimit: 'flashes a second, across the page; 0 lifts the limit',
   maxParticles: 'particles alive at once',
   zIndex: 'where the overlay and particles sit',
-  inviewThreshold: 'how much of an element must be in view, 0 to 1',
+  inviewThreshold: 'how much of an element must be in view, 0 to 1, or how much of the screen it must cover when it is taller than that',
   hoverOnFocus: '`false` stops keyboard focus counting as a hover',
   prefix: 'what attributes start with; set it before `bind()`',
   seed: 'a number that makes every random choice the same each time, for tests',

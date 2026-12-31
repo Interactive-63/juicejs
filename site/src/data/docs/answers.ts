@@ -183,6 +183,7 @@ export const STUCK: Pair[] = [
   ['Does your computer ask for less motion?', 'Then some juices play smaller and some not at all. Check that setting first.'],
   ['Is something else moving it?', 'Another script or a CSS rule may have hold of the same element. Take that off and try again.'],
   ['No sound?', 'Sound is off until `config({ sound: true })`, and silent until the first tap, click or key.'],
+  ['Felt nothing from `vibrate`?', 'Turn up touch haptics in your phone’s settings.'],
   ['Is it `countUp`, `roll` or `scramble`?', 'The element has to hold only text, with no other element inside it.'],
   ['Is it `tilt`?', 'Its parent needs a CSS `perspective`.'],
   ['Are two of them fighting?', '`drag`, `hold` and `become` all report through `--juice-progress`. Put only one of the three on an element.'],

@@ -791,7 +791,7 @@ A hold plays to its strongest and stays there, then goes back.
 | `juice-channel` | names this element answers to, for `target:channel:<name>` |
 | `juice-intensity` | multiplies every juice on this element and inside it |
 | `juice-off` | switches off every juice on this element and inside it |
-| `juice-threshold` | how much of it must be in view, 0 to 1, for `inview`, `enter` and `leave` |
+| `juice-threshold` | how much of it must be in view, 0 to 1, for `inview`, `enter` and `leave`; how much of the screen it must cover when it is taller than that |
 | `juice-text` | what `floatText` says |
 | `juice-to` | what `countUp` and `roll` go to |
 
@@ -880,7 +880,7 @@ A tuned set on plain HTML elements, with no attributes to write: `import { box }
 | `flashLimit` | `3` | flashes a second, across the page; 0 lifts the limit |
 | `maxParticles` | `400` | particles alive at once |
 | `zIndex` | `2147483000` | where the overlay and particles sit |
-| `inviewThreshold` | `0.25` | how much of an element must be in view, 0 to 1 |
+| `inviewThreshold` | `0.25` | how much of an element must be in view, 0 to 1, or how much of the screen it must cover when it is taller than that |
 | `hoverOnFocus` | `true` | `false` stops keyboard focus counting as a hover |
 | `prefix` | `juice` | what attributes start with; set it before `bind()` |
 | `seed` |  | a number that makes every random choice the same each time, for tests |

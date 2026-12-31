@@ -25,10 +25,12 @@ export const floatText: FiredDef<FloatTextParams> = {
   scales: ['rise', 'drift'],
   reduced: 'reduce',
   // Puts a span with the class juice-float on the body, fixed and centred on the point, in the target's font
-  // and colour, and floats it up and sideways while it fades. It is hidden until it plays and goes when it
-  // ends or is stopped. Every mode plays the same; the rest of its look is the author's, through the class. It is
-  // added only once its animation has started, so a refused ease leaves nothing behind. With no point to float
-  // from, nothing plays.
+  // and colour, and floats it up and sideways while it fades. It is hidden until it plays, which is also what it
+  // fades to, and goes when it ends or is stopped. Every mode plays the same; the rest of its look is the
+  // author's, through the class. It is added only once its animation has started, so a refused ease leaves
+  // nothing behind. With no point to float from, nothing plays. The empty box inside it reaches an em past the
+  // text on every side: Safari draws moving text only as far as its boxes go, which slices a slanted letter that
+  // leans out of its own.
   play(ctx, p) {
     const point = emitPoint(ctx, p.at)
     if (!point) return
@@ -37,10 +39,11 @@ export const floatText: FiredDef<FloatTextParams> = {
     const node = span(
       `position:fixed;left:${x}px;top:${y}px;translate:-50% -50%;opacity:0;pointer-events:none;z-index:${config().zIndex};font:${font};color:${color}`,
       (p.text ?? attr(ctx.el, 'text') ?? FALLBACK_TEXT) as string,
+      span('position:absolute;inset:-1em'),
     )
     node.className = 'juice-float'
     const animation = ctx.animate(
-      [{ opacity: 1 }, { opacity: 0, transform: `translate(${p.drift}px,${-p.rise}px)` }],
+      [{ opacity: 1 }, { transform: `translate(${p.drift}px,${-p.rise}px)` }],
       { composite: 'replace', fill: 'none' },
       node,
     )

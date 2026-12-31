@@ -34,9 +34,9 @@ export function numberIn(text: unknown, decimal = '.'): number {
   return parseFloat(String(text).replace(/[^\d-]/g, (mark) => (mark == decimal ? '.' : mark == MINUS ? '-' : '')))
 }
 
-// A number formatter for the language asked for, else the page's `lang`, else the browser's. The browser's also
-// stands in for a language tag it refuses.
-export function numberFormat(locale = document.documentElement.lang || undefined, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
+// A number formatter for the language asked for, else the page's `lang`, else the browser's: an empty tag, as a page
+// without a `lang` gives, is refused like any other that names no language.
+export function numberFormat(locale = document.documentElement.lang, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
   try {
     return new Intl.NumberFormat(locale, options)
   } catch {

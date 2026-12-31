@@ -34,7 +34,7 @@ export const scramble: FiredDef<ScrambleParams> = {
         return
       }
       runs.get(el)?.cancel()
-      const real = el.textContent ?? ''
+      const real = el.textContent!
       const chars = String(p.chars)
       const unlabel = label(el, real)
       let glyphs = real

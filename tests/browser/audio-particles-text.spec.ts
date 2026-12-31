@@ -10,6 +10,8 @@ const PX_TOLERANCE = 1.5
 // Browsers round a width to a fraction of a pixel, once for each column of a roll.
 const ROLL_TOLERANCE = 0.5
 const MANY = 50
+// How far past its box a slanted letter is looked for, enough to reach the tail of an f on the left.
+const LEAN_PX = 12
 // Node's Buffer, which a fulfilled route's body takes; the suite carries no Node types, so it is named here.
 const NodeBuffer = (globalThis as unknown as { Buffer: { from(bytes: number[]): string } }).Buffer
 
@@ -184,6 +186,43 @@ test("floating text starts at the pointer in the target's font and colour, hidde
   expect(result.pointer).toBe('none')
   expect(result.gone).toBe(true)
   expect(result.allGone).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test('a slanted letter that leans out of its box is drawn whole while it floats', async ({ page }) => {
+  const { errors } = await open(page)
+  const { left, right, top, height } = await page.evaluate(async () => {
+    const { play, makeBox, frames } = window.juiceMore
+    const box = makeBox('clear')
+    box.style.font = 'italic 700 90px/1 "Times New Roman", serif'
+    // Slow enough to look at while it moves, since a paused one is drawn another way.
+    const event = new PointerEvent('pointerup', { clientX: 400, clientY: 300 })
+    play([{ type: 'floatText', text: 'fjf', rise: 1, drift: 0, duration: 1e6 }], box, { event })
+    const span = document.querySelector<HTMLElement>('body > .juice-float')!
+    document.querySelector('#stage')!.remove()
+    await frames(2)
+    const { left, right, top, height } = span.getBoundingClientRect()
+    return { left, right, top, height }
+  })
+  // One picture of the text and a strip either side: Safari's engine leaves text out of a picture its box is not in.
+  const clip = { x: left - LEAN_PX, y: top, width: right - left + 2 * LEAN_PX, height }
+  const picture = (await page.screenshot({ clip })).toString('base64')
+  // Whether anything is drawn in the strip at each end, which is white where nothing is.
+  const drawn = await page.evaluate(
+    async ([source, share]) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${source}`
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+      const pen = canvas.getContext('2d')!
+      pen.drawImage(image, 0, 0)
+      // A pixel short of the box, whose edge falls between two.
+      const wide = Math.floor(image.width * share) - 1
+      return [0, image.width - wide].map((x) => pen.getImageData(x, 0, wide, image.height).data.some((part) => part < 255))
+    },
+    [picture, LEAN_PX / clip.width] as const,
+  )
+  expect(drawn).toEqual([true, true])
   expect(errors).toEqual([])
 })
 

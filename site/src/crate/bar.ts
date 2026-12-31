@@ -644,8 +644,9 @@ export function createBar(kit: Kit, { was, after, cue, thrown, rings, keep, wear
     undress: () => J.config({ sound: false }),
   })
 
-  // What a phone said when it was asked to buzz, in the words of the note.
-  const NONE = 'This browser cannot buzz', ASKED = 'It buzzed, if your phone lets it'
+  // What a phone said when it was asked to buzz, in the words of the note. A yes only means it was asked, as no page can
+  // read the phone's own setting.
+  const NONE = 'This browser cannot buzz', ASKED = 'Felt nothing? Turn up touch haptics'
   // A phone's browser stops a page that is shown inside another one from buzzing it.
   const BLOCKED = self == top ? 'Your browser said no to that' : 'Blocked inside another page'
   const vibrate = scene({

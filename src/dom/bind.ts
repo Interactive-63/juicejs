@@ -13,6 +13,10 @@ export const WHENS = ['click', 'hover', 'focus', 'inview', 'enter', 'leave', 'lo
 const FORM_WHENS = ['invalid', 'submit', 'change', 'input']
 const POINTERS = ['mouse', 'pen']
 const DISABLED = ':disabled,[aria-disabled="true"]'
+// An element taller than the screen is asked about at shares below its threshold too, each this much of the last. The
+// smallest is right for one about 500 screens tall.
+const SHARE_STEP = 0.9
+const SHARE_STEPS = 60
 
 const roots = new Map<Node, () => void>()
 
@@ -62,6 +66,10 @@ export function bind(root: Document | Element = document): () => void {
   // Whether an attribute name is a juice's, in either form.
   const juiced = (name: string) => name.startsWith(short) || name.startsWith(long)
   const isOff = (el: Element) => !!el.closest(either('off'))
+  // Whether an element carries an inview it has not had yet.
+  const unseen = (el: Element) => read(el, 'inview') != null && !el.hasAttribute(seen)
+  // Whether an element carries a viewport "when" that may still play.
+  const viewed = (el: Element) => unseen(el) || read(el, 'enter') != null || read(el, 'leave') != null
   // Whether an element gives no click or hover: switched off, disabled or inert.
   const blocked = (el: Element) => isOff(el) || el.matches(DISABLED) || !!el.closest('[inert]')
 
@@ -78,10 +86,10 @@ export function bind(root: Document | Element = document): () => void {
     return isNaN(intensity) ? { event } : { event, intensity }
   }
 
-  // Plays the blend an element carries for a "when", if it carries one.
+  // Plays the blend an element carries for a "when", if it carries one and is not switched off.
   function play(el: Element, when: string, event?: Event): void {
     const value = read(el, when)
-    if (value != null) blendOf(value).play(el, overrides(el, event))
+    if (value != null && !isOff(el)) blendOf(value).play(el, overrides(el, event))
   }
 
   // Every element from a node up to the root that carries the "when".
@@ -125,25 +133,27 @@ export function bind(root: Document | Element = document): () => void {
     if (!whens?.size) holding.delete(el)
   }
 
-  // Plays the viewport "whens" for elements that crossed their threshold. An element starts outside, so its
-  // first report out of view is no crossing. inview plays once; under juice-off it only marks the element seen.
-  function crossed(entries: IntersectionObserverEntry[], observer: IntersectionObserver): void {
-    for (const { target: el, isIntersecting, intersectionRatio } of entries) {
-      const into = isIntersecting && intersectionRatio >= observer.thresholds[0]!
+  // Plays the viewport "whens" for elements that crossed their threshold: a share of the element, or of the screen
+  // when the element is taller, which could otherwise never show enough of itself. That share falls between two of
+  // the observer's steps, so it is met a step early and never missed. An element starts outside, so its first
+  // report out of view is no crossing. inview plays once; under juice-off it only marks the element seen.
+  function crossed(entries: IntersectionObserverEntry[], threshold: number): void {
+    for (const { target: el, isIntersecting, intersectionRatio, boundingClientRect: box } of entries) {
+      const most = box.height > innerHeight ? (SHARE_STEP * innerHeight) / box.height : 1
+      const into = isIntersecting && intersectionRatio >= threshold * most
       if (into == inside.has(el)) continue
-      const live = !isOff(el)
       if (into) {
         inside.add(el)
-        if (read(el, 'inview') != null && !el.hasAttribute(seen)) {
+        if (unseen(el)) {
           el.setAttribute(seen, '')
-          if (live) play(el, 'inview')
+          play(el, 'inview')
         }
-        if (live) play(el, 'enter')
+        play(el, 'enter')
       } else {
         inside.delete(el)
-        if (live) play(el, 'leave')
+        play(el, 'leave')
       }
-      if (read(el, 'enter') == null && read(el, 'leave') == null && el.hasAttribute(seen)) unwatch(el)
+      if (!viewed(el)) unwatch(el)
     }
   }
 
@@ -157,7 +167,10 @@ export function bind(root: Document | Element = document): () => void {
       threshold = config().inviewThreshold
     }
     let observer = observers.get(threshold)
-    if (!observer) observers.set(threshold, (observer = new IntersectionObserver(crossed, { threshold })))
+    if (!observer) {
+      const steps = [...Array(SHARE_STEPS)].map((_, i) => threshold * SHARE_STEP ** i)
+      observers.set(threshold, (observer = new IntersectionObserver((entries) => crossed(entries, threshold), { threshold: steps })))
+    }
     observer.observe(el)
     watching.set(el, observer)
   }
@@ -179,7 +192,7 @@ export function bind(root: Document | Element = document): () => void {
       const target = event.target as Node
       const els =
         target.nodeType == 1 ? path(target, when) : target.nodeType == 9 || !target.nodeType ? [...root.querySelectorAll(either(CSS.escape(when)))] : []
-      for (const el of els) if (!isOff(el)) play(el, when, event)
+      for (const el of els) play(el, when, event)
     }
     on(window, name, fn)
     on(window, `juice:${name}`, fn)
@@ -195,10 +208,9 @@ export function bind(root: Document | Element = document): () => void {
     free(el, off)
     if (!loaded.has(el) && read(el, 'load') != null) {
       loaded.add(el)
-      if (!off) play(el, 'load')
+      play(el, 'load')
     }
-    const viewed = (read(el, 'inview') != null && !el.hasAttribute(seen)) || read(el, 'enter') != null || read(el, 'leave') != null
-    if (viewed && !watching.has(el)) watch(el)
+    if (viewed(el) && !watching.has(el)) watch(el)
     const wanted = new Map<string, string>()
     for (const { name } of el.attributes) {
       const key = name.startsWith(short) ? name.slice(short.length) : name.startsWith(long) ? name.slice(long.length) : null
@@ -248,7 +260,7 @@ export function bind(root: Document | Element = document): () => void {
   })
   // Plays a form "when" on the field and every ancestor that carries it.
   const form = (target: EventTarget | null, type: string, event: Event) => {
-    for (const el of path(target, type)) if (!isOff(el)) play(el, type, event)
+    for (const el of path(target, type)) play(el, type, event)
   }
   for (const type of FORM_WHENS) {
     on(root, type, (event: Event) => {
@@ -301,7 +313,7 @@ export function bind(root: Document | Element = document): () => void {
     on(
       root,
       `juice:${name}`,
-      heard((el, cause) => (when == 'hold' ? hold(el, name, name, true, cause) : isOff(el) || play(el, name, cause))),
+      heard((el, cause) => (when == 'hold' ? hold(el, name, name, true, cause) : play(el, name, cause))),
     )
     if (when == 'hold') on(root, 'juice:release', heard((el, cause) => hold(el, name, name, false, cause)))
   }

@@ -16,6 +16,15 @@ async function open(page: Page, html: string, setup = ''): Promise<void> {
 const settle = (page: Page) => page.evaluate(() => window.juiceBinder.frames(3))
 // Every play so far as "id:note".
 const notes = (page: Page) => page.evaluate(() => window.juiceBinder.notes())
+// Scrolls until an element coming up from below covers a share of the screen, and waits for that to be noticed.
+async function cover(page: Page, id: string, share: number): Promise<void> {
+  await page.evaluate(
+    ([target, part]) => scrollTo(0, document.getElementById(target)!.getBoundingClientRect().top + scrollY - innerHeight * (1 - part)),
+    [id, share] as const,
+  )
+  await settle(page)
+  await settle(page)
+}
 // Whether an element is holding a blend.
 const held = (page: Page, id: string) => page.evaluate((target) => window.juiceBinder.held(target), id)
 
@@ -203,6 +212,48 @@ test('juice-threshold sets how much must show', async ({ page }) => {
   expect(await notes(page)).toEqual([])
   await page.evaluate(() => document.querySelector('#whole')!.scrollIntoView({ block: 'center' }))
   await expect.poll(() => notes(page)).toEqual(['whole:whole'])
+})
+
+test('an element taller than the screen counts by the screen, coming in and going out', async ({ page }) => {
+  await open(
+    page,
+    `<div class="tall"></div>
+     <div id="long" style="height: 600vh" juice-inview="probe(seen)" juice-enter="probe(in)" juice-leave="probe(out)"></div>
+     <div class="tall"></div>`,
+  )
+  await cover(page, 'long', 0.15)
+  expect(await notes(page)).toEqual([])
+  await cover(page, 'long', 0.3)
+  expect(await notes(page)).toEqual(['long:seen', 'long:in'])
+  await cover(page, 'long', 1)
+  expect(await notes(page)).toEqual(['long:seen', 'long:in'])
+  await cover(page, 'long', 0.15)
+  expect(await notes(page)).toEqual(['long:seen', 'long:in', 'long:out'])
+})
+
+test('an element that outgrows the screen after it is watched still counts by the screen', async ({ page }) => {
+  await open(page, `<div class="tall"></div><div id="list" style="height: 100px" juice-inview="probe(seen)"></div><div class="tall"></div>`)
+  await page.evaluate(() => (document.querySelector<HTMLElement>('#list')!.style.height = '3000vh'))
+  await cover(page, 'list', 0.15)
+  expect(await notes(page)).toEqual([])
+  await cover(page, 'list', 0.3)
+  expect(await notes(page)).toEqual(['list:seen'])
+})
+
+test('with a threshold of 1, an element taller than the screen plays when it fills it', async ({ page }) => {
+  await open(page, `<div class="tall"></div><div id="long" style="height: 600vh" juice-threshold="1" juice-inview="probe(full)"></div>`)
+  await cover(page, 'long', 0.8)
+  expect(await notes(page)).toEqual([])
+  await cover(page, 'long', 1)
+  expect(await notes(page)).toEqual(['long:full'])
+})
+
+test('an element no taller than the screen counts by its own height, to the threshold and no less', async ({ page }) => {
+  await open(page, `<div class="tall"></div><div id="page" style="height: 100vh" juice-inview="probe(seen)"></div><div class="tall"></div>`)
+  await cover(page, 'page', 0.24)
+  expect(await notes(page)).toEqual([])
+  await cover(page, 'page', 0.26)
+  expect(await notes(page)).toEqual(['page:seen'])
 })
 
 test('a threshold that is not a share from 0 to 1 falls back to the default, and the rest of the page still binds', async ({ page }) => {
