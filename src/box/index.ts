@@ -1,4 +1,4 @@
-// Entry for juicejs/box: Juice Box, a tuned set of juices on the plain HTML elements a page already has. It writes
+// Entry for @interactive-63/juicejs/box: Juice Box, a tuned set of juices on the plain HTML elements a page already has. It writes
 // each element's attributes, which the binder then reads like any other, and takes them away when turned off.
 import { config } from '../core/config.js'
 import { lookup } from '../core/registry.js'

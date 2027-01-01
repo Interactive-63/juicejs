@@ -246,7 +246,7 @@ test('Copy writes the setup code for what changed, and Reset puts it back', asyn
   await page.getByRole('button', { name: 'Copy as setup code' }).click()
   await expect(page.getByLabel('Setup code')).toHaveValue(
     [
-      "import { define, feel } from 'juicejs'",
+      "import { define, feel } from '@interactive-63/juicejs'",
       '',
       'feel({',
       '  press: { response: 400, bounce: 0.36 },',

@@ -16,7 +16,7 @@ describe('the setup code', () => {
   it('writes a spring role in full and a number plainly, after an import line', () => {
     const code = setupCode({ feel: { press: { response: 300, bounce: 0.4 }, quick: 200 }, blends: [] }, false)
     expect(code).toBe(
-      ["import { feel } from 'juicejs'", '', 'feel({', '  press: { response: 300, bounce: 0.4 },', '  quick: 200,', '})'].join('\n'),
+      ["import { feel } from '@interactive-63/juicejs'", '', 'feel({', '  press: { response: 300, bounce: 0.4 },', '  quick: 200,', '})'].join('\n'),
     )
   })
 
@@ -24,7 +24,7 @@ describe('the setup code', () => {
     const code = setupCode({ feel: {}, blends: [{ name: 'tap', spec: [{ type: 'pop', amount: 0.3 }, { type: 'shake', amp: [4, 7] }], options: {} }] }, false)
     expect(code).toBe(
       [
-        "import { define } from 'juicejs'",
+        "import { define } from '@interactive-63/juicejs'",
         '',
         'define({',
         '  tap: [',
@@ -52,7 +52,7 @@ describe('the setup code', () => {
       },
       false,
     )
-    expect(code.startsWith("import { define, feel } from 'juicejs'")).toBe(true)
+    expect(code.startsWith("import { define, feel } from '@interactive-63/juicejs'")).toBe(true)
     expect(code).toContain('define({\n  tap: [')
     expect(code).toContain("define('thud'")
   })

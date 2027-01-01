@@ -23,7 +23,7 @@ const roots = new Map<Node, () => void>()
 // Does nothing: the unbind for a root that was not bound.
 const none = () => {}
 
-// The blend for an attribute value. Exported for the unit tests; juicejs/dom does not re-export it.
+// The blend for an attribute value. Exported for the unit tests; @interactive-63/juicejs/dom does not re-export it.
 export function blendOf(value: string): Blend {
   let found = attributeBlends.get(value)
   if (!found) attributeBlends.set(value, (found = blend(value)))

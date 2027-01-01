@@ -11,7 +11,7 @@ const production = (config) => ({
 // (the runtime's line), the attach API, attach() with the shared pointer and resting boxes (its own line), the
 // Motion juices (their own line), the transform juices with the shapes and the pointer position every fired juice
 // shares (their own line), and sounds() and preload() with the audio juices (Audio's line, so a page with no sound
-// pays nothing for them). The juicejs/feedback entry itself only re-exports the groups. The flow juices and the named
+// pays nothing for them). The @interactive-63/juicejs/feedback entry itself only re-exports the groups. The flow juices and the named
 // blends have a file each, and Juice Box (dist/box.js) is counted without the core.
 const chunk = (name) => new RegExp(`[\\\\/]${name}\\.js$`)
 const CORE = chunk('core')

@@ -24,7 +24,7 @@ export const REDUCED = {
 /** What one juice does for somebody who asks for less motion. */
 export const less = (def: FiredDef<any> | AttachedDef<any>, own: JuiceWords): string => own.less ?? REDUCED[def.reduced]
 
-/** The fired juices by group, as juicejs/feedback exports them. */
+/** The fired juices by group, as @interactive-63/juicejs/feedback exports them. */
 export const groups = Object.entries(feedback).filter((entry): entry is [string, FiredDef<any>[]] => Array.isArray(entry[1]))
 
 const attachedIn = (entry: object) => Object.values(entry).filter((value): value is AttachedDef<any> => value?.kind == 'attached')
@@ -135,11 +135,11 @@ const code = (language: string, text: string) => [`\`\`\`${language}`, text.trim
 
 const SETUP = `
 // juice.js, loaded once by every page
-import { define, use } from 'juicejs'
-import { bind } from 'juicejs/dom'
-import { appearance, audio, blends, haptics, particles, screen, text, timing, transform } from 'juicejs/feedback'
-import { press } from 'juicejs/intent'
-import { travel } from 'juicejs/motion'
+import { define, use } from '@interactive-63/juicejs'
+import { bind } from '@interactive-63/juicejs/dom'
+import { appearance, audio, blends, haptics, particles, screen, text, timing, transform } from '@interactive-63/juicejs/feedback'
+import { press } from '@interactive-63/juicejs/intent'
+import { travel } from '@interactive-63/juicejs/motion'
 
 // The named blends use all of these.
 use(...transform, ...appearance, ...particles, ...text, ...screen, ...audio, ...haptics, ...timing)
@@ -148,7 +148,7 @@ define(blends)
 bind()
 
 // While making a page: warns of any attribute that will not work.
-if (import.meta.env.DEV) import('juicejs/dev').then(({ inspect }) => inspect())
+if (import.meta.env.DEV) import('@interactive-63/juicejs/dev').then(({ inspect }) => inspect())
 `
 
 const FIRST = `
@@ -165,8 +165,8 @@ const SCRIPT = `
 `
 
 const FROM_SCRIPT = `
-import { play } from 'juicejs'
-import { move, spring } from 'juicejs/motion'
+import { play } from '@interactive-63/juicejs'
+import { move, spring } from '@interactive-63/juicejs/motion'
 
 play('pop(0.2) burst', button)                    // a blend, once
 move(card).to({ x: 240, rotate: 4 })              // an element, on a spring
@@ -261,7 +261,7 @@ export function reference(): string {
     '',
     'Every attribute may be written `juice-...` or `data-juice-...`. Settings go in the value, in order or by name: `juice-drag="x, finish:0.6"`. Keyboard, touch and reduced motion are handled.',
     '',
-    ...layers.flatMap(([name, defs]) => [`### From juicejs/${name}`, '', ...defs.flatMap(attached)]),
+    ...layers.flatMap(([name, defs]) => [`### From @interactive-63/juicejs/${name}`, '', ...defs.flatMap(attached)]),
     '## Fired juices',
     '',
     `Register a group with \`use(...${groups[0]![0]})\`. Every fired juice also takes:`,
@@ -298,7 +298,7 @@ export function reference(): string {
     ...table(['Role', 'Value', 'For', ''], Object.entries(words.FEEL).map(([name, does]) => [`\`${name}\``, role(name)[0]!, does, role(name)[1]!])),
     '## Juice Box',
     '',
-    'A tuned set on plain HTML elements, with no attributes to write: `import { box } from \'juicejs/box\'`, then `box()`. Register what it uses: `press`, `open`, `smooth` and the groups in `tap` and `nope`. Replace an element\'s set with `box({ button: { press: \'\' } })`, or drop it with `box({ button: false })`.',
+    'A tuned set on plain HTML elements, with no attributes to write: `import { box } from \'@interactive-63/juicejs/box\'`, then `box()`. Register what it uses: `press`, `open`, `smooth` and the groups in `tap` and `nope`. Replace an element\'s set with `box({ button: { press: \'\' } })`, or drop it with `box({ button: false })`.',
     '',
     ...table(['Name', ''], Object.entries(words.BOX).map(([name, does]) => [`\`${name}\``, does])),
     '## Configuration',

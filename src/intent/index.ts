@@ -1,4 +1,4 @@
-// Entry for juicejs/intent: the functions that read what the hand meant, and the Intent juices.
+// Entry for @interactive-63/juicejs/intent: the functions that read what the hand meant, and the Intent juices.
 export { project, resist, velocity, type Velocity } from './velocity.js'
 export { drag, type DragParams } from './drag.js'
 export { edge } from './edge.js'

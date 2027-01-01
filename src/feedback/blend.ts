@@ -39,7 +39,7 @@ const named = new Map<string, [Blend, BlendOptions]>()
 // Blends the binder has read from attribute values, so a value is read once and an interrupt policy holds across
 // firings. define() empties it, so a redefined name is read again.
 export const attributeBlends = new Map<string, Blend>()
-// Reads blends written as text. juicejs/dom fills it when it loads; until then a string is only a name.
+// Reads blends written as text. @interactive-63/juicejs/dom fills it when it loads; until then a string is only a name.
 let syntax: ((value: string) => BlendSpec) | undefined
 
 // Calls fn on each handle, so one that throws can neither stop the rest nor reach the host page.
@@ -266,7 +266,7 @@ function make(spec: BlendSpec, options: BlendOptions = {}): Blend {
 }
 
 // The blend for a spec, or the one defined under a name. Other text is read as the attribute syntax once
-// juicejs/dom has loaded; before that it gives an empty blend and one development warning.
+// @interactive-63/juicejs/dom has loaded; before that it gives an empty blend and one development warning.
 export function blend(spec: BlendSpec | string, options?: BlendOptions): Blend {
   if (typeof spec != 'string') return make(spec, options)
   const found = named.get(spec)?.[0]
@@ -300,7 +300,7 @@ export function defined(name: string): [readonly JuiceSpec[], BlendOptions] | un
   return found && [found[0].spec, found[1]]
 }
 
-// Every defined name, in the order it was first defined. For juicejs/dev only: no entry exports it.
+// Every defined name, in the order it was first defined. For @interactive-63/juicejs/dev only: no entry exports it.
 export const definedNames = (): string[] => [...named.keys()]
 
 // Hands the runtime the reader for blends written as text.

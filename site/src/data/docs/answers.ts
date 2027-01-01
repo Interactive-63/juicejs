@@ -129,7 +129,7 @@ export const QUESTIONS: Record<string, Pair[]> = {
     ['How big is it?', '{size} KB gzipped with everything in it. With npm your bundler leaves out the kinds you do not import, which is called tree shaking. [See every part](#sizes)'],
     ['Is it ready to use?', 'It is at version {version} and it is tested in all three browser engines. Before 1.0 a name or a setting can still change from one version to the next.'],
     ['Will an update break my site?', 'Only one you ask for. A `juice.js` on your own site changes when you swap the file and not before. npm keeps you on {minor} until you ask for the version after it. Read [what changed](https://github.com/Interactive-63/juicejs/releases) before you move.'],
-    ['Can I load it from a CDN?', 'Yes. jsDelivr has the file that is in the npm package: `<script src="https://cdn.jsdelivr.net/npm/juicejs@{version}/dist/juice.js"></script>`. Keep the version in the address and it only changes when you change it. The files you import with npm need a bundler and will not run in a browser as they are.'],
+    ['Can I load it from a CDN?', 'Yes. jsDelivr has the file that is in the npm package: `<script src="https://cdn.jsdelivr.net/npm/@interactive-63/juicejs@{version}/dist/juice.js"></script>`. Keep the version in the address and it only changes when you change it. The files you import with npm need a bundler and will not run in a browser as they are.'],
     ['How do I report a bug or a security problem?', '[Open an issue](https://github.com/Interactive-63/juicejs/issues) for a bug, with the line you wrote and what the console says. Send a security problem through [GitHub’s private form](https://github.com/Interactive-63/juicejs/security/advisories/new) so that it can be fixed before everybody can read about it.'],
   ],
   'Using it': [
@@ -177,7 +177,7 @@ export const QUESTIONS: Record<string, Pair[]> = {
 
 // What to check when a line does nothing, the likeliest first.
 export const STUCK: Pair[] = [
-  ['Look in the console', 'It is where a browser writes down what went wrong. Press F12 and pick Console. On a Mac press Command, Option and J in Chrome. While you build, use `juice.dev.js` in place of `juice.js`. With npm, call `inspect()` from `juicejs/dev`. Either one names the line that will not work and says how to fix it.'],
+  ['Look in the console', 'It is where a browser writes down what went wrong. Press F12 and pick Console. On a Mac press Command, Option and J in Chrome. While you build, use `juice.dev.js` in place of `juice.js`. With npm, call `inspect()` from `@interactive-63/juicejs/dev`. Either one names the line that will not work and says how to fix it.'],
   ['Was it registered?', 'With npm a juice does nothing until it is in `use()`, and a blend leaves out any that are missing. [What to import](#imports). The script tag has them all.'],
   ['Was the page read?', 'With npm, call `bind()` once, after `use()`. The script tag does it for you.'],
   ['Does your computer ask for less motion?', 'Then some juices play smaller and some not at all. Check that setting first.'],

@@ -110,7 +110,8 @@
   }
   .block.big pre {
     flex: 1 0 100%;
-    font-size: 16px;
+    /* keeps the install line whole on a 320 px screen */
+    font-size: min(16px, 3.5vw);
   }
   .onwards .btn {
     width: 100%;

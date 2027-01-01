@@ -47,21 +47,21 @@ While you build, use `juice.dev.js` instead. It is the same script and it says w
 ### With npm
 
 ```sh
-npm install juicejs
+npm install @interactive-63/juicejs
 ```
 
 This is for projects with a build step, such as Vite or Next.js. Make one file that says which juices your site uses and load it once:
 
 ```js
 // juice.js, loaded once. Take out what your site does not use.
-import { define, use } from 'juicejs'
-import { bind } from 'juicejs/dom'
+import { define, use } from '@interactive-63/juicejs'
+import { bind } from '@interactive-63/juicejs/dom'
 import {
   appearance, audio, blends, flow, haptics,
   particles, screen, text, timing, transform,
-} from 'juicejs/feedback'
-import { press } from 'juicejs/intent'
-import { open, travel } from 'juicejs/motion'
+} from '@interactive-63/juicejs/feedback'
+import { press } from '@interactive-63/juicejs/intent'
+import { open, travel } from '@interactive-63/juicejs/motion'
 
 // Every fired juice. The ten blends need all but flow.
 use(...transform, ...appearance, ...particles, ...text, ...screen)
@@ -120,8 +120,8 @@ A blend is a few of them under one name. Ten come with it, such as `tap`, `succe
 ## From your script
 
 ```js
-import { feel, play } from 'juicejs'
-import { move } from 'juicejs/motion'
+import { feel, play } from '@interactive-63/juicejs'
+import { move } from '@interactive-63/juicejs/motion'
 
 // Any juice or blend, on any element.
 play('pop burst', button)

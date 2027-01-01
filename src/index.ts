@@ -1,4 +1,4 @@
-// Entry for juicejs: registering juices, blends and playing them, attaching juices from script, targets, the
+// Entry for @interactive-63/juicejs: registering juices, blends and playing them, attaching juices from script, targets, the
 // feel set, the configuration, the clock, time, and naming and preloading sounds.
 export { clock } from './core/clock.js'
 export { config } from './core/config.js'

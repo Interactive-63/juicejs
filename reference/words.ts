@@ -395,7 +395,7 @@ export const BOX: Record<string, string> = {
 
 /** Every function and object each entry exports, with how it is called. */
 export const FUNCTIONS: Record<string, Record<string, [call: string, does: string]>> = {
-  juicejs: {
+  '@interactive-63/juicejs': {
     use: ['use(...juices)', 'registers juices, so attributes and blends can name them'],
     define: ['define(name, blend, options?) or define(blends)', 'names a blend, or a set of them'],
     blend: ['blend(blend, options?)', 'a blend to keep: `.play(el)`, `.hold(el)`, `.release(el)`, `.stop(el?)`, `.finish(el?)`. Options: `intensity`, `cooldown`, `defaults`, and `interrupt`, what playing it again does to the last play: `settle` (the default) hurries it home underneath so nothing snaps, `restart` cuts it off, `stack` leaves it be, `ignore` keeps it and drops the new one'],
@@ -409,26 +409,26 @@ export const FUNCTIONS: Record<string, Record<string, [call: string, does: strin
     sounds: ['sounds({ name: url })', 'names sound files'],
     preload: ['preload(...names)', 'loads sounds ahead'],
   },
-  'juicejs/dom': {
+  '@interactive-63/juicejs/dom': {
     bind: ['bind(root?)', "reads the page's juice attributes, now and as they change; returns a function that stops"],
     parse: ['parse(text)', 'the attribute syntax as data'],
   },
-  'juicejs/motion': {
+  '@interactive-63/juicejs/motion': {
     spring: ['spring(spring?, start?)', 'a number on a spring: `.to(target, { velocity?, spring? })`, `.set(value)`, `.on(fn)`, `.value`, `.velocity`, `.settled`, `.stop()`. Sending it somewhere new mid-move keeps its speed'],
     springAt: ['springAt(spring, ms, from?, to?, velocity?)', 'where a spring is at a moment'],
     settleTime: ['settleTime(spring, from?, to?, velocity?)', 'ms until a spring stops'],
     move: ['move(el, spring?)', "an element's movement on springs: `.to({ x, y, rotate, rotateX, rotateY, scale, scaleX, scaleY })`, `.set()`, `.value`, `.velocity`, `.settled`, `.stop()`. It never touches the element's own `transform`"],
     stagger: ['stagger(count, gap?, from?)', 'the delay for each of a row of things, from its `start`, `end` or `centre`'],
   },
-  'juicejs/intent': {
+  '@interactive-63/juicejs/intent': {
     velocity: ['velocity()', "a tracker of the hand's speed, in px a second: `.add(x, y, time)`, `.get(now?)` giving `{ x, y }`, `.reset()`. Times are an event's `timeStamp`"],
     project: ['project(position, velocity, coast?)', 'where a flick is heading'],
     resist: ['resist(past, size, give?)', 'how far to show a drag past its limit'],
   },
-  'juicejs/box': {
+  '@interactive-63/juicejs/box': {
     box: ['box(changes?, root?)', 'turns Juice Box on; returns a function that turns it off'],
   },
-  'juicejs/dev': {
+  '@interactive-63/juicejs/dev': {
     inspect: ['inspect(root?)', 'checks every juice attribute on the page, and warns of each that will not work'],
     report: ['report(spring) or report(blend)', 'how long a spring takes, how far it goes past, and when'],
     tune: ['tune()', 'opens the tuning panel: every feel role and named blend with sliders, a play button and the result as setup code; returns a function that closes it'],

@@ -1,4 +1,4 @@
-// Entry for juicejs/feedback: the fired juices, by group, and the named blends.
+// Entry for @interactive-63/juicejs/feedback: the fired juices, by group, and the named blends.
 export * from './juices/appearance/index.js'
 export * from './juices/audio/index.js'
 export * from './juices/flow/index.js'

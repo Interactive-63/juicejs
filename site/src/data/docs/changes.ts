@@ -52,7 +52,7 @@ document.querySelector('#ask').onclick = () => {
       },
       'Bouncier': {
         open: 'js',
-        js: `import { feel } from 'juicejs'
+        js: `import { feel } from '@interactive-63/juicejs'
 
 // Every panel on the page reads this spring
 feel({ open: { response: 500, bounce: 0.45 } })`,
@@ -650,7 +650,7 @@ button {
   sound: {
     quiet: true,
     html: `<button @@>Plop</button>`,
-    js: `import { config, sounds } from 'juicejs'
+    js: `import { config, sounds } from '@interactive-63/juicejs'
 
 sounds({ plop: 'plop.wav' })
 config({ sound: true })`,
@@ -659,7 +659,7 @@ config({ sound: true })`,
   blip: {
     quiet: true,
     html: `<button @@>Blip</button>`,
-    js: `import { config } from 'juicejs'
+    js: `import { config } from '@interactive-63/juicejs'
 
 config({ sound: true })`,
     lines: { 'As it comes': 'juice-click="blip"', 'Higher': 'juice-click="blip(high)"', 'Falling': 'juice-click="blip(low, 300, slide:0.5)"', 'Rougher': 'juice-click="blip(mid, 160, wave:square)"' },
@@ -719,7 +719,7 @@ config({ sound: true })`,
     open: 'js',
     html: `<button>Save</button>
 <output>Not saved</output>`,
-    js: `import { play } from 'juicejs'
+    js: `import { play } from '@interactive-63/juicejs'
 
 const button = document.querySelector('button')
 const said = document.querySelector('output')
@@ -733,7 +733,7 @@ button.onclick = () => play([
     lines: {
       'As it comes': '',
       'Waiting for it': {
-        js: `import { play } from 'juicejs'
+        js: `import { play } from '@interactive-63/juicejs'
 
 const button = document.querySelector('button')
 const said = document.querySelector('output')

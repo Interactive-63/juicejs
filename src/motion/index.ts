@@ -1,4 +1,4 @@
-// Entry for juicejs/motion: springs, the element writer, stagger and the Motion juices.
+// Entry for @interactive-63/juicejs/motion: springs, the element writer, stagger and the Motion juices.
 export { settleTime, spring, springAt } from './spring.js'
 export { stagger } from './stagger.js'
 export { move } from './writer.js'

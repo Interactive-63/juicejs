@@ -18,12 +18,12 @@ import * as intent from '../../src/intent/index.js'
 import * as motion from '../../src/motion/index.js'
 
 const ENTRIES: Record<string, object> = {
-  juicejs: core,
-  'juicejs/dom': dom,
-  'juicejs/motion': motion,
-  'juicejs/intent': intent,
-  'juicejs/box': box,
-  'juicejs/dev': dev,
+  '@interactive-63/juicejs': core,
+  '@interactive-63/juicejs/dom': dom,
+  '@interactive-63/juicejs/motion': motion,
+  '@interactive-63/juicejs/intent': intent,
+  '@interactive-63/juicejs/box': box,
+  '@interactive-63/juicejs/dev': dev,
 }
 
 const firedDefs = groups.flatMap(([, defs]) => defs)

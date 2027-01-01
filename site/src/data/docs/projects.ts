@@ -15,18 +15,18 @@ export interface Project {
 /** How the library is added, each way: what to write and what to know. */
 export const INSTALL: Record<'tag' | 'npm', [code: string, words: string]> = {
   tag: ['<script src="juice.js"></script>', 'Download `juice.js` from [the newest release on GitHub](https://github.com/Interactive-63/juicejs/releases/latest) and put it in the same folder as your page. Then add this line before the end of the page. While you build use `juice.dev.js` instead. It is the same script and it says [in the console](#stuck) when a line will not work. Pick this for a plain page, for WordPress or if you have never used npm. There is [a CDN address](#before-you-start) as well.'],
-  npm: ['npm install juicejs', 'Pick this for a project with a build step, such as React or Vite. Type it in a terminal opened in your project’s folder. In VS Code that is Terminal, then New Terminal. You choose which juices to load, so visitors only get the ones you use. TypeScript types are included. The set-up file is below.'],
+  npm: ['npm install @interactive-63/juicejs', 'Pick this for a project with a build step, such as React or Vite. Type it in a terminal opened in your project’s folder. In VS Code that is Terminal, then New Terminal. You choose which juices to load, so visitors only get the ones you use. TypeScript types are included. The set-up file is below.'],
 }
 
 // The set-up file, the same wherever there is a build.
-const IMPORTS = `import { define, use } from 'juicejs'
-import { bind } from 'juicejs/dom'
+const IMPORTS = `import { define, use } from '@interactive-63/juicejs'
+import { bind } from '@interactive-63/juicejs/dom'
 import {
   appearance, audio, blends, flow, haptics,
   particles, screen, text, timing, transform,
-} from 'juicejs/feedback'
-import { press } from 'juicejs/intent'
-import { open, travel } from 'juicejs/motion'`
+} from '@interactive-63/juicejs/feedback'
+import { press } from '@interactive-63/juicejs/intent'
+import { open, travel } from '@interactive-63/juicejs/motion'`
 const USING = `// Every fired juice. The ten blends need all but flow.
 use(...transform, ...appearance, ...particles, ...text, ...screen)
 use(...audio, ...haptics, ...timing, ...flow)
@@ -44,7 +44,7 @@ const WARNINGS = `
 
 // While you build, warns about any line that will not work.
 if (import.meta.env.DEV) {
-  import('juicejs/dev').then(({ inspect }) => inspect())
+  import('@interactive-63/juicejs/dev').then(({ inspect }) => inspect())
 }`
 
 // What each kind of project needs: its files, in the order a tree lists them, and what to know.
@@ -102,7 +102,7 @@ import './style.css'`,
     show: 'src/App.jsx',
     files: {
       'src/App.jsx': `import { useRef } from 'react'
-import { play } from 'juicejs'
+import { play } from '@interactive-63/juicejs'
 
 export default function App() {
   const total = useRef(null)
@@ -144,7 +144,7 @@ export default function Juice() {
   useEffect(() => {
     // While you build, warns about any line that will not work.
     if (process.env.NODE_ENV !== 'production') {
-      import('juicejs/dev').then(({ inspect }) => inspect())
+      import('@interactive-63/juicejs/dev').then(({ inspect }) => inspect())
     }
     return bind()
   }, [])

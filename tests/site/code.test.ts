@@ -4,16 +4,16 @@ import { colour, forTag, treeOf } from '../../site/src/docs/code'
 
 describe('forTag', () => {
   it('takes the imports off and calls each function on juice', () => {
-    expect(forTag("import { play } from 'juicejs'\n\nplay('pop', button)")).toBe("juice.play('pop', button)")
+    expect(forTag("import { play } from '@interactive-63/juicejs'\n\nplay('pop', button)")).toBe("juice.play('pop', button)")
   })
 
   it('takes names from every import', () => {
-    const code = "import { feel, play } from 'juicejs'\nimport { move } from 'juicejs/motion'\n\nfeel({})\nplay('pop', a)\nmove(a).to({ x: 1 })"
+    const code = "import { feel, play } from '@interactive-63/juicejs'\nimport { move } from '@interactive-63/juicejs/motion'\n\nfeel({})\nplay('pop', a)\nmove(a).to({ x: 1 })"
     expect(forTag(code)).toBe("juice.feel({})\njuice.play('pop', a)\njuice.move(a).to({ x: 1 })")
   })
 
   it('leaves a name alone where it is not a call to the library', () => {
-    const code = "import { play } from 'juicejs'\n\nrun.play()\nconst play_later = 'play()'\nreplay()\nplay('pop', a)"
+    const code = "import { play } from '@interactive-63/juicejs'\n\nrun.play()\nconst play_later = 'play()'\nreplay()\nplay('pop', a)"
     expect(forTag(code)).toBe("run.play()\nconst play_later = 'play()'\nreplay()\njuice.play('pop', a)")
   })
 
@@ -29,7 +29,7 @@ describe('colour', () => {
   })
 
   it('changes nothing but the colours', () => {
-    const code = `<button juice-click="pop">Save</button>\n// play('pop')\nimport { play } from 'juicejs'`
+    const code = `<button juice-click="pop">Save</button>\n// play('pop')\nimport { play } from '@interactive-63/juicejs'`
     const read = colour(code).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
     expect(read).toBe(code)
   })

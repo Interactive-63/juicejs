@@ -116,7 +116,7 @@ export const DOCS: DocsPage[] = [
     id: 'functions', name: 'Every function', group: LOOK_UP,
     lede: 'With npm, import each one from the entry named above it. With the script tag they are on `juice`, apart from `inspect` and `report`. `tune` needs `juice.dev.js`.',
     parts: [
-      { id: 'imports', name: 'What to import', say: 'Which import has which juice, for npm only. A group is a list, so it goes in with three dots: `use(...transform)`. One juice goes in by its name: `use(pop)`. The ten blends are `blends` from `juicejs/feedback` and go in `define()`.' },
+      { id: 'imports', name: 'What to import', say: 'Which import has which juice, for npm only. A group is a list, so it goes in with three dots: `use(...transform)`. One juice goes in by its name: `use(pop)`. The ten blends are `blends` from `@interactive-63/juicejs/feedback` and go in `define()`.' },
       ...Object.keys(FUNCTIONS).map((entry) => ({ id: entry.replace('/', '-'), name: entry })),
     ],
   },

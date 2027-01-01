@@ -8,11 +8,11 @@ With a bundler, register the juices a site uses once:
 
 ```js
 // juice.js, loaded once by every page
-import { define, use } from 'juicejs'
-import { bind } from 'juicejs/dom'
-import { appearance, audio, blends, haptics, particles, screen, text, timing, transform } from 'juicejs/feedback'
-import { press } from 'juicejs/intent'
-import { travel } from 'juicejs/motion'
+import { define, use } from '@interactive-63/juicejs'
+import { bind } from '@interactive-63/juicejs/dom'
+import { appearance, audio, blends, haptics, particles, screen, text, timing, transform } from '@interactive-63/juicejs/feedback'
+import { press } from '@interactive-63/juicejs/intent'
+import { travel } from '@interactive-63/juicejs/motion'
 
 // The named blends use all of these.
 use(...transform, ...appearance, ...particles, ...text, ...screen, ...audio, ...haptics, ...timing)
@@ -21,7 +21,7 @@ define(blends)
 bind()
 
 // While making a page: warns of any attribute that will not work.
-if (import.meta.env.DEV) import('juicejs/dev').then(({ inspect }) => inspect())
+if (import.meta.env.DEV) import('@interactive-63/juicejs/dev').then(({ inspect }) => inspect())
 ```
 
 Then write attributes:
@@ -48,8 +48,8 @@ With no bundler, one script has everything registered and the page bound. Its fu
 From script:
 
 ```js
-import { play } from 'juicejs'
-import { move, spring } from 'juicejs/motion'
+import { play } from '@interactive-63/juicejs'
+import { move, spring } from '@interactive-63/juicejs/motion'
 
 play('pop(0.2) burst', button)                    // a blend, once
 move(card).to({ x: 240, rotate: 4 })              // an element, on a spring
@@ -145,7 +145,7 @@ An attached juice is an attribute of its own (`juice-travel`) and stays on its e
 
 Every attribute may be written `juice-...` or `data-juice-...`. Settings go in the value, in order or by name: `juice-drag="x, finish:0.6"`. Keyboard, touch and reduced motion are handled.
 
-### From juicejs/motion
+### From @interactive-63/juicejs/motion
 
 #### become
 
@@ -208,7 +208,7 @@ For CSS: `data-juice-entering` (on a new item until it pops in).
 
 Events: `juice:travel` (every item has landed).
 
-### From juicejs/intent
+### From @interactive-63/juicejs/intent
 
 #### drag
 
@@ -856,7 +856,7 @@ The values every juice reads, so one change retunes a site: `feel({ open: { resp
 
 ## Juice Box
 
-A tuned set on plain HTML elements, with no attributes to write: `import { box } from 'juicejs/box'`, then `box()`. Register what it uses: `press`, `open`, `smooth` and the groups in `tap` and `nope`. Replace an element's set with `box({ button: { press: '' } })`, or drop it with `box({ button: false })`.
+A tuned set on plain HTML elements, with no attributes to write: `import { box } from '@interactive-63/juicejs/box'`, then `box()`. Register what it uses: `press`, `open`, `smooth` and the groups in `tap` and `nope`. Replace an element's set with `box({ button: { press: '' } })`, or drop it with `box({ button: false })`.
 
 | Name |  |
 | --- | --- |
@@ -922,7 +922,7 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 
 ## Functions
 
-### juicejs
+### @interactive-63/juicejs
 
 - `use(...juices)`: registers juices, so attributes and blends can name them.
 - `define(name, blend, options?) or define(blends)`: names a blend, or a set of them.
@@ -937,12 +937,12 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 - `sounds({ name: url })`: names sound files.
 - `preload(...names)`: loads sounds ahead.
 
-### juicejs/dom
+### @interactive-63/juicejs/dom
 
 - `bind(root?)`: reads the page's juice attributes, now and as they change; returns a function that stops.
 - `parse(text)`: the attribute syntax as data.
 
-### juicejs/motion
+### @interactive-63/juicejs/motion
 
 - `spring(spring?, start?)`: a number on a spring: `.to(target, { velocity?, spring? })`, `.set(value)`, `.on(fn)`, `.value`, `.velocity`, `.settled`, `.stop()`. Sending it somewhere new mid-move keeps its speed.
 - `springAt(spring, ms, from?, to?, velocity?)`: where a spring is at a moment.
@@ -950,17 +950,17 @@ A fired juice is given `ctx`: `el`, `event`, `rand()`, `animate(keyframes, optio
 - `move(el, spring?)`: an element's movement on springs: `.to({ x, y, rotate, rotateX, rotateY, scale, scaleX, scaleY })`, `.set()`, `.value`, `.velocity`, `.settled`, `.stop()`. It never touches the element's own `transform`.
 - `stagger(count, gap?, from?)`: the delay for each of a row of things, from its `start`, `end` or `centre`.
 
-### juicejs/intent
+### @interactive-63/juicejs/intent
 
 - `velocity()`: a tracker of the hand's speed, in px a second: `.add(x, y, time)`, `.get(now?)` giving `{ x, y }`, `.reset()`. Times are an event's `timeStamp`.
 - `project(position, velocity, coast?)`: where a flick is heading.
 - `resist(past, size, give?)`: how far to show a drag past its limit.
 
-### juicejs/box
+### @interactive-63/juicejs/box
 
 - `box(changes?, root?)`: turns Juice Box on; returns a function that turns it off.
 
-### juicejs/dev
+### @interactive-63/juicejs/dev
 
 - `inspect(root?)`: checks every juice attribute on the page, and warns of each that will not work.
 - `report(spring) or report(blend)`: how long a spring takes, how far it goes past, and when.

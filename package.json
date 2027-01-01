@@ -1,5 +1,5 @@
 {
-  "name": "juicejs",
+  "name": "@interactive-63/juicejs",
   "version": "0.3.0",
   "description": "Easy ways to add movement and motion to frontend design.",
   "type": "module",
@@ -11,6 +11,9 @@
     "url": "git+https://github.com/Interactive-63/juicejs.git"
   },
   "bugs": "https://github.com/Interactive-63/juicejs/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": ["animation", "motion", "interaction", "micro-interactions", "spring", "gestures", "drag-and-drop", "particles", "ui", "vanilla-js"],
   "files": [
     "dist",

@@ -120,7 +120,7 @@ button.addEventListener('juice:holdcancel', () => {
   blend: {
     open: 'js',
     html: `<button juice-click="order-up">Order</button>`,
-    js: `import { define } from 'juicejs'
+    js: `import { define } from '@interactive-63/juicejs'
 
 define('order-up', 'squash(0.2) | pop burst blip(high)')`,
   },
@@ -135,7 +135,7 @@ define('order-up', 'squash(0.2) | pop burst blip(high)')`,
   </details>
   <button>Send</button>
 </form>`,
-    js: `import { box } from 'juicejs/box'
+    js: `import { box } from '@interactive-63/juicejs/box'
 
 box()`,
   },
@@ -144,7 +144,7 @@ box()`,
   play: {
     open: 'js',
     html: `<button id="save">Save</button>`,
-    js: `import { play } from 'juicejs'
+    js: `import { play } from '@interactive-63/juicejs'
 
 const save = document.querySelector('#save')
 
@@ -161,7 +161,7 @@ save.onclick = async () => {
   <i class="ball"></i>
   Press anywhere
 </div>`,
-    js: `import { move } from 'juicejs/motion'
+    js: `import { move } from '@interactive-63/juicejs/motion'
 
 const field = document.querySelector('.field')
 const ball = move(document.querySelector('.ball'), 'open')
@@ -182,7 +182,7 @@ field.onclick = (event) => {
     #fffaec 0
   );
 }`,
-    js: `import { spring } from 'juicejs/motion'
+    js: `import { spring } from '@interactive-63/juicejs/motion'
 
 const glass = document.querySelector('.glass')
 const level = spring({ response: 700, bounce: 0.5 }, 20)
@@ -196,7 +196,7 @@ glass.onclick = () => level.to(level.value > 50 ? 20 : 80)`,
     name: 'Fired',
     open: 'js',
     html: `<button juice-click="nod(14)">Nod</button>`,
-    js: `import { use } from 'juicejs'
+    js: `import { use } from '@interactive-63/juicejs'
 
 use({
   name: 'nod',
@@ -216,7 +216,7 @@ use({
     name: 'Attached',
     open: 'js',
     html: `<button juice-sway="12">Move your mouse about</button>`,
-    js: `import { use } from 'juicejs'
+    js: `import { use } from '@interactive-63/juicejs'
 
 use({
   name: 'sway',
@@ -239,7 +239,7 @@ use({
     html: `<label><input type="checkbox" id="calm"> Less motion</label>
 <button juice-click="pop(0.4)">Pop</button>
 <button juice-click="shake(20)">Shake</button>`,
-    js: `import { config } from 'juicejs'
+    js: `import { config } from '@interactive-63/juicejs'
 
 document.querySelector('#calm').onchange = (event) => {
   config({ reducedMotion: event.target.checked ? 'on' : 'auto' })
@@ -249,7 +249,7 @@ document.querySelector('#calm').onchange = (event) => {
     html: `<button id="on">Turn sound on</button>
 <button juice-click="blip(high)">Blip</button>
 <button juice-click="blip(low, slide:0.6)">Bloop</button>`,
-    js: `import { config } from 'juicejs'
+    js: `import { config } from '@interactive-63/juicejs'
 
 document.querySelector('#on').onclick = () => {
   config({ sound: true })

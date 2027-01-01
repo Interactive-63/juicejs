@@ -71,7 +71,7 @@ function blendProblems(el: Element, value: string): string[] {
       if (lookup(type)) found.push(`${type} stays on an element, so it cannot be played. Write it as its own attribute.`)
       else if (how?.[0].kind == 'attached') found.push(`${type} stays on an element, so it cannot be played. Write it as its own attribute, and register it with ${how[1]}.`)
       else if (how) found.push(`${type} is not registered, so it is skipped. Add ${how[1]}.`)
-      else if (BLENDS.includes(type)) found.push(`the blend ${type} is not defined, so it plays nothing. Add define(blends), with blends from juicejs/feedback.`)
+      else if (BLENDS.includes(type)) found.push(`the blend ${type} is not defined, so it plays nothing. Add define(blends), with blends from @interactive-63/juicejs/feedback.`)
       else found.push(`there is no juice or blend called "${type}".${meant(type, [...library.keys(), ...BLENDS])}`)
     }
     found.push(...unread(juices), ...missed(el, juices))

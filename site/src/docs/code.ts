@@ -16,7 +16,7 @@ const CALLS = 'use|define|bind|play|blend|feel|config|move|spring|springAt|settl
 const PARTS = new RegExp(
   [
     /(?<quiet>&lt;!--.*?--&gt;|\/\*.*?\*\/|(?<![:\w])\/\/[^\n]*)/,
-    /(?<ours>:?(?:data-)?juice-[\w-]+(?:=(?:&quot;.*?&quot;|\{[^}]*\}))?|--juice-[\w-]+|'(?:juicejs|\.{0,2}\/?[$\w/]*juice)(?:\/\w+)?(?:\.js)?'|(?<![\w$./-])juice(?:\.dev)?\.js|(?<![\w$./-])juice(?:\.\w+)?(?=[(\s])|(?<![\w$.-])(?:CALLS)(?=\())/,
+    /(?<ours>:?(?:data-)?juice-[\w-]+(?:=(?:&quot;.*?&quot;|\{[^}]*\}))?|--juice-[\w-]+|'(?:@interactive-63\/juicejs|\.{0,2}\/?[$\w/]*juice)(?:\/\w+)?(?:\.js)?'|(?<![\w$./-])juice(?:\.dev)?\.js|(?<![\w$./-])juice(?:\.\w+)?(?=[(\s])|(?<![\w$.-])(?:CALLS)(?=\())/,
     /(?<word>&lt;\/?[\w-]+|(?<=[\w"'\s;/])&gt;|(?<![\w$.-])(?:const|let|import|from|export|default|function|return|async|await|new|if)(?![\w-]))/,
   ].map((part) => part.source.replace('CALLS', CALLS)).join('|'),
   'gs',
@@ -30,8 +30,8 @@ export const colour = (code: string) => plain(code).replace(PARTS, (all, ...rest
 
 /** Script as it is written with the script tag: no imports, and what they named is on `juice`. */
 export function forTag(code: string): string {
-  const names = [...code.matchAll(/^import \{ ([^}]+) \} from 'juicejs[^\n]*$/gm)].flatMap(([, list]) => list!.split(', '))
-  const rest = code.replace(/^import [^\n]*'juicejs[^\n]*\n+/gm, '')
+  const names = [...code.matchAll(/^import \{ ([^}]+) \} from '@interactive-63\/juicejs[^\n]*$/gm)].flatMap(([, list]) => list!.split(', '))
+  const rest = code.replace(/^import [^\n]*'@interactive-63\/juicejs[^\n]*\n+/gm, '')
   return names.length ? rest.replace(new RegExp(`(?<![\\w$.'-])(${names.join('|')})(?=\\()`, 'g'), 'juice.$1') : rest
 }
 

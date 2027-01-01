@@ -106,6 +106,6 @@ export function setupCode(changes: Changes, oneScript: boolean): string {
   }
 
   const names = [hasFeel && 'feel', changes.blends.length && 'define'].filter(Boolean).sort()
-  const head = oneScript ? [] : [`import { ${names.join(', ')} } from 'juicejs'`]
+  const head = oneScript ? [] : [`import { ${names.join(', ')} } from '@interactive-63/juicejs'`]
   return [...head, ...blocks].join('\n\n')
 }
