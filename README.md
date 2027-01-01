@@ -169,4 +169,4 @@ Pull requests are welcome. Run `npm run verify` before you send one.
 
 ## Licence
 
-Juice JS is made by Interactive 63. It has the [MIT licence](LICENSE), so it is free for paid work too. The logo is not covered by it.
+Juice JS is made by Interactive 63. It has the [MIT licence](LICENSE), so it is free for paid work too. [The logo](logo/LICENSE) is not covered by it.
