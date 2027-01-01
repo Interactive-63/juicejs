@@ -1,5 +1,5 @@
-// An Astro integration that gives every built page a policy of its own: only this site's script files and the inline
-// scripts the page was built with may run. Whatever else finds its way into a page stays as text. Astro's own version
+// An Astro integration that gives every built page a policy of its own: only this site's script files, the inline
+// scripts the page was built with and the visitor count may run. Whatever else finds its way into a page stays as text. Astro's own version
 // covers styles too, which would refuse the inline ones these pages are drawn with.
 import { createHash } from 'node:crypto'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url'
 // What the policy goes after: the page's character set, which comes before anything that could run.
 const CHARSET = /<meta charset="utf-8"\s*\/?>/
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/g
+// Cloudflare's Web Analytics, which the host adds to each page it sends. It sets no cookies.
+const ANALYTICS = 'https://static.cloudflareinsights.com'
 // The examples' page has a stricter policy of its own, and runs what a reader types.
 const PLAY = `play${sep}`
 
@@ -21,7 +23,7 @@ export function policyOf(html) {
   const hashes = [...html.matchAll(SCRIPT)]
     .filter(([, attributes]) => runs(attributes))
     .map(([, , code]) => `'sha256-${createHash('sha256').update(code.replace(/\r\n?/g, '\n')).digest('base64')}'`)
-  return ["script-src 'self'", ...new Set(hashes)].join(' ') + "; object-src 'none'; base-uri 'none'"
+  return ["script-src 'self'", ANALYTICS, ...new Set(hashes)].join(' ') + "; object-src 'none'; base-uri 'none'"
 }
 
 /** A page's HTML with its policy in it. */

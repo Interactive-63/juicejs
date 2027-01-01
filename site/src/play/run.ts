@@ -17,6 +17,9 @@ const PADDING = 60
 // How long a change waits before it plays by itself, and how long a page that draws no frames has to say it is ready, ms.
 const PLAY_AFTER = 260, READY_BY = 200
 
+// What lets a script run on this page. Only the page's own has it, and it is passed on to the code.
+const { nonce } = document.currentScript as HTMLScriptElement
+
 // Tells the page that holds this one how it is going.
 const tell = (kind: string, rest = {}) => parent.postMessage({ juiceDocs: { kind, ...rest } }, '*')
 
@@ -26,7 +29,7 @@ function bringSound(): void {
   window.fetch = (from, ...rest) => load(String(from).endsWith('plop.wav') ? PLOP : from, ...rest)
 }
 
-// Passes on whatever goes wrong, and what the library warns about.
+// Passes on whatever goes wrong from here on, and what the library warns about.
 function reportFaults(): void {
   addEventListener('error', (event) => {
     event.preventDefault()
@@ -48,7 +51,7 @@ function run({ html, css, js, play }: Code, start: () => void): void {
   result.innerHTML = html
   if (js) {
     const names = Object.keys((window as any).juice).join(', '), own = guard(js.replace(/^import [^\n]*$/gm, ''))
-    document.body.append(Object.assign(document.createElement('script'), { textContent: `{ const { ${names} } = juice\ntry { ${own}\n} catch (error) { RUNNING.wrong(error) } }` }))
+    document.body.append(Object.assign(document.createElement('script'), { nonce, textContent: `{ const { ${names} } = juice\ntry { ${own}\n} catch (error) { RUNNING.wrong(error) } }` }))
   }
   // The page is read, and every line checked for anything that will not work
   start()
@@ -68,7 +71,6 @@ function run({ html, css, js, play }: Code, start: () => void): void {
 export function listen(start: () => void): void {
   const home = new URL(location.href).origin
   bringSound()
-  reportFaults()
   // What the code itself calls: each loop asks to go on, and a mistake is caught here because Safari hides what went
   // wrong in a frame like this one.
   Object.assign(window, { RUNNING: { going, wrong: (error: unknown) => tell('wrong', { words: String(error) }) } })
@@ -84,7 +86,9 @@ export function listen(start: () => void): void {
     const code = data?.juiceDocs
     if (typeof code?.html != 'string') return
     taken = true
+    reportFaults()
     run(code, start)
   })
-  tell('waiting')
+  // Asked for once the whole page is read, so a fault in anything the host added to it is over before the code is here
+  addEventListener('DOMContentLoaded', () => tell('waiting'))
 }
